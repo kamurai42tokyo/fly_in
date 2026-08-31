@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly-in — 原文と和訳</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-both">
+<header class="site">
+  <div class="inner">
+    <a class="brand" href="index.html">42 Milestone 3 課題まとめ</a>
+    <nav>
+      <a href="index.html">概要</a>
+      <a href="call-me-maybe.html">Call Me Maybe</a>
+      <a href="codexion.html">Codexion</a>
+      <a href="fly-in.html" class="here">Fly-in</a>
+      <a href="comparison.html">難易度比較</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Fly-in</h1>
+  <p class="tagline">Drones are interesting. ／ ドローンは面白い。</p>
+  <div class="badges">
+    <span class="badge acc" style="background:var(--fly)">Python 3.10+</span>
+    <span class="badge">完全<b>オブジェクト指向</b>必須</span>
+    <span class="badge">Version <b>1.6</b></span>
+    <span class="badge">難易度 <b>7.5 / 10</b></span>
+    <span class="badge">想定 <b>60–90時間</b></span>
+  </div>
+
+  <div class="summary" style="--acc:var(--fly)">
+    <h2>実装要約 — この課題で作るもの</h2>
+    <p class="goal-line">グラフ上の start から end へ、N機のドローンを最少ターンで送り届けるシミュレータを作る</p>
+    <p class="goal-sub">ゾーン（ノード）と接続（エッジ）からなるグラフが与えられる。旧カリキュラムの lem-in に相当する課題で、核心は容量制約・移動コスト・同時移動を正しく処理しながら、<b>経路の割り当てとターンスケジューリングを最適化</b>すること。完全OOP・typesafe・ビジュアル表示が必須。</p>
+    <div class="flow" aria-label="処理フロー">
+      <span class="fbox">マップファイル<br><small>独自形式（hub / connection + メタデータ）</small></span>
+      <span class="farr">→</span>
+      <span class="fbox">パーサー<br><small>エラー時は行番号と原因を表示</small></span>
+      <span class="farr">→</span>
+      <span class="fbox">ターン制エンジン + 経路探索<br><small>容量制約・コスト・衝突回避</small></span>
+      <span class="farr">→</span>
+      <span class="fbox">指定形式のログ + 可視化<br><small>色付き端末 or GUI（必須）</small></span>
+    </div>
+    <h3>実装が必要な要素</h3>
+    <div class="elems">
+      <div class="elem"><span class="lbl">パーサー</span><span class="desc">独自マップ形式（<code>nb_drones:</code> / <code>start_hub:</code> / <code>end_hub:</code> / <code>hub:</code> / <code>connection:</code> + メタデータ）の検証。エラー時は行番号と原因を示して停止。</span></div>
+      <div class="elem"><span class="lbl">エンジン</span><span class="desc">ターン制。ゾーン容量 <code>max_drones</code> と接続容量 <code>max_link_capacity</code>（いずれもデフォルト1）、「出るドローンが同ターン内に容量を解放する」規則を厳密に実装。</span></div>
+      <div class="elem"><span class="lbl">移動コスト</span><span class="desc">normal / priority は1ターン、restricted は2ターン（移動中は接続を占有し、途中待機は不可）、blocked は進入禁止。</span></div>
+      <div class="elem"><span class="lbl">経路探索</span><span class="desc">複数経路へのドローン分散、戦略的待機、衝突・デッドロック回避。マップのトポロジーに適応できること。</span></div>
+      <div class="elem"><span class="lbl">出力</span><span class="desc">1ターン=1行、<code>D&lt;ID&gt;-&lt;zone&gt;</code>（restricted へ飛行中は <code>D&lt;ID&gt;-&lt;connection&gt;</code>）のスペース区切り。</span></div>
+      <div class="elem"><span class="lbl">可視化</span><span class="desc">色付き端末出力またはGUI（または両方）でドローンの動きとゾーン状態を表示。必須要件。</span></div>
+    </div>
+    <h3>制約と目標</h3>
+    <div class="krow"><span class="klbl">制約</span><span class="chips">
+      <span class="chip no">グラフ系ライブラリ（networkx・graphlib 等）</span><span class="chip">完全オブジェクト指向（レビューで実証）</span><span class="chip">flake8 + mypy 必須</span><span class="chip">ファイルはリポジトリのルートに配置</span>
+    </span></div>
+    <div class="krow"><span class="klbl">性能目標</span><span class="chips">
+      <span class="chip">Easy <b>&lt; 10</b>ターン</span><span class="chip">Medium <b>10–30</b>ターン</span><span class="chip">Hard <b>&lt; 60</b>ターン</span><span class="chip">Challenger 記録<b>45ターンの更新</b>（任意）</span>
+    </span></div>
+    <div class="krow"><span class="klbl">提出物</span><span class="chips">
+      <span class="chip">パーサー + エンジン + 経路探索 + 可視化</span><span class="chip">指定形式のログ出力</span><span class="chip">README.md（英語・アルゴリズム解説と入出力例）</span><span class="chip">Makefile（install / run / debug / clean / lint）</span>
+    </span></div>
+  </div>
+
+  <div class="langbar">
+    <span class="lbl">表示:</span>
+    <button data-m="both" class="on">対訳</button>
+    <button data-m="en">English</button>
+    <button data-m="ja">日本語</button>
+  </div>
+
+  <!-- Chapter I -->
+  <details class="chapter">
+    <summary><span class="chno">Chapter I</span><span class="en">Foreword</span><span class="ja">まえがき</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en">
+          <p>Drones have been used to herd sheep in New Zealand, replacing sheepdogs with buzzing aerial shepherds. In Japan, office buildings deploy drones that play loud music and flash lights to literally chase overworked employees home. One drone was trained to paint graffiti on walls mid-flight — a rebellious blend of tech and street art. In Sweden, scientists used drones to sniff out whale poop floating on the ocean to study endangered species. Some experimental drones are shaped like birds or insects to spy without being noticed, flapping wings and all. There’s even a drone that flies by flapping soap bubbles, no propellers involved. In volcano research, a drone once flew straight into an eruption cloud, melted mid-air, but managed to send back data just seconds before disintegration. And in South Korea, synchronized drone shows have replaced fireworks — safer, silent, and somehow even more magical.</p>
+          <p>The phrase comes from the idea that the wheel is a brilliant invention that’s been around forever and works really well. Since there’s nothing wrong with it, trying to invent it again wouldn’t really help and could be a waste of time—especially when that time could be spent solving new problems instead.</p>
+          <p>In programming, this happens when someone builds something from scratch that already exists — like writing your own sorting algorithm or framework when solid, open-source versions are already out there. But it’s not all bad: doing it yourself can be a great way to learn how things work under the hood. The key is to find a balance — don’t rebuild everything, but take time to explore how the tools you’re using actually work. That way, you’ll grow as a developer without getting stuck reinventing the same old wheels.</p>
+        </div>
+        <div class="ja">
+          <p>ニュージーランドではドローンが羊の群れの誘導に使われ、牧羊犬はブンブン飛ぶ空中の羊飼いに置き換えられました。日本では、大音量の音楽とライトの点滅で働きすぎの社員を文字どおり家へ追い返すドローンをオフィスビルが配備しています。飛行中に壁へグラフィティを描くよう訓練されたドローンもありました。テクノロジーとストリートアートの反骨的な融合です。スウェーデンでは、絶滅危惧種の研究のため、海面に浮かぶクジラの糞を探し当てるのに科学者がドローンを使いました。気づかれずに偵察できるよう、羽ばたく翼まで備えた、鳥や昆虫の形をした実験的なドローンもあります。プロペラを使わず、シャボン玉を羽ばたかせて飛ぶドローンさえ存在します。火山研究では、あるドローンが噴煙へまっすぐ突入し、空中で溶けながらも、崩壊するほんの数秒前にデータを送り返すことに成功しました。そして韓国では、同期したドローンショーが花火に取って代わりました。より安全で、静かで、なぜかいっそう魔法のようです。</p>
+          <p>「車輪の再発明」という言い回しは、車輪が大昔から存在し、実にうまく機能している見事な発明だという考えに由来します。何も問題がないのだから、それをもう一度発明しようとしても役には立たず、時間の無駄になりかねません。その時間は、代わりに新しい問題を解くことに使えるのですから。</p>
+          <p>プログラミングでこれが起こるのは、すでに存在するものをゼロから作るときです。堅実なオープンソース実装があるのに、独自のソートアルゴリズムやフレームワークを書くような場合ですね。しかし悪いことばかりではありません。自分の手で作ることは、物事が内部でどう動いているかを学ぶ絶好の方法にもなります。鍵はバランスを見つけること。すべてを作り直すのではなく、自分が使っているツールが実際にどう動くのかを探る時間を取ることです。そうすれば、同じ古い車輪を再発明し続けることなく、開発者として成長できるでしょう。</p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter II -->
+  <details class="chapter">
+    <summary><span class="chno">Chapter II</span><span class="en">AI Instructions</span><span class="ja">AIに関する指針（3課題共通）</span></summary>
+    <div class="body">
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>This chapter is identical across all three Milestone 3 subjects.</p></div>
+          <div class="ja"><p>この章は Milestone 3 の3課題すべてで同一の内容です。</p></div>
+        </div>
+      </div>
+      <h3><span class="en">Context</span><span class="ja">背景</span></h3>
+      <div class="bi">
+        <div class="en"><p>During your learning journey, AI can assist with many different tasks. Take the time to explore the various capabilities of AI tools and how they can support your work. However, always approach them with caution and critically assess the results. Whether it’s code, documentation, ideas, or technical explanations, you can never be completely sure that your question was well-formed or that the generated content is accurate. Your peers are a valuable resource to help you avoid mistakes and blind spots.</p></div>
+        <div class="ja"><p>学習の過程で、AIは多様なタスクを支援してくれます。時間をかけてAIツールの様々な能力と、それが自分の作業をどう支えられるかを探ってみてください。ただし、常に慎重に扱い、結果を批判的に評価すること。コードでもドキュメントでもアイデアでも技術的説明でも、自分の質問が適切だったか、生成された内容が正確かを完全に確信することはできません。仲間（ピア）は、間違いや盲点を避けるための貴重なリソースです。</p></div>
+      </div>
+      <h3><span class="en">Main message</span><span class="ja">主なメッセージ</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Use AI to reduce repetitive or tedious tasks.</li>
+          <li>Develop prompting skills — both coding and non-coding — that will benefit your future career.</li>
+          <li>Learn how AI systems work to better anticipate and avoid common risks, biases, and ethical issues.</li>
+          <li>Continue building both technical and power skills by working with your peers.</li>
+          <li>Only use AI-generated content that you fully understand and can take responsibility for.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>反復的で退屈な作業を減らすためにAIを使うこと。</li>
+          <li>コーディング・非コーディング両面で、将来のキャリアに役立つプロンプト力を磨くこと。</li>
+          <li>AIシステムの仕組みを学び、よくあるリスク・バイアス・倫理的問題を予見し回避できるようになること。</li>
+          <li>仲間と協働しながら、技術スキルと対人スキルの両方を伸ばし続けること。</li>
+          <li>完全に理解し、自分で責任を持てるAI生成物だけを使うこと。</li>
+        </ul></div>
+      </div>
+      <h3><span class="en">Learner rules</span><span class="ja">学習者のルール</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>You should take the time to explore AI tools and understand how they work, so you can use them ethically and reduce potential biases.</li>
+          <li>You should reflect on your problem before prompting — this helps you write clearer, more detailed, and more relevant prompts using accurate vocabulary.</li>
+          <li>You should develop the habit of systematically checking, reviewing, questioning, and testing anything generated by AI.</li>
+          <li>You should always seek peer review — don’t rely solely on your own validation.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>AIツールを倫理的に使い、潜在的なバイアスを減らせるよう、時間をかけてその仕組みを理解すべきです。</li>
+          <li>プロンプトを書く前に問題についてよく考えるべきです。そうすることで、正確な語彙を使った、より明確で詳細かつ的確なプロンプトが書けます。</li>
+          <li>AIが生成したものを体系的に確認・レビュー・疑問視・テストする習慣を身につけるべきです。</li>
+          <li>常にピアレビューを求めるべきです。自分だけの検証に頼らないこと。</li>
+        </ul></div>
+      </div>
+      <h3><span class="en">Phase outcomes</span><span class="ja">このフェーズの成果</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Develop both general-purpose and domain-specific prompting skills.</li>
+          <li>Boost your productivity with effective use of AI tools.</li>
+          <li>Continue strengthening computational thinking, problem-solving, adaptability, and collaboration.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>汎用・分野特化の両方のプロンプトスキルを磨く。</li>
+          <li>AIツールの効果的な活用で生産性を高める。</li>
+          <li>計算論的思考・問題解決力・適応力・協働力をさらに強化する。</li>
+        </ul></div>
+      </div>
+      <h3><span class="en">Comments and examples</span><span class="ja">コメントと例</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>You’ll regularly encounter situations — exams, evaluations, and more — where you must demonstrate real understanding. Be prepared, keep building both your technical and interpersonal skills.</li>
+          <li>Explaining your reasoning and debating with peers often reveals gaps in your understanding. Make peer learning a priority.</li>
+          <li>AI tools often lack your specific context and tend to provide generic responses. Your peers, who share your environment, can offer more relevant and accurate insights.</li>
+          <li>Where AI tends to generate the most likely answer, your peers can provide alternative perspectives and valuable nuance. Rely on them as a quality checkpoint.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>試験や評価など、本当の理解を示さなければならない場面には定期的に遭遇します。技術面と対人面の両方のスキルを磨いて備えること。</li>
+          <li>自分の推論を説明し仲間と議論すると、理解の穴が見つかることがよくあります。ピアラーニングを優先すること。</li>
+          <li>AIツールはあなた固有の状況を知らないため、一般的な回答をしがちです。同じ環境を共有する仲間なら、より的確で正確な知見を提供できます。</li>
+          <li>AIが「最もありそうな答え」を生成しがちなのに対し、仲間は別の視点や貴重なニュアンスを提供してくれます。品質のチェックポイントとして仲間を頼ること。</li>
+        </ul></div>
+      </div>
+      <div class="practice good"><span class="tag">✓ Good practice</span>
+        <div class="bi">
+          <div class="en"><p>I ask AI: “How do I test a sorting function?” It gives me a few ideas. I try them out and review the results with a peer. We refine the approach together.</p></div>
+          <div class="ja"><p>AIに「ソート関数はどうテストすればいい？」と尋ねる。いくつかアイデアをもらい、試してみて、結果を仲間とレビューする。一緒にアプローチを洗練させる。</p></div>
+        </div>
+      </div>
+      <div class="practice bad"><span class="tag">✗ Bad practice</span>
+        <div class="bi">
+          <div class="en"><p>I ask AI to write a whole function, copy-paste it into my project. During peer-evaluation, I can’t explain what it does or why. I lose credibility — and I fail my project.</p></div>
+          <div class="ja"><p>AIに関数を丸ごと書かせ、プロジェクトにコピペする。ピア評価で、それが何をしているのか・なぜそうなのか説明できない。信頼を失い、プロジェクトも落とす。</p></div>
+        </div>
+      </div>
+      <div class="practice good"><span class="tag">✓ Good practice</span>
+        <div class="bi">
+          <div class="en"><p>I use AI to help design a parser. Then I walk through the logic with a peer. We catch two bugs and rewrite it together — better, cleaner, and fully understood.</p></div>
+          <div class="ja"><p>パーサーの設計にAIの助けを借りる。その後、ロジックを仲間と一緒に追う。2つのバグを見つけ、一緒に書き直す。より良く、よりクリーンに、完全に理解した状態で。</p></div>
+        </div>
+      </div>
+      <div class="practice bad"><span class="tag">✗ Bad practice</span>
+        <div class="bi">
+          <div class="en"><p>I let Copilot generate my code for a key part of my project. It compiles, but I can’t explain how it handles pipes. During the evaluation, I fail to justify and I fail my project.</p></div>
+          <div class="ja"><p>プロジェクトの重要な部分のコードをCopilotに生成させる。コンパイルは通るが、パイプの扱いを説明できない。評価で正当化できず、プロジェクトを落とす。</p></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter III -->
+  <details class="chapter">
+    <summary><span class="chno">Chapter III</span><span class="en">Common Instructions</span><span class="ja">共通指示（Python課題）</span></summary>
+    <div class="body">
+      <h3><span class="en">III.1 General Rules</span><span class="ja">一般ルール</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Your project must be written in <b>Python 3.10 or later</b>.</li>
+          <li>Your project must adhere to the <b>flake8</b> coding standard.</li>
+          <li>Your functions should handle exceptions gracefully to avoid crashes. Use try-except blocks to manage potential errors. Prefer context managers for resources like files or connections to ensure automatic cleanup. If your program crashes due to unhandled exceptions during the review, it will be considered non-functional.</li>
+          <li>All resources (e.g., file handles, network connections) must be properly managed to prevent leaks. Use context managers where possible for automatic handling.</li>
+          <li>Your code must include type hints for function parameters, return types, and variables where applicable (using the typing module). Use mypy for static type checking. All functions must pass mypy without errors.</li>
+          <li>Include docstrings in functions and classes following PEP 257 (e.g., Google or NumPy style) to document purpose, parameters, and returns.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>プロジェクトは <b>Python 3.10 以降</b>で書くこと。</li>
+          <li><b>flake8</b> のコーディング規約に準拠すること。</li>
+          <li>関数はクラッシュを避けるため例外を丁寧に処理すること。try-except で潜在的なエラーを管理する。ファイルや接続などのリソースには、自動クリーンアップのためコンテキストマネージャを優先する。レビュー中に未処理の例外でクラッシュした場合、プログラムは非機能と見なされます。</li>
+          <li>すべてのリソース（ファイルハンドル、ネットワーク接続など）はリーク防止のため適切に管理すること。可能な限りコンテキストマネージャで自動処理する。</li>
+          <li>関数のパラメータ・戻り値・変数に（typing モジュールを使った）型ヒントを付けること。静的型チェックには mypy を使い、すべての関数がエラーなしで通ること。</li>
+          <li>PEP 257 に従い（Google / NumPy スタイルなどで）関数とクラスに docstring を書き、目的・引数・戻り値を文書化すること。</li>
+        </ul></div>
+      </div>
+      <h3><span class="en">III.2 Makefile</span><span class="ja">Makefile</span></h3>
+      <div class="bi">
+        <div class="en"><p>Include a Makefile in your project to automate common tasks. It must contain the following rules (mandatory lint implies the specified flags; it is strongly recommended to try --strict for enhanced checking):</p><ul>
+          <li><b>install</b>: Install project dependencies using pip, uv, pipx, or any other package manager of your choice.</li>
+          <li><b>run</b>: Execute the main script of your project (e.g., via Python interpreter).</li>
+          <li><b>debug</b>: Run the main script in debug mode using Python’s built-in debugger (e.g., pdb).</li>
+          <li><b>clean</b>: Remove temporary files or caches (e.g., __pycache__, .mypy_cache) to keep the project environment clean.</li>
+          <li><b>lint</b>: Execute the commands <code>flake8 .</code> and <code>mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs</code></li>
+          <li><b>lint-strict</b> (optional): Execute the commands <code>flake8 .</code> and <code>mypy . --strict</code></li>
+        </ul></div>
+        <div class="ja"><p>共通タスクを自動化する Makefile をプロジェクトに含めること。以下のルールが必要です（必須の lint は指定フラグを含みます。--strict によるより強力なチェックも試すことを強く推奨）:</p><ul>
+          <li><b>install</b>: pip・uv・pipx など任意のパッケージマネージャで依存関係をインストールする。</li>
+          <li><b>run</b>: プロジェクトのメインスクリプトを実行する（Pythonインタプリタ経由など）。</li>
+          <li><b>debug</b>: Python標準のデバッガ（pdbなど）でメインスクリプトをデバッグモード実行する。</li>
+          <li><b>clean</b>: 一時ファイルやキャッシュ（__pycache__、.mypy_cache など）を削除して環境をクリーンに保つ。</li>
+          <li><b>lint</b>: <code>flake8 .</code> と <code>mypy .</code>（指定フラグ付き）を実行する。</li>
+          <li><b>lint-strict</b>（任意）: <code>flake8 .</code> と <code>mypy . --strict</code> を実行する。</li>
+        </ul></div>
+      </div>
+      <h3><span class="en">III.3 Additional Guidelines</span><span class="ja">追加ガイドライン</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Create test programs to verify project functionality (not submitted or graded). Use frameworks like pytest or unittest for unit tests, covering edge cases.</li>
+          <li>Include a .gitignore file to exclude Python artifacts.</li>
+          <li>It is recommended to use virtual environments (e.g., venv or conda) for dependency isolation during development.</li>
+        </ul>
+        <p><i>If any additional project-specific requirements apply, they will be stated immediately below this section.</i></p></div>
+        <div class="ja"><ul>
+          <li>プロジェクトの機能を検証するテストプログラムを作ること（提出・採点対象外）。pytest や unittest などのフレームワークで、エッジケースをカバーする単体テストを書く。</li>
+          <li>Pythonの生成物を除外する .gitignore を含めること。</li>
+          <li>開発中は依存関係の分離のため、仮想環境（venv、conda など）の使用を推奨。</li>
+        </ul>
+        <p><i>プロジェクト固有の追加要件がある場合は、この節の直下に記載されます。</i></p></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter IV -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter IV</span><span class="en">Introduction</span><span class="ja">導入</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en">
+          <p>Autonomous drones are the future of transportation. They are already used in many industries, such as agriculture, construction, and logistics. They are also used in military operations, such as surveillance and reconnaissance.</p>
+          <p>Your task is to design a system that <b>efficiently routes a fleet of drones</b> from a <b>central base (start)</b> to a target <b>location (end)</b>, while navigating this dynamic network under a set of strict constraints and optimization goals.</p>
+          <p>You’ll be given a <b>graph</b> representing the network of zones, and a <b>set of constraints</b> that you must respect.</p>
+          <p>The graph is represented as a network of connected zones, where connections define possible movement paths between zones.</p>
+        </div>
+        <div class="ja">
+          <p>自律ドローンは輸送の未来です。すでに農業・建設・物流など多くの産業で使われており、監視や偵察といった軍事作戦にも使われています。</p>
+          <p>あなたのタスクは、<b>ドローンの一団（fleet）を効率的にルーティングする</b>システムを設計することです。<b>中央基地（start）</b>から目標<b>地点（end）</b>へ、厳格な制約と最適化目標の集合のもとで、この動的なネットワークを航行させます。</p>
+          <p>ゾーンのネットワークを表す<b>グラフ</b>と、守らなければならない<b>制約の集合</b>が与えられます。</p>
+          <p>グラフは接続されたゾーンのネットワークとして表現され、接続がゾーン間の可能な移動経路を定義します。</p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter V -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter V</span><span class="en">Constraints</span><span class="ja">制約</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Any library that helps with graph logic is forbidden (such as networkx, graphlib, etc.).</li>
+          <li>The project must be completely typesafe. Using <b>flake8</b> and <b>mypy</b> is mandatory.</li>
+          <li>The project must be completely <b>object-oriented</b>.</li>
+        </ul>
+        <p>This will have to be demonstrated during the peer review.</p></div>
+        <div class="ja"><ul>
+          <li>グラフのロジックを助けるライブラリはすべて禁止（networkx、graphlib など）。</li>
+          <li>プロジェクトは完全に typesafe であること。<b>flake8</b> と <b>mypy</b> の使用は必須。</li>
+          <li>プロジェクトは完全に<b>オブジェクト指向</b>であること。</li>
+        </ul>
+        <p>これらはピアレビュー中に実証しなければなりません。</p></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter VI -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter VI</span><span class="en">Let the drone fly</span><span class="ja">ドローンを飛ばそう</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><p>Attached to this subject, you’ll find multiple files that represent the network of zones in the following format. Example:</p></div>
+        <div class="ja"><p>この課題には、ゾーンのネットワークを次の形式で表す複数のファイルが添付されています。例:</p></div>
+      </div>
+      <pre class="code">nb_drones: 5
+
+start_hub: hub 0 0 [color=green]
+end_hub: goal 10 10 [color=yellow]
+hub: roof1 3 4 [zone=restricted color=red]
+hub: roof2 6 2 [zone=normal color=blue]
+hub: corridorA 4 3 [zone=priority color=green max_drones=2]
+hub: tunnelB 7 4 [zone=normal color=red]
+hub: obstacleX 5 5 [zone=blocked color=gray]
+connection: hub-roof1
+connection: hub-corridorA
+connection: roof1-roof2
+connection: roof2-goal
+connection: corridorA-tunnelB [max_link_capacity=2]
+connection: tunnelB-goal</pre>
+      <div class="bi">
+        <div class="en"><p>Interesting, right? To be more precise:</p>
+        <ul>
+          <li>The first line defines the number of drones using <code>nb_drones: &lt;number&gt;</code>.</li>
+          <li>Zone definition on each line using type prefixes:
+            <ul>
+              <li><code>start_hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> marks the starting zone.</li>
+              <li><code>end_hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> marks the end zone.</li>
+              <li><code>hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> defines a regular zone.</li>
+              <li>The connection syntax forbids dashes in zone names (see below).</li>
+            </ul>
+          </li>
+          <li>All metadata is optional and enclosed in brackets [...] with default values:
+            <ul>
+              <li><code>zone=&lt;type&gt;</code> (default: normal)</li>
+              <li><code>color=&lt;value&gt;</code> (default: none)</li>
+              <li><code>max_drones=&lt;number&gt;</code> (default: 1) — Maximum drones that can occupy this zone simultaneously</li>
+              <li>Tags inside brackets can appear in any order.</li>
+            </ul>
+          </li>
+          <li>Zone types:
+            <ul>
+              <li><code>normal</code> – Standard zone with 1 turn movement cost (default)</li>
+              <li><code>blocked</code> – Inaccessible zone. Drones must not enter or pass through this zone. Any path using it is invalid.</li>
+              <li><code>restricted</code> – A sensitive or dangerous zone. Movement to this zone costs 2 turns.</li>
+              <li><code>priority</code> – A preferred zone. Movement to this zone costs 1 turn but should be prioritized in pathfinding.</li>
+            </ul>
+          </li>
+          <li>Colors:
+            <ul>
+              <li>Colors are optional and can be used for visual representation (terminal output or graphical display).</li>
+              <li>Accepted values for color are any valid single-word strings (e.g., red, blue, gray). There is no fixed list of allowed colors.</li>
+              <li>When colors are specified, the implementation should provide visual feedback through colored terminal output or graphical representation.</li>
+            </ul>
+          </li>
+          <li>Connections are defined using <code>connection: &lt;name1&gt;-&lt;name2&gt; [metadata]</code>:
+            <ul>
+              <li>Define a bidirectional connection (edge) between two zones.</li>
+              <li>The connection syntax forbids dashes in zone names.</li>
+              <li>Optional metadata can be specified in brackets [...]: <code>max_link_capacity=&lt;number&gt;</code> (default: 1) — Maximum drones that can traverse this connection simultaneously</li>
+            </ul>
+          </li>
+          <li>Comments start with '#' and are ignored.</li>
+        </ul></div>
+        <div class="ja"><p>面白いでしょう？　より正確には:</p>
+        <ul>
+          <li>最初の行は <code>nb_drones: &lt;number&gt;</code> でドローン数を定義します。</li>
+          <li>各行のゾーン定義は型プレフィックスを使います:
+            <ul>
+              <li><code>start_hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> は開始ゾーンを示します。</li>
+              <li><code>end_hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> は終了ゾーンを示します。</li>
+              <li><code>hub: &lt;name&gt; &lt;x&gt; &lt;y&gt; [metadata]</code> は通常のゾーンを定義します。</li>
+              <li>connection の構文上、ゾーン名にダッシュ（-）は使えません（下記参照）。</li>
+            </ul>
+          </li>
+          <li>メタデータはすべて任意で、角括弧 [...] に囲まれ、デフォルト値があります:
+            <ul>
+              <li><code>zone=&lt;type&gt;</code>（デフォルト: normal）</li>
+              <li><code>color=&lt;value&gt;</code>（デフォルト: なし）</li>
+              <li><code>max_drones=&lt;number&gt;</code>（デフォルト: 1）— そのゾーンを同時に占有できるドローンの最大数</li>
+              <li>括弧内のタグは任意の順序で書けます。</li>
+            </ul>
+          </li>
+          <li>ゾーンタイプ:
+            <ul>
+              <li><code>normal</code> – 標準ゾーン。移動コストは1ターン（デフォルト）</li>
+              <li><code>blocked</code> – 進入不可ゾーン。ドローンはこのゾーンに入ることも通過することもできません。これを使う経路はすべて無効です。</li>
+              <li><code>restricted</code> – 敏感・危険なゾーン。このゾーンへの移動はコスト2ターン。</li>
+              <li><code>priority</code> – 優先ゾーン。移動コストは1ターンですが、経路探索で優先されるべきです。</li>
+            </ul>
+          </li>
+          <li>色:
+            <ul>
+              <li>色は任意で、視覚表現（端末出力またはグラフィカル表示）に使えます。</li>
+              <li>color の値は妥当な1語の文字列なら何でも受け付けます（例: red、blue、gray）。許可色の固定リストはありません。</li>
+              <li>色が指定されている場合、実装は色付き端末出力またはグラフィカル表現による視覚フィードバックを提供すべきです。</li>
+            </ul>
+          </li>
+          <li>接続は <code>connection: &lt;name1&gt;-&lt;name2&gt; [metadata]</code> で定義します:
+            <ul>
+              <li>2つのゾーン間の双方向接続（エッジ）を定義します。</li>
+              <li>connection の構文上、ゾーン名にダッシュは使えません。</li>
+              <li>任意のメタデータを角括弧で指定できます: <code>max_link_capacity=&lt;number&gt;</code>（デフォルト: 1）— この接続を同時に通過できるドローンの最大数</li>
+            </ul>
+          </li>
+          <li>コメントは '#' で始まり、無視されます。</li>
+        </ul></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>The zones coordinates will always be integers, and there will always be a unique start and a unique end zone.</p></div>
+          <div class="ja"><p>ゾーンの座標は常に整数であり、start と end のゾーンは常に一意に存在します。</p></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter VII -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter VII</span><span class="en">Mandatory Part</span><span class="ja">必須課題</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><p>As you may have guessed, the main objective is to move all drones from the start zone to the end zone in the fewest possible simulation turns.</p></div>
+        <div class="ja"><p>お察しのとおり、主目的はすべてのドローンを開始ゾーンから終了ゾーンへ、可能な限り少ないシミュレーションターン数で移動させることです。</p></div>
+      </div>
+
+      <h3><span class="en">VII.1 Pathfinding and Algorithm Requirements</span><span class="ja">経路探索とアルゴリズムの要件</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>Drones may move simultaneously. The algorithm must schedule paths to maximize throughput and avoid unnecessary delays.</li>
+          <li>Your implementation must handle:
+            <ul>
+              <li>Distribution of drones across multiple paths.</li>
+              <li>Strategic waiting when movement is not possible.</li>
+              <li>Avoidance of path conflicts and deadlocks.</li>
+            </ul>
+          </li>
+          <li>The algorithm must take into account:
+            <ul>
+              <li>Path lengths, including movement costs associated with zone types (e.g., restricted or priority).</li>
+              <li>Turn scheduling, to prevent drones from colliding or blocking each other.</li>
+              <li>Graph structure, to determine available disjoint or overlapping paths.</li>
+              <li>Zone capacity constraints (max_drones) and connection capacity (max_link_capacity).</li>
+            </ul>
+          </li>
+          <li>Your algorithm should be adaptable: different maps may require different routing strategies, depending on the topology and zone types.</li>
+          <li><b>Visual Representation</b>: Your implementation must provide visual feedback of the simulation, either through:
+            <ul>
+              <li>Colored terminal output showing drone movements and zone states</li>
+              <li>A graphical interface displaying the network and drone positions</li>
+              <li>Both options for enhanced user experience</li>
+            </ul>
+          </li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>ドローンは同時に移動できます。アルゴリズムは、スループットを最大化し不要な遅延を避けるように経路をスケジュールしなければなりません。</li>
+          <li>実装は次を扱えること:
+            <ul>
+              <li>複数の経路へのドローンの分散。</li>
+              <li>移動できないときの戦略的な待機。</li>
+              <li>経路の衝突とデッドロックの回避。</li>
+            </ul>
+          </li>
+          <li>アルゴリズムが考慮すべきこと:
+            <ul>
+              <li>ゾーンタイプ（restricted や priority など）に紐づく移動コストを含めた経路長。</li>
+              <li>ドローン同士の衝突や相互妨害を防ぐターンスケジューリング。</li>
+              <li>利用可能な互いに素（disjoint）な経路や重なり合う経路を判断するためのグラフ構造。</li>
+              <li>ゾーン容量制約（max_drones）と接続容量（max_link_capacity）。</li>
+            </ul>
+          </li>
+          <li>アルゴリズムは適応的であるべきです: マップが違えば、トポロジーやゾーンタイプに応じて異なるルーティング戦略が必要になることがあります。</li>
+          <li><b>ビジュアル表現</b>: 実装はシミュレーションの視覚フィードバックを提供しなければなりません。手段は次のいずれか:
+            <ul>
+              <li>ドローンの動きとゾーンの状態を示す色付き端末出力</li>
+              <li>ネットワークとドローンの位置を表示するグラフィカルインターフェース</li>
+              <li>体験向上のための両方の実装</li>
+            </ul>
+          </li>
+        </ul></div>
+      </div>
+      <div class="tip">
+        <div class="bi">
+          <div class="en"><ul>
+            <li>How efficient is your algorithm?</li>
+            <li>Can it work with a large number of drones?</li>
+            <li>What is the complexity (e.g., O(n), O(log n), etc.)?</li>
+            <li>Are you recalculating or caching paths?</li>
+            <li>How does it impact memory usage?</li>
+            <li>How does your visual representation enhance understanding of the simulation?</li>
+          </ul></div>
+          <div class="ja"><ul>
+            <li>あなたのアルゴリズムはどれくらい効率的ですか？</li>
+            <li>多数のドローンでも動作しますか？</li>
+            <li>計算量は？（例: O(n)、O(log n) など）</li>
+            <li>経路は再計算していますか、それともキャッシュしていますか？</li>
+            <li>それはメモリ使用量にどう影響しますか？</li>
+            <li>あなたの視覚表現はシミュレーションの理解をどう高めますか？</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <h3><span class="en">VII.2 Zone Occupancy Rules</span><span class="ja">ゾーン占有ルール</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>By default, a zone may contain at most one drone at any given simulation turn.</li>
+          <li>Zones with max_drones=N metadata can contain up to N drones simultaneously.</li>
+          <li>The only special exceptions to occupancy rules are:
+            <ul>
+              <li>The <b>start</b> zone: all drones begin here and may share the space initially.</li>
+              <li>The <b>end</b> zone: multiple drones can arrive here and are considered delivered.</li>
+            </ul>
+          </li>
+          <li>Two drones may not enter the same zone on the same turn unless the zone’s capacity allows it.</li>
+          <li>A drone may not move into a zone that would exceed its maximum capacity.</li>
+          <li>Connection capacity (max_link_capacity) defined on connections limits how many drones can traverse the same connection simultaneously.</li>
+          <li>Drones may move simultaneously, as long as all capacity constraints are respected.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>デフォルトでは、ゾーンは任意のシミュレーションターンにおいて最大1機のドローンしか収容できません。</li>
+          <li>max_drones=N メタデータを持つゾーンは、最大N機を同時に収容できます。</li>
+          <li>占有ルールの唯一の特例は:
+            <ul>
+              <li><b>start</b> ゾーン: すべてのドローンがここから開始し、最初は空間を共有できます。</li>
+              <li><b>end</b> ゾーン: 複数のドローンが到着でき、到着したドローンは配達済みと見なされます。</li>
+            </ul>
+          </li>
+          <li>ゾーンの容量が許さない限り、2機のドローンが同じターンに同じゾーンへ入ることはできません。</li>
+          <li>ドローンは、最大容量を超過することになるゾーンへは移動できません。</li>
+          <li>接続に定義された接続容量（max_link_capacity）は、同じ接続を同時に通過できるドローンの数を制限します。</li>
+          <li>すべての容量制約が守られる限り、ドローンは同時に移動できます。</li>
+        </ul></div>
+      </div>
+
+      <h3><span class="en">VII.3 Movement and Turn Mechanics</span><span class="ja">移動とターンの仕組み</span></h3>
+      <div class="bi">
+        <div class="en"><p>The simulation proceeds in discrete turns. At each turn, every drone may:</p>
+        <ul>
+          <li>Move to an adjacent connected zone (if capacity allows).</li>
+          <li>Move to a connection towards a restricted zone (that requires 2 turns to be reached). In this case, the drone MUST reach its destination during the next turn. It can’t wait extra turns on the connection.</li>
+          <li>Stay in place (e.g., to wait, or if movement is blocked).</li>
+        </ul>
+        <p>The simulation must prevent conflicts and ensure valid movement scheduling based on turn-by-turn state evaluation:</p>
+        <ul>
+          <li>Drones moving out of a zone free up capacity for that same turn.</li>
+          <li>A zone must have available capacity for a drone to move into it (after all drones moving out have freed up space).</li>
+          <li>For multi-turn movements (restricted zones), the drone occupies the connection during transit and MUST arrive at the destination after the specified number of turns. It cannot wait on the connection for an empty space in the destination zone.</li>
+        </ul>
+        <p>Each movement between zones has a cost in turns, based on the <b>zone=type</b> of the destination:</p>
+        <ul>
+          <li><code>normal</code>: 1 turn (default)</li>
+          <li><code>restricted</code>: 2 turns</li>
+          <li><code>priority</code>: 1 turn (but should be preferred in pathfinding algorithms)</li>
+          <li><code>blocked</code>: Inaccessible — cannot be entered</li>
+        </ul></div>
+        <div class="ja"><p>シミュレーションは離散的なターンで進みます。各ターン、すべてのドローンは次のいずれかを行えます:</p>
+        <ul>
+          <li>隣接する接続済みゾーンへ移動する（容量が許す場合）。</li>
+          <li>restricted ゾーンへ向かう接続の上に移動する（到達には2ターン必要）。この場合、ドローンは次のターン中に必ず目的地に到達しなければなりません。接続の上で余分なターンを待つことはできません。</li>
+          <li>その場に留まる（待機のため、または移動がブロックされている場合など）。</li>
+        </ul>
+        <p>シミュレーションは衝突を防ぎ、ターンごとの状態評価に基づいて妥当な移動スケジューリングを保証しなければなりません:</p>
+        <ul>
+          <li>ゾーンから出て行くドローンは、その同じターンの内に容量を解放します。</li>
+          <li>ドローンがゾーンへ移動するには、（出て行くドローンが空きを作った後で）そのゾーンに利用可能な容量がなければなりません。</li>
+          <li>複数ターンの移動（restricted ゾーン）では、ドローンは移動中ずっと接続を占有し、指定されたターン数の後に必ず目的地へ到着しなければなりません。目的地ゾーンの空きを待って接続上に留まることはできません。</li>
+        </ul>
+        <p>ゾーン間の各移動には、目的地の <b>zone=type</b> に基づくターンコストがあります:</p>
+        <ul>
+          <li><code>normal</code>: 1ターン（デフォルト）</li>
+          <li><code>restricted</code>: 2ターン</li>
+          <li><code>priority</code>: 1ターン（ただし経路探索で優先されるべき）</li>
+          <li><code>blocked</code>: 進入不可 — 入ることができない</li>
+        </ul></div>
+      </div>
+
+      <h3><span class="en">VII.4 Parser Constraints</span><span class="ja">パーサーの制約</span></h3>
+      <div class="bi">
+        <div class="en"><p><b>The input file must respect the expected structure and syntax:</b></p>
+        <ul>
+          <li>The first line must define the number of drones using <code>nb_drones: &lt;positive_integer&gt;</code>.</li>
+          <li>The program must be able to handle any number of drones.</li>
+          <li>There must be exactly one start_hub: zone and one end_hub: zone.</li>
+          <li>Each zone must have a unique name and valid integer coordinates.</li>
+          <li>Zone names can use any valid characters except dashes and spaces.</li>
+          <li>Connections must link only previously defined zones using <code>connection: &lt;zone1&gt;-&lt;zone2&gt; [metadata]</code>.</li>
+          <li>The same connection must not appear more than once (e.g., a-b and b-a are considered duplicates).</li>
+          <li>Any metadata block (e.g., [zone=... color=...] for zones, [max_link_capacity=...] for connections) must be syntactically valid.</li>
+          <li>Zone types must be one of: normal, blocked, restricted, priority. Any invalid type must raise a parsing error.</li>
+          <li>Capacity values (max_drones for zones, max_link_capacity for connections) must be positive integers.</li>
+          <li>The max_drones capacity is ignored on the start_hub and end_hub zones: these have no capacity limit (all drones may start in the start zone, and any number of drones may be delivered to the end zone). If such metadata is present on those two zones, it is ignored and is not a validation error.</li>
+          <li>Any other parsing error must stop the program and return a clear error message indicating the line and cause.</li>
+        </ul></div>
+        <div class="ja"><p><b>入力ファイルは、期待される構造と構文を守らなければなりません:</b></p>
+        <ul>
+          <li>最初の行は <code>nb_drones: &lt;正の整数&gt;</code> でドローン数を定義すること。</li>
+          <li>プログラムは任意の数のドローンを扱えること。</li>
+          <li>start_hub: ゾーンと end_hub: ゾーンがちょうど1つずつ存在すること。</li>
+          <li>各ゾーンは一意な名前と妥当な整数座標を持つこと。</li>
+          <li>ゾーン名には、ダッシュとスペースを除く任意の有効な文字が使えます。</li>
+          <li>接続は <code>connection: &lt;zone1&gt;-&lt;zone2&gt; [metadata]</code> の形式で、事前に定義済みのゾーンのみを結ぶこと。</li>
+          <li>同じ接続が複数回現れてはいけません（a-b と b-a は重複と見なされます）。</li>
+          <li>メタデータブロック（ゾーンの [zone=... color=...]、接続の [max_link_capacity=...] など）は構文的に妥当であること。</li>
+          <li>ゾーンタイプは normal、blocked、restricted、priority のいずれかであること。無効なタイプはパースエラーを発生させること。</li>
+          <li>容量値（ゾーンの max_drones、接続の max_link_capacity）は正の整数であること。</li>
+          <li>start_hub と end_hub では max_drones 容量は無視されます: これら2つには容量制限がありません（すべてのドローンが start ゾーンから開始でき、任意の数のドローンが end ゾーンへ配達されえます）。これら2つのゾーンにそうしたメタデータが付いていても無視され、検証エラーにはなりません。</li>
+          <li>その他のパースエラーはプログラムを停止させ、行と原因を示す明確なエラーメッセージを返すこと。</li>
+        </ul></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>It’s highly recommended to make your own map files on top of the ones provided in the subject for handling edge cases and error handling.</p></div>
+          <div class="ja"><p>エッジケースやエラー処理に対応するため、課題で提供されるマップに加えて自作のマップファイルを作ることを強く推奨します。</p></div>
+        </div>
+      </div>
+
+      <h3><span class="en">VII.5 Simulation Output Format</span><span class="ja">シミュレーション出力形式</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>The simulation must output the step-by-step movement of drones from the start to the end zone.</li>
+          <li>Each simulation turn is represented by a line.</li>
+          <li>A line must list all the drone movements that occur during that turn, space-separated. Each movement must follow the format: <code>D&lt;ID&gt;-&lt;zone&gt;</code>, or <code>D&lt;ID&gt;-&lt;connection&gt;</code> in case of drones still in flight toward restricted zones.
+            <ul>
+              <li>D&lt;ID&gt; refers to the unique drone identifier (e.g., D1, D2).</li>
+              <li>&lt;zone&gt; is the name of the destination zone.</li>
+              <li>&lt;connection&gt; is the name of the connection toward a restricted zone.</li>
+            </ul>
+          </li>
+          <li>Drones that do not move in a given turn are omitted from that line.</li>
+          <li>Drones that reach the end zone are considered delivered and are no longer tracked.</li>
+          <li>The simulation ends when all drones have reached the end zone.</li>
+        </ul></div>
+        <div class="ja"><ul>
+          <li>シミュレーションは、ドローンが start から end ゾーンへ移動する様子をステップごとに出力しなければなりません。</li>
+          <li>各シミュレーションターンは1行で表されます。</li>
+          <li>行には、そのターンに起こるすべてのドローンの移動をスペース区切りで列挙します。各移動は <code>D&lt;ID&gt;-&lt;zone&gt;</code> の形式、restricted ゾーンへ飛行中のドローンの場合は <code>D&lt;ID&gt;-&lt;connection&gt;</code> の形式に従うこと。
+            <ul>
+              <li>D&lt;ID&gt; は一意のドローン識別子（例: D1、D2）。</li>
+              <li>&lt;zone&gt; は目的地ゾーンの名前。</li>
+              <li>&lt;connection&gt; は restricted ゾーンへ向かう接続の名前。</li>
+            </ul>
+          </li>
+          <li>あるターンに移動しないドローンは、その行から省略されます。</li>
+          <li>end ゾーンに到達したドローンは配達済みと見なされ、以後は追跡されません。</li>
+          <li>すべてのドローンが end ゾーンに到達するとシミュレーションは終了します。</li>
+        </ul></div>
+      </div>
+      <pre class="code">D1-roof1 D2-corridorA
+D1-roof2 D2-tunnelB
+D1-goal D2-goal</pre>
+
+      <h3><span class="en">VII.6 Scoring System</span><span class="ja">スコアリングシステム</span></h3>
+      <div class="bi">
+        <div class="en"><ul>
+          <li>The performance of a solution is evaluated based on the <b>total number of simulation turns</b> required to route all drones from the start zone to the end zone.</li>
+          <li>The fewer the number of turns, the better the score.</li>
+          <li>A valid simulation must:
+            <ul>
+              <li>Comply with all movement and occupancy rules.</li>
+              <li>Correctly handle movement costs associated with zone types.</li>
+              <li>Respect all capacity constraints (zone and connection limits).</li>
+              <li>Avoid all conflicts (e.g., exceeding zone or connection capacity).</li>
+            </ul>
+          </li>
+        </ul>
+        <p>Secondary (optional) evaluation metrics may include:</p>
+        <ul>
+          <li>The number of drones moved per turn (efficiency of path allocation).</li>
+          <li>The average number of turns per drone.</li>
+          <li>The total path cost (sum of weighted movement costs across all drones).</li>
+          <li>Quality and usefulness of visual representation.</li>
+        </ul>
+        <p>In case of identical turn counts, solutions may be compared based on secondary metrics or code quality.</p></div>
+        <div class="ja"><ul>
+          <li>ソリューションの性能は、すべてのドローンを start から end ゾーンへルーティングするのに要した<b>合計シミュレーションターン数</b>で評価されます。</li>
+          <li>ターン数が少ないほど良いスコアです。</li>
+          <li>妥当なシミュレーションは:
+            <ul>
+              <li>すべての移動・占有ルールに従うこと。</li>
+              <li>ゾーンタイプに紐づく移動コストを正しく扱うこと。</li>
+              <li>すべての容量制約（ゾーンと接続の上限）を守ること。</li>
+              <li>すべての衝突（ゾーンや接続の容量超過など）を避けること。</li>
+            </ul>
+          </li>
+        </ul>
+        <p>二次的な（任意の）評価指標には次が含まれえます:</p>
+        <ul>
+          <li>ターンあたりの移動ドローン数（経路割り当ての効率）。</li>
+          <li>ドローンあたりの平均ターン数。</li>
+          <li>総経路コスト（全ドローンの重み付き移動コストの合計）。</li>
+          <li>視覚表現の品質と有用性。</li>
+        </ul>
+        <p>ターン数が同じ場合、二次指標やコード品質に基づいてソリューションが比較されることがあります。</p></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>These secondary metrics are not mandatory to compute automatically, but learners are encouraged to display them in their simulation output or documentation to help peers evaluate performance.</p></div>
+          <div class="ja"><p>これらの二次指標の自動計算は必須ではありませんが、ピアが性能を評価しやすくなるよう、シミュレーション出力やドキュメントに表示することが推奨されます。</p></div>
+        </div>
+      </div>
+
+      <h3><span class="en">VII.7 Performance Benchmarks</span><span class="ja">性能ベンチマーク</span></h3>
+      <div class="bi">
+        <div class="en"><p>The following performance targets define the expected optimization level your implementation must achieve.</p>
+        <ul>
+          <li><b>Expected performance:</b>
+            <ul>
+              <li>Easy maps should be solved in less than 10 turns</li>
+              <li>Medium maps should be solved in 10–30 turns</li>
+              <li>Hard maps should be solved in less than 60 turns</li>
+              <li>Challenger map (optional) should aim to beat the reference record of 45 turns. This level is purely optional and does not affect your grade.</li>
+            </ul>
+          </li>
+        </ul>
+        <p>To help you evaluate your algorithm’s efficiency, here are reference performance targets based on the provided test maps:</p>
+        <ul>
+          <li><b>Easy Maps</b>:
+            <ul>
+              <li>Linear path with 2 drones: Target ≤ 6 turns</li>
+              <li>Simple fork with 4 drones: Target ≤ 8 turns</li>
+              <li>Basic capacity with 4 drones: Target ≤ 6 turns</li>
+            </ul>
+          </li>
+          <li><b>Medium Maps</b>:
+            <ul>
+              <li>Dead end trap with 5 drones: Target ≤ 12 turns</li>
+              <li>Circular loop with 6 drones: Target ≤ 15 turns</li>
+              <li>Priority puzzle with 5 drones: Target ≤ 12 turns</li>
+            </ul>
+          </li>
+          <li><b>Hard Maps</b>:
+            <ul>
+              <li>Maze nightmare with 8 drones: Target ≤ 30 turns</li>
+              <li>Capacity hell with 12 drones: Target ≤ 35 turns</li>
+              <li>Ultimate challenge with 15 drones: Target ≤ 45 turns</li>
+            </ul>
+          </li>
+          <li><b>Challenger Map</b> (optional — for exceptional implementations):
+            <ul>
+              <li>The Impossible Dream with 25 drones: <b>Reference record: 45 turns</b></li>
+              <li>This quasi-unsolvable challenge is designed for algorithmic research and optimization</li>
+              <li>Solving this map demonstrates exceptional pathfinding and optimization skills</li>
+              <li><b>Note</b>: This level is purely optional and does not affect your grade</li>
+            </ul>
+          </li>
+        </ul></div>
+        <div class="ja"><p>以下の性能ターゲットは、実装が達成すべき最適化水準の期待値を定義します。</p>
+        <ul>
+          <li><b>期待される性能:</b>
+            <ul>
+              <li>Easy マップは10ターン未満で解けること</li>
+              <li>Medium マップは10〜30ターンで解けること</li>
+              <li>Hard マップは60ターン未満で解けること</li>
+              <li>Challenger マップ（任意）は参照記録45ターン超えを目指すこと。このレベルは純粋に任意で、成績には影響しません。</li>
+            </ul>
+          </li>
+        </ul>
+        <p>アルゴリズムの効率を評価しやすいよう、提供されるテストマップに基づく参照性能ターゲットは次のとおりです:</p>
+        <ul>
+          <li><b>Easy マップ</b>:
+            <ul>
+              <li>直線経路・ドローン2機: 目標 ≤ 6ターン</li>
+              <li>単純な分岐・ドローン4機: 目標 ≤ 8ターン</li>
+              <li>基本容量・ドローン4機: 目標 ≤ 6ターン</li>
+            </ul>
+          </li>
+          <li><b>Medium マップ</b>:
+            <ul>
+              <li>袋小路の罠・ドローン5機: 目標 ≤ 12ターン</li>
+              <li>循環ループ・ドローン6機: 目標 ≤ 15ターン</li>
+              <li>priority パズル・ドローン5機: 目標 ≤ 12ターン</li>
+            </ul>
+          </li>
+          <li><b>Hard マップ</b>:
+            <ul>
+              <li>迷路の悪夢・ドローン8機: 目標 ≤ 30ターン</li>
+              <li>容量地獄・ドローン12機: 目標 ≤ 35ターン</li>
+              <li>究極のチャレンジ・ドローン15機: 目標 ≤ 45ターン</li>
+            </ul>
+          </li>
+          <li><b>Challenger マップ</b>（任意 — 卓越した実装向け）:
+            <ul>
+              <li>The Impossible Dream・ドローン25機: <b>参照記録: 45ターン</b></li>
+              <li>このほぼ解決不能なチャレンジは、アルゴリズム研究と最適化のために設計されています</li>
+              <li>このマップを解くことは、卓越した経路探索・最適化スキルの証明になります</li>
+              <li><b>注</b>: このレベルは純粋に任意で、成績には影響しません</li>
+            </ul>
+          </li>
+        </ul></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>These benchmarks are provided as optimization targets to help you evaluate your algorithm’s performance. Meeting these targets demonstrates a well-optimized implementation and will be assessed during peer evaluation.</p></div>
+          <div class="ja"><p>これらのベンチマークは、アルゴリズムの性能を評価するための最適化ターゲットとして提供されます。ターゲットの達成は十分に最適化された実装であることを示し、ピア評価の際に評価されます。</p></div>
+        </div>
+      </div>
+      <div class="tip">
+        <div class="bi">
+          <div class="en"><ul>
+            <li>Can your algorithm meet these performance benchmarks?</li>
+            <li>How does your solution compare to the reference targets?</li>
+            <li>What optimizations did you implement to achieve better performance?</li>
+            <li>Can you solve the Challenger map and beat the 45-turn record?</li>
+          </ul></div>
+          <div class="ja"><ul>
+            <li>あなたのアルゴリズムはこれらの性能ベンチマークを満たせますか？</li>
+            <li>あなたのソリューションは参照ターゲットと比べてどうですか？</li>
+            <li>より良い性能のために、どんな最適化を実装しましたか？</li>
+            <li>Challenger マップを解いて45ターンの記録を破れますか？</li>
+          </ul></div>
+        </div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>The subject PDF also includes three figures: Map easy 2 (a start→junction fork rejoining at the goal), Map medium 3 (a fast path via junctions vs. a slow path, merging before the goal), and Map hard 2 (waiting areas, gates, priority bypasses and a chain of restricted tunnels converging on a final bottleneck).</p></div>
+          <div class="ja"><p>原文PDFには3枚のマップ図も掲載されています: Map easy 2（start→分岐点から2経路に分かれ goal で合流）、Map medium 3（fast_junction 経由の速い経路と slow_path 経由の遅い経路が goal 手前で合流）、Map hard 2（待機エリア・ゲート・priority 迂回路と、restricted トンネルの連なりが最終ボトルネックに収束する構成）。</p></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter VIII -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter VIII</span><span class="en">Readme Requirements</span><span class="ja">READMEの要件</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><p>A README.md file must be provided at the root of your Git repository. Its purpose is to allow anyone unfamiliar with the project (peers, staff, recruiters, etc.) to quickly understand what the project is about, how to run it, and where to find more information on the topic.</p>
+        <p>The README.md must include at least:</p>
+        <ul>
+          <li>The very first line must be italicized and read: <i>This project has been created as part of the 42 curriculum by &lt;login1&gt;[, &lt;login2&gt;[, &lt;login3&gt;[...]]].</i></li>
+          <li>A “<b>Description</b>” section that clearly presents the project, including its goal and a brief overview.</li>
+          <li>An “<b>Instructions</b>” section containing any relevant information about compilation, installation, and/or execution.</li>
+          <li>A “<b>Resources</b>” section listing classic references related to the topic (documentation, articles, tutorials, etc.), as well as a description of how AI was used — specifying for which tasks and which parts of the project.</li>
+          <li><b>Additional sections may be required depending on the project</b> (e.g., usage examples, feature list, technical choices, etc.).</li>
+        </ul>
+        <p>For this project:</p>
+        <ul>
+          <li>A detailed description of your algorithm choices and implementation strategy must also be included.</li>
+          <li>Documentation of the visual representation features and how they enhance the user experience.</li>
+          <li>Example input and expected output demonstrating the program’s functionality.</li>
+        </ul></div>
+        <div class="ja"><p>README.md ファイルをGitリポジトリのルートに置くこと。その目的は、プロジェクトを知らない人（ピア、スタッフ、リクルーターなど）が、プロジェクトの内容・実行方法・関連情報の所在をすばやく理解できるようにすることです。</p>
+        <p>README.md には少なくとも以下を含めること:</p>
+        <ul>
+          <li>最初の行は斜体で次のとおり書く: <i>This project has been created as part of the 42 curriculum by &lt;login1&gt;[, &lt;login2&gt;[, &lt;login3&gt;[...]]].</i></li>
+          <li>プロジェクトの目標と概要を明確に示す「<b>Description</b>」セクション</li>
+          <li>コンパイル・インストール・実行に関する情報を含む「<b>Instructions</b>」セクション</li>
+          <li>トピックに関連する定番の参考資料（ドキュメント、記事、チュートリアルなど）に加え、AIをどう使ったか（どのタスク・どの部分に使ったか）の説明を含む「<b>Resources</b>」セクション</li>
+          <li><b>プロジェクトによっては追加セクションが必要になる場合があります</b>（使用例、機能一覧、技術的選択など）。</li>
+        </ul>
+        <p>本プロジェクトでは、さらに:</p>
+        <ul>
+          <li>アルゴリズムの選択と実装戦略の詳細な説明を含めること。</li>
+          <li>ビジュアル表現機能のドキュメントと、それがユーザー体験をどう高めるかの説明。</li>
+          <li>プログラムの機能を実証する入力例と期待される出力。</li>
+        </ul></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>Your README must be written in English.</p></div>
+          <div class="ja"><p>READMEは英語で書くこと。</p></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter IX -->
+  <details class="chapter" open>
+    <summary><span class="chno">Chapter IX</span><span class="en">Bonus Part</span><span class="ja">ボーナス</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><p>This Bonus part will be reviewed only if all the mandatory requirements are met.</p>
+        <p>Here are features you can implement to enhance your project:</p>
+        <ul>
+          <li>Exceptional performance:
+            <ul>
+              <li>You ’perfectly’ meet the performance reference targets for all provided maps.</li>
+              <li>’perfectly’ means you match or beat the target turn count.</li>
+            </ul>
+          </li>
+          <li>Challenger map:
+            <ul>
+              <li>The Impossible Dream map is solved and beats the reference record of 45 turns.</li>
+            </ul>
+          </li>
+        </ul></div>
+        <div class="ja"><p>ボーナスパートは、すべての必須要件が満たされている場合にのみレビューされます。</p>
+        <p>プロジェクトを強化するために実装できる機能は次のとおりです:</p>
+        <ul>
+          <li>卓越した性能:
+            <ul>
+              <li>提供されたすべてのマップで、性能参照ターゲットを「完璧に」満たす。</li>
+              <li>「完璧に」とは、ターゲットのターン数に並ぶか、それを上回ることを意味します。</li>
+            </ul>
+          </li>
+          <li>Challenger マップ:
+            <ul>
+              <li>The Impossible Dream マップを解き、参照記録の45ターンを上回る。</li>
+            </ul>
+          </li>
+        </ul></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Chapter X -->
+  <details class="chapter">
+    <summary><span class="chno">Chapter X</span><span class="en">Submission and peer-review</span><span class="ja">提出とピアレビュー</span></summary>
+    <div class="body">
+      <div class="bi">
+        <div class="en"><p>Submit your assignment in your Git repository as usual. Only the work inside your repository will be evaluated during the peer-evaluation. Don’t hesitate to double-check the names of your files to ensure they are correct.</p></div>
+        <div class="ja"><p>いつもどおり、Gitリポジトリに課題を提出してください。ピア評価中はリポジトリ内の成果物のみが評価されます。ファイル名が正しいか、遠慮なく再確認してください。</p></div>
+      </div>
+      <div class="warn">
+        <div class="bi">
+          <div class="en"><p>Place all your files at the root of your repository.</p></div>
+          <div class="ja"><p>すべてのファイルをリポジトリのルートに置くこと。</p></div>
+        </div>
+      </div>
+      <div class="bi">
+        <div class="en"><p>A fully working simulation written in Python, including:</p>
+        <ul>
+          <li>A parser for the input file format.</li>
+          <li>A simulation engine respecting movement and zone rules.</li>
+          <li>A pathfinding algorithm (or multiple) capable of minimizing total turns.</li>
+          <li>A visual representation system (terminal colors and/or graphical interface).</li>
+          <li>A terminal or log output that follows the specified format.</li>
+        </ul></div>
+        <div class="ja"><p>Pythonで書かれた完全に動作するシミュレーションを提出します。以下を含むこと:</p>
+        <ul>
+          <li>入力ファイル形式のパーサー。</li>
+          <li>移動とゾーンのルールを守るシミュレーションエンジン。</li>
+          <li>合計ターン数を最小化できる経路探索アルゴリズム（1つまたは複数）。</li>
+          <li>ビジュアル表現システム（端末の色 and/or グラフィカルインターフェース）。</li>
+          <li>指定された形式に従う端末またはログ出力。</li>
+        </ul></div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>Note that we may ask you to explain your code or possibly even to write some code. Make sure to be prepared for this.</p></div>
+          <div class="ja"><p>コードの説明や、場合によってはコードを書くことを求められることがあります。必ず準備しておくこと。</p></div>
+        </div>
+      </div>
+      <div class="note">
+        <div class="bi">
+          <div class="en"><p>Evaluation maps may be different from the ones provided in the subject.</p></div>
+          <div class="ja"><p>評価用のマップは、課題で提供されたものと異なる場合があります。</p></div>
+        </div>
+      </div>
+      <div class="bi">
+        <div class="en"><p>During the evaluation, a brief <b>modification of the project</b> may occasionally be requested. This could involve a minor behaviour change, a few lines of code to write or rewrite, or an easy-to-add feature.</p>
+        <p>While this step may <b>not be applicable to every project</b>, you must be prepared for it if it is mentioned in the evaluation guidelines.</p>
+        <p>This step is meant to verify your actual understanding of a specific part of the project. The modification can be performed in any development environment you choose (e.g., your usual setup), and it should be feasible within a few minutes — unless a specific time frame is defined as part of the evaluation.</p>
+        <p>You can, for example, be asked to make a small update to a function or script, modify a display, or adjust a data structure to store new information, etc.</p>
+        <p>The details (scope, target, etc.) will be specified in the <b>evaluation guidelines</b> and may vary from one evaluation to another for the same project.</p></div>
+        <div class="ja"><p>評価中に、プロジェクトの簡単な<b>修正</b>を求められることがあります。小さな挙動の変更、数行のコードの記述や書き直し、追加が容易な機能などです。</p>
+        <p>このステップは<b>すべてのプロジェクトに適用されるとは限りません</b>が、評価ガイドラインに記載されている場合は準備しておかなければなりません。</p>
+        <p>このステップの目的は、プロジェクトの特定部分に対するあなたの実際の理解を確認することです。修正は任意の開発環境（普段の環境など）で行うことができ、評価の一部として特定の時間枠が定義されていない限り、数分以内で実行可能なはずです。</p>
+        <p>例えば、関数やスクリプトの小さな更新、表示の変更、新しい情報を保存するためのデータ構造の調整などを求められる場合があります。</p>
+        <p>詳細（範囲・対象など）は<b>評価ガイドライン</b>に明記され、同じプロジェクトでも評価ごとに異なる場合があります。</p></div>
+      </div>
+    </div>
+  </details>
+</main>
+<footer class="site">出典: en.fly-in.pdf（Version 1.6）。和訳は非公式の参考訳です。正確な要件は必ず原文で確認してください。</footer>
+<script>
+const setMode = (m) => {
+  document.body.className = 'mode-' + m;
+  try { localStorage.setItem('lang', m); } catch (e) {}
+  document.querySelectorAll('.langbar button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+};
+document.querySelectorAll('.langbar button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+let saved = 'both';
+try { saved = localStorage.getItem('lang') || 'both'; } catch (e) {}
+setMode(saved);
+</script>
+</body>
+</html>

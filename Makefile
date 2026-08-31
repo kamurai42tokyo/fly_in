@@ -1,0 +1,66 @@
+# ============================ 変数 =============================
+# Pythonのパッケージおよび仮想環境まわりを管理するツール。pipの10~100倍速い。
+UV		:= uv
+RUN		:= $(UV) run
+
+# venvの場所
+VENV	:= .venv
+
+# 実行するメインスクリプト
+MAIN	:= fly_in.py
+
+# 使うマップ。?= は未定義時のみ代入 → make run MAP=... で上書き可
+MAP		?= maps/easy/01_linear_path.txt
+
+# mypy用のフラグ
+MYPY_FLAG	:= \
+			--warn-return-any \
+			--warn-unused-ignores \
+			--ignore-missing-imports \
+			--disallow-untyped-defs \
+			--check-untyped-defs
+
+# 引数なしの make が実行する内容を指定
+.DEFAULT_GOAL := usage
+
+# 同名ファイルがディレクトリに存在しても構わずmakeルール実行させるための宣言
+.PHONY: usage install run debug lint lint-strict clean
+
+
+# =========================== ルール ============================
+# 引数なしの make の場合に使い方を表示
+usage:
+	@echo "使い方："
+	@echo ""
+	@echo "make install				　依存関係をインストールを実施"
+	@echo "make run [マップファイル]	シミュレーションを実行"
+	@echo "make debug				　pdb でデバッグを実行"
+	@echo "make lint				　flake8 + mypy を実行"
+	@echo "make lint-strict"		　flake8 + mypy --strict を実行
+	@echo "make clean				　__pycache__, .mypy_cache 等の削除"
+
+# 依存関係のインストールを実施
+install:
+	$(UV) sync
+
+# シミュレーションを実行
+run:
+	$(RUN) python3 $(MAIN) $(MAP)
+
+# pdb でデバッグを実行
+debug:
+	$(RUN) python3 -m pdb $(MAIN) $(MAP)
+
+# flake8 + mypy を実行
+lint:
+	$(RUN) flake8 *.py
+	$(RUN) mypy *.py $(MYPY_FLAG)
+
+# flake8 + mypy --strict を実行
+lint-strict:
+	$(RUN) flake8 *.py
+	$(RUN) mypy *.py $(MYPY_FLAG) --strict
+
+# __pycache__, .mypy_cache 等の削除
+clean:
+	rm -rf __pycahe__ .mypy_cache

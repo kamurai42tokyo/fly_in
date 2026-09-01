@@ -5,13 +5,17 @@
 """
 
 
-class XXXError(Exception):
+class ParseError(Exception):
     ...
 
 
-class YYYError(Exception):
+class DroneError(ParseError):
     ...
 
 
-class ZZZError(Exception):
+class ZoneError(ParseError):
+    ...
+
+
+class ConnectionError(ParseError):
     ...

@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly-in 実装ロードマップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ---------- トークン: 明 ---------- */
+:root{
+  --ground:#ffffff;
+  --panel:#f8fafc;
+  --panel-2:#eef3f8;
+  --ink:#0f172a;
+  --ink-2:#334155;
+  --muted:#64748b;
+  --rule:#e2e8f0;
+  --rule-strong:#cbd5e1;
+  --accent:#0891b2;
+  --accent-deep:#0e7490;
+  --accent-wash:#ecfeff;
+  --danger:#b91c1c;
+  --danger-wash:#fef2f2;
+  --warn:#b45309;
+  --warn-wash:#fffbeb;
+  --good:#15803d;
+  --good-wash:#f0fdf4;
+  --code-bg:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
+
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Menlo,Consolas,"Hiragino Sans",monospace;
+}
+/* ---------- トークン: 暗（OS設定） ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1120;
+    --panel:#131c2e;
+    --panel-2:#1a2438;
+    --ink:#e2e8f0;
+    --ink-2:#cbd5e1;
+    --muted:#94a3b8;
+    --rule:#2b3a52;
+    --rule-strong:#44577a;
+    --accent:#22d3ee;
+    --accent-deep:#67e8f9;
+    --accent-wash:#0c2b34;
+    --danger:#fca5a5;
+    --danger-wash:#2c1417;
+    --warn:#fcd34d;
+    --warn-wash:#2e2109;
+    --good:#86efac;
+    --good-wash:#0d2418;
+    --code-bg:#0e1729;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+/* ---------- トークン: 暗（明示指定） ---------- */
+:root[data-theme="dark"]{
+  --ground:#0b1120;
+  --panel:#131c2e;
+  --panel-2:#1a2438;
+  --ink:#e2e8f0;
+  --ink-2:#cbd5e1;
+  --muted:#94a3b8;
+  --rule:#2b3a52;
+  --rule-strong:#44577a;
+  --accent:#22d3ee;
+  --accent-deep:#67e8f9;
+  --accent-wash:#0c2b34;
+  --danger:#fca5a5;
+  --danger-wash:#2c1417;
+  --warn:#fcd34d;
+  --warn-wash:#2e2109;
+  --good:#86efac;
+  --good-wash:#0d2418;
+  --code-bg:#0e1729;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-deep);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ---------- ヘッダ ---------- */
+.masthead{
+  border-bottom:3px solid var(--ink);
+  background:var(--panel);
+}
+.masthead .inner{
+  max-width:1240px;margin:0 auto;padding:44px 28px 34px;
+  display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;justify-content:space-between;
+}
+.eyebrow{
+  font-family:var(--mono);font-size:.72rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent-deep);
+  margin:0 0 10px;
+}
+h1{
+  font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:900;line-height:1.25;
+  margin:0;letter-spacing:-.01em;text-wrap:balance;
+}
+.lede{margin:14px 0 0;max-width:60ch;color:var(--ink-2);font-size:1.02rem}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.meta li{
+  font-family:var(--mono);font-size:.74rem;font-weight:500;
+  border:1px solid var(--rule-strong);background:var(--ground);
+  padding:.42em .8em;color:var(--ink-2);white-space:nowrap;
+}
+.meta li b{color:var(--accent-deep);font-weight:700}
+
+/* ---------- 骨格 ---------- */
+.shell{max-width:1240px;margin:0 auto;padding:0 28px 100px}
+
+/* ---------- タブ ---------- */
+.tabbar{
+  position:sticky;top:0;z-index:10;
+  background:var(--ground);
+  border-bottom:2px solid var(--rule-strong);
+  margin:0 -28px;padding:0 28px;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;
+}
+.tabbar ul{list-style:none;margin:0;padding:0;display:flex;min-width:max-content}
+.tabbar button{
+  appearance:none;background:none;border:none;cursor:pointer;
+  font-family:inherit;font-size:.9rem;color:var(--muted);
+  display:flex;align-items:baseline;gap:9px;
+  padding:16px 15px 13px;margin-bottom:-2px;
+  border-bottom:3px solid transparent;
+  white-space:nowrap;line-height:1.4;
+}
+.tabbar button .n{font-family:var(--mono);font-size:.72rem;font-weight:700}
+.tabbar button:hover{color:var(--ink);background:var(--panel)}
+.tabbar button[aria-selected="true"]{
+  color:var(--accent-deep);font-weight:700;
+  border-bottom-color:var(--accent);background:var(--accent-wash);
+}
+.tabbar button[aria-selected="true"] .n{color:var(--accent)}
+
+/* ---------- 章送り ---------- */
+.pager{
+  display:flex;justify-content:space-between;gap:12px;
+  margin:56px 0 0;padding-top:22px;border-top:1px solid var(--rule);
+}
+.pager button{
+  appearance:none;cursor:pointer;font-family:inherit;font-size:.88rem;
+  background:var(--panel);color:var(--ink-2);
+  border:1px solid var(--rule-strong);padding:10px 16px;
+}
+.pager button:hover{color:var(--accent-deep);border-color:var(--accent);background:var(--accent-wash)}
+.pager button[disabled]{opacity:.35;cursor:default;background:var(--panel);color:var(--muted);border-color:var(--rule)}
+.pager button[disabled]:hover{color:var(--muted);border-color:var(--rule);background:var(--panel)}
+
+/* ---------- 章 ---------- */
+.doc{padding-top:34px;min-width:0}
+.chapter{padding:0 0 8px}
+.ch-head{display:flex;gap:18px;align-items:baseline;margin:0 0 6px}
+.ch-num{
+  font-family:var(--mono);font-weight:700;font-size:1.5rem;line-height:1;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+}
+.chapter h2{
+  font-size:1.62rem;font-weight:700;margin:0;line-height:1.4;
+  letter-spacing:-.005em;text-wrap:balance;
+}
+.ch-note{margin:2px 0 30px 0;color:var(--muted);font-size:.9rem}
+
+/* ---------- 項目 ---------- */
+.chapter h3{
+  font-size:1.06rem;font-weight:700;margin:44px 0 4px;padding:0 0 9px;
+  border-bottom:1px solid var(--rule-strong);
+  display:flex;align-items:center;gap:10px;
+}
+.chapter h3::before{
+  content:"";width:9px;height:9px;flex:none;
+  background:var(--accent);
+}
+.chapter h4{
+  font-size:.95rem;font-weight:700;color:var(--accent-deep);
+  margin:34px 0 -2px;letter-spacing:.01em;
+}
+.chapter h3 + p,.chapter h4 + p{margin-top:12px}
+p{margin:14px 0;max-width:66ch}
+strong{font-weight:700}
+
+/* ---------- リスト ---------- */
+ul.rules{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column}
+ul.rules li{
+  padding:9px 0 9px 22px;position:relative;
+  border-bottom:1px dashed var(--rule);max-width:76ch;
+}
+ul.rules li:last-child{border-bottom:none}
+ul.rules li::before{
+  content:"";position:absolute;left:4px;top:1.05em;
+  width:6px;height:1px;background:var(--muted);
+}
+ol.steps{margin:16px 0;padding-left:1.4em;max-width:74ch}
+ol.steps li{margin:9px 0;padding-left:4px}
+ul.plain{margin:14px 0;padding-left:1.3em;max-width:70ch}
+ul.plain li{margin:6px 0}
+
+/* ---------- 表 ---------- */
+.tw{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.7}
+th,td{padding:11px 15px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{
+  background:var(--panel-2);font-size:.72rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  border-bottom:2px solid var(--rule-strong);
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--ground)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.gid{font-family:var(--mono);font-weight:700;color:var(--accent-deep);white-space:nowrap}
+table.goals th:nth-child(1){width:4.5em}
+table.goals th:nth-child(3),table.goals th:nth-child(4){width:22%}
+
+/* ---------- コード ---------- */
+code{
+  font-family:var(--mono);font-size:.855em;
+  background:var(--code-bg);padding:.14em .42em;
+  border:1px solid var(--rule);white-space:nowrap;
+}
+th code,td code{white-space:nowrap}
+pre{
+  font-family:var(--mono);font-size:.83rem;line-height:1.72;
+  background:var(--code-bg);border:1px solid var(--rule);
+  padding:16px 18px;margin:18px 0;overflow-x:auto;
+  color:var(--ink);tab-size:2;
+}
+pre code{background:none;border:none;padding:0;font-size:1em;white-space:pre}
+figure{margin:22px 0}
+figure pre{margin:0}
+figcaption{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);padding:7px 2px 0;
+}
+figcaption.sentence{
+  font-family:var(--sans);font-size:.84rem;letter-spacing:0;text-transform:none;
+  line-height:1.7;padding-top:12px;max-width:62ch;
+}
+
+/* ---------- バッジ ---------- */
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:700;
+  letter-spacing:.09em;padding:.24em .6em;vertical-align:.14em;white-space:nowrap;
+}
+.tag.req{background:var(--accent);color:var(--ground)}
+.tag.opt{background:transparent;color:var(--muted);border:1px solid var(--rule-strong)}
+.tag.rec{background:var(--good-wash);color:var(--good);border:1px solid currentColor}
+.tag.no{background:var(--danger-wash);color:var(--danger);border:1px solid currentColor}
+
+/* ---------- 注意ブロック ---------- */
+.callout{
+  margin:22px 0;padding:15px 18px;border:1px solid var(--rule);
+  background:var(--panel);font-size:.93rem;max-width:74ch;
+}
+.callout p{margin:6px 0;max-width:none}
+.callout p:first-child{margin-top:0}
+.callout p:last-child{margin-bottom:0}
+.callout .lbl{
+  font-family:var(--mono);font-size:.69rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;display:block;margin-bottom:7px;
+}
+.callout.warn{background:var(--warn-wash);border-color:var(--warn)}
+.callout.warn .lbl{color:var(--warn)}
+.callout.key{background:var(--accent-wash);border-color:var(--accent)}
+.callout.key .lbl{color:var(--accent-deep)}
+
+/* ---------- 入口／出口カード ---------- */
+.io{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--rule-strong);background:var(--panel);
+  margin:22px 0;max-width:76ch;
+}
+@media (max-width:640px){.io{grid-template-columns:1fr}}
+.io > div{padding:14px 18px}
+.io > div + div{border-left:1px solid var(--rule-strong)}
+@media (max-width:640px){.io > div + div{border-left:none;border-top:1px solid var(--rule-strong)}}
+.io .lbl{
+  font-family:var(--mono);font-size:.69rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;display:block;margin-bottom:7px;color:var(--muted);
+}
+.io .in .lbl{color:var(--warn)}
+.io .out .lbl{color:var(--accent-deep)}
+.io p{margin:0;max-width:none;font-size:.92rem}
+.io p + p{margin-top:6px}
+
+/* ---------- 図（SVG） ---------- */
+.diagram{display:block;width:100%;height:auto;max-width:100%;color:var(--ink)}
+.pl-box{fill:var(--panel);stroke:var(--rule-strong);stroke-width:2}
+.pl-num{font-family:var(--mono);font-size:19px;font-weight:700;fill:var(--accent)}
+.pl-title{font-family:var(--sans);font-size:21px;font-weight:700;fill:currentColor}
+.pl-sub{font-family:var(--sans);font-size:16px;fill:var(--muted)}
+.pl-arrow{stroke:var(--ink-2);stroke-width:2;fill:none}
+.pl-data{font-family:var(--mono);font-size:16px;font-weight:700;fill:var(--accent-deep)}
+.pl-edge{font-family:var(--mono);font-size:16px;fill:var(--muted)}
+
+/* ---------- フッタ ---------- */
+.foot{
+  border-top:1px solid var(--rule);margin-top:60px;padding:26px 0 0;
+  color:var(--muted);font-size:.84rem;
+}
+.foot p{max-width:none;margin:5px 0}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <div>
+      <p class="eyebrow">42 Milestone 3 &middot; Roadmap</p>
+      <h1>Fly-in 実装ロードマップ</h1>
+      <p class="lede">実装を4つのフェーズに分け、それぞれを「入口（input）と出口（output）が決まった小さなゴール」へ割ったもの。上から順に作れば、常に動く状態を保ったまま完成に近づける。</p>
+    </div>
+    <ul class="meta">
+      <li>フェーズ <b>4</b></li>
+      <li>小ゴール <b>26</b></li>
+      <li>Version <b>1.6</b> 対応</li>
+    </ul>
+  </div>
+</header>
+
+<div class="shell">
+
+  <div class="tabbar">
+    <nav aria-label="章">
+      <ul role="tablist">
+        <li role="presentation"><button type="button" role="tab" id="tab-ch0"
+            aria-controls="ch0" aria-selected="false" tabindex="-1"><span class="n">00</span><span>全体の流れ</span></button></li>
+        <li role="presentation"><button type="button" role="tab" id="tab-ch1"
+            aria-controls="ch1" aria-selected="false" tabindex="-1"><span class="n">01</span><span>① 入力の検証・出力</span></button></li>
+        <li role="presentation"><button type="button" role="tab" id="tab-ch2"
+            aria-controls="ch2" aria-selected="false" tabindex="-1"><span class="n">02</span><span>② 探索フェーズ</span></button></li>
+        <li role="presentation"><button type="button" role="tab" id="tab-ch3"
+            aria-controls="ch3" aria-selected="false" tabindex="-1"><span class="n">03</span><span>③ 進行フェーズ</span></button></li>
+        <li role="presentation"><button type="button" role="tab" id="tab-ch4"
+            aria-controls="ch4" aria-selected="false" tabindex="-1"><span class="n">04</span><span>④ 最終フェーズ</span></button></li>
+        <li role="presentation"><button type="button" role="tab" id="tab-ch5"
+            aria-controls="ch5" aria-selected="false" tabindex="-1"><span class="n">05</span><span>進め方の指針</span></button></li>
+      </ul>
+    </nav>
+  </div>
+
+  <main class="doc">
+
+  <!-- ============ 00 ============ -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>全体の流れ</h2></div>
+    <p class="ch-note">4つのフェーズと、その間を流れるデータ</p>
+
+    <p>プログラムは <strong>1本のパイプライン</strong>。前のフェーズの出口が、次のフェーズの入口になる。フェーズ同士は「受け渡すデータの形」だけで繋がっており、それ以外を共有しない。</p>
+
+    <figure>
+      <svg class="diagram" viewBox="0 0 1010 300" role="img"
+           aria-label="4フェーズのパイプライン図。マップファイルがフェーズ1に入り MapData を出す。MapData がフェーズ2に入り Plan を出す。MapData と Plan がフェーズ3に入り Result を出す。Result がフェーズ4に入り標準出力と可視化を出す。">
+
+        <text class="pl-edge" x="20" y="140" text-anchor="start">map file</text>
+        <path class="pl-arrow" d="M20 160 L82 160"></path>
+        <path class="pl-arrow" d="M74 154 L84 160 L74 166"></path>
+
+        <rect class="pl-box" x="90" y="110" width="180" height="100"></rect>
+        <text class="pl-num"   x="106" y="140" text-anchor="start">01</text>
+        <text class="pl-title" x="106" y="170" text-anchor="start">入力の検証</text>
+        <text class="pl-sub"   x="106" y="194" text-anchor="start">読む・検査する</text>
+
+        <text class="pl-data" x="300" y="140" text-anchor="middle">MapData</text>
+        <path class="pl-arrow" d="M272 160 L322 160"></path>
+        <path class="pl-arrow" d="M314 154 L324 160 L314 166"></path>
+
+        <rect class="pl-box" x="330" y="110" width="180" height="100"></rect>
+        <text class="pl-num"   x="346" y="140" text-anchor="start">02</text>
+        <text class="pl-title" x="346" y="170" text-anchor="start">探索</text>
+        <text class="pl-sub"   x="346" y="194" text-anchor="start">経路を決める</text>
+
+        <text class="pl-data" x="540" y="140" text-anchor="middle">Plan</text>
+        <path class="pl-arrow" d="M512 160 L562 160"></path>
+        <path class="pl-arrow" d="M554 154 L564 160 L554 166"></path>
+
+        <rect class="pl-box" x="570" y="110" width="180" height="100"></rect>
+        <text class="pl-num"   x="586" y="140" text-anchor="start">03</text>
+        <text class="pl-title" x="586" y="170" text-anchor="start">進行</text>
+        <text class="pl-sub"   x="586" y="194" text-anchor="start">ターンを進める</text>
+
+        <text class="pl-data" x="780" y="140" text-anchor="middle">Result</text>
+        <path class="pl-arrow" d="M752 160 L802 160"></path>
+        <path class="pl-arrow" d="M794 154 L804 160 L794 166"></path>
+
+        <rect class="pl-box" x="810" y="110" width="180" height="100"></rect>
+        <text class="pl-num"   x="826" y="140" text-anchor="start">04</text>
+        <text class="pl-title" x="826" y="170" text-anchor="start">出力</text>
+        <text class="pl-sub"   x="826" y="194" text-anchor="start">見せる・仕上げる</text>
+
+        <path class="pl-arrow" d="M180 232 C 180 268, 660 268, 660 218" stroke-dasharray="4 4"></path>
+        <path class="pl-arrow" d="M654 228 L660 216 L666 228" stroke-dasharray="0"></path>
+        <text class="pl-edge" x="420" y="288" text-anchor="middle">MapData は進行にも渡す（容量の判定に使う）</text>
+      </svg>
+      <figcaption class="sentence">実線が主な流れ、破線が補助的な受け渡し。矢印はすべて左から右の一方向で、右のフェーズが左のフェーズを呼び返すことはない。</figcaption>
+    </figure>
+
+    <h3>フェーズごとの入口と出口</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>フェーズ</th><th>input</th><th>output</th><th>担当ファイル</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>① 入力の検証</strong></td>
+            <td>マップファイルのパス <code>str</code></td>
+            <td><code>MapData</code>（不変）</td>
+            <td><code>parser.py</code> / <code>zone.py</code> / <code>connection.py</code> / <code>map_data.py</code></td>
+          </tr>
+          <tr>
+            <td><strong>② 探索</strong></td>
+            <td><code>MapData</code></td>
+            <td><code>Plan</code>（経路の集合＋割り当て）</td>
+            <td><code>graph.py</code> / <code>planner.py</code></td>
+          </tr>
+          <tr>
+            <td><strong>③ 進行</strong></td>
+            <td><code>MapData</code> ＋ <code>Plan</code></td>
+            <td><code>SimulationResult</code>（ターン履歴）</td>
+            <td><code>drone.py</code> / <code>simulator.py</code></td>
+          </tr>
+          <tr>
+            <td><strong>④ 最終</strong></td>
+            <td><code>SimulationResult</code> ＋ <code>MapData</code></td>
+            <td>標準出力・可視化・提出物</td>
+            <td><code>renderer.py</code> / <code>fly_in.py</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">依存の向き</span>
+      <p><strong>右のフェーズは左を import してよいが、左は右を import しない。</strong> <code>parser.py</code> が <code>simulator.py</code> を知らないままでいることが、各フェーズを単独でテストできる条件になる。</p>
+    </div>
+
+    <h3>「分かること」の境界</h3>
+    <p>フェーズ②までは<strong>地図に書いてあること</strong>しか分からない。時計を進めないと現れる事実は、すべてフェーズ③の担当になる。</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>② 探索で分かる（静的）</th><th>③ 進行で初めて分かる（動的）</th></tr></thead>
+        <tbody>
+          <tr><td>start→end が到達可能か</td><td>実際の合計ターン数</td></tr>
+          <tr><td>各経路のゾーンの並びとコスト</td><td>各機が何ターン目にどこにいるか</td></tr>
+          <tr><td>経路同士が重なるか（disjoint な本数）</td><td>どこで何機が何ターン待機するか</td></tr>
+          <tr><td>各経路の太さ（ボトルネック容量）</td><td>重なった経路で実際にどう詰まるか</td></tr>
+          <tr><td>理論下界のターン数</td><td>デッドロックが起きるか</td></tr>
+          <tr><td>除外してよい部分（blocked・行き止まり）</td><td>見積りと実測のズレ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 01 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>フェーズ① 入力されたマップデータの検証・出力</h2></div>
+    <p class="ch-note">テキストを、信頼できる型付きデータに変える</p>
+
+    <div class="io">
+      <div class="in">
+        <span class="lbl">Input</span>
+        <p>マップファイルのパス <code>str</code></p>
+        <p>（コマンドライン引数 <code>sys.argv[1]</code>）</p>
+      </div>
+      <div class="out">
+        <span class="lbl">Output</span>
+        <p><code>MapData</code>（<code>nb_drones</code> / <code>zones</code> / <code>connections</code>、生成後は不変）</p>
+        <p>不正な入力なら <strong>行番号つきのエラーで停止</strong></p>
+      </div>
+    </div>
+
+    <p>このフェーズを抜けた時点で、<strong>以降のコードは値の妥当性を二度と疑わなくてよい</strong>。それがゴール。「後ろで <code>if name == ""</code> を書きたくならない状態」が完成の目安になる。</p>
+
+    <h3>小ゴール</h3>
+    <div class="tw">
+      <table class="goals">
+        <thead><tr><th>ID</th><th>ゴール</th><th>input</th><th>output</th><th>完了の確認</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="gid">1-1</td>
+            <td>行を切り分ける</td>
+            <td>ファイルの1行 <code>str</code></td>
+            <td>行番号＋種類＋中身</td>
+            <td><code>#</code> と空行を除いた行数が手数えと一致</td>
+          </tr>
+          <tr>
+            <td class="gid">1-2</td>
+            <td>メタデータを辞書にする</td>
+            <td><code>[zone=restricted color=red]</code></td>
+            <td><code>dict[str, str]</code></td>
+            <td>タグの順番を入れ替えても同じ結果</td>
+          </tr>
+          <tr>
+            <td class="gid">1-3</td>
+            <td>ゾーンを値として検証</td>
+            <td>ゾーン行の文字列</td>
+            <td><code>Zone</code></td>
+            <td>名前に <code>-</code>／空白、非整数の座標で例外</td>
+          </tr>
+          <tr>
+            <td class="gid">1-4</td>
+            <td>接続を値として検証</td>
+            <td>接続行の文字列</td>
+            <td><code>Connection</code></td>
+            <td><code>a-b</code> と <code>b-a</code> が同一と判定される</td>
+          </tr>
+          <tr>
+            <td class="gid">1-5</td>
+            <td>行をまたぐ検証</td>
+            <td><code>Zone</code>／<code>Connection</code> の集合</td>
+            <td><code>MapData</code></td>
+            <td>名前の重複・未定義ゾーンへの接続で停止</td>
+          </tr>
+          <tr>
+            <td class="gid">1-6</td>
+            <td>過不足の検証</td>
+            <td>読み終えた全体</td>
+            <td><code>MapData</code></td>
+            <td><code>nb_drones</code> 欠落、start／end が0個や2個で停止</td>
+          </tr>
+          <tr>
+            <td class="gid">1-7</td>
+            <td>エラーメッセージ</td>
+            <td>不正な行</td>
+            <td><strong>行番号＋原因</strong>／終了コード <code>1</code></td>
+            <td>自作の壊れマップ5本すべてで、例外ではなくメッセージが出る</td>
+          </tr>
+          <tr>
+            <td class="gid">1-8</td>
+            <td>読み取り結果の表示</td>
+            <td><code>MapData</code></td>
+            <td>機数・ゾーン数・接続数の要約</td>
+            <td><code>maps/easy/01</code> で目視確認できる</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>出口のデータの形</h3>
+    <figure>
+      <pre><code>MapData(
+    nb_drones=5,
+    zones=(Zone(name="hub", x=0, y=0, role=START, type=NORMAL, capacity=∞), ...),
+    connections=(Connection(a="hub", b="roof1", capacity=1), ...),
+)</code></pre>
+      <figcaption>フェーズ①の出口</figcaption>
+    </figure>
+
+    <div class="callout warn">
+      <span class="lbl">やらないこと</span>
+      <p>ここで隣接リストを作らない。グラフの形にするのはフェーズ②の仕事で、①はあくまで<strong>「ファイルに書いてあったことを、そのまま正しく持つ」</strong>だけに留める。</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>フェーズ② マップデータから探索を実施</h2></div>
+    <p class="ch-note">「どの道を、誰が通るか」を決める</p>
+
+    <div class="io">
+      <div class="in">
+        <span class="lbl">Input</span>
+        <p><code>MapData</code></p>
+      </div>
+      <div class="out">
+        <span class="lbl">Output</span>
+        <p><code>Plan</code> ＝ <code>list[Route]</code> ＋ 機ID→経路番号の <code>dict[int, int]</code></p>
+        <p>＋ 参考値として <code>lower_bound</code>（理論下界）</p>
+      </div>
+    </div>
+
+    <p>探索が出すのは<strong>案</strong>であって、確定した答えではない。時刻の概念を一切持たず、待機や衝突も扱わない。「1機目が何ターンで着くか」と「同時に何機流せるか」を見積り、その式の上で最も速い配り方を選ぶ。</p>
+
+    <h3>小ゴール</h3>
+    <div class="tw">
+      <table class="goals">
+        <thead><tr><th>ID</th><th>ゴール</th><th>input</th><th>output</th><th>完了の確認</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="gid">2-1</td>
+            <td>グラフに変換</td>
+            <td><code>MapData</code></td>
+            <td>隣接リスト <code>dict[str, list[str]]</code></td>
+            <td><code>blocked</code> のゾーンが1つも含まれない</td>
+          </tr>
+          <tr>
+            <td class="gid">2-2</td>
+            <td>到達可能か判定</td>
+            <td>隣接リスト</td>
+            <td><code>bool</code></td>
+            <td>繋がっていないマップで「解なし」と分かる</td>
+          </tr>
+          <tr>
+            <td class="gid">2-3</td>
+            <td>最短経路を1本</td>
+            <td>隣接リスト＋進入コスト</td>
+            <td><code>Route(zones, cost)</code></td>
+            <td><code>easy/01</code> の cost が手計算と一致</td>
+          </tr>
+          <tr>
+            <td class="gid">2-4</td>
+            <td>経路の太さを測る</td>
+            <td><code>Route</code> ＋ <code>MapData</code></td>
+            <td><code>Route.width</code></td>
+            <td>経路上の <code>max_drones</code>／<code>max_link_capacity</code> の最小値になる</td>
+          </tr>
+          <tr>
+            <td class="gid">2-5</td>
+            <td>複数の経路を集める</td>
+            <td>隣接リスト</td>
+            <td><code>list[Route]</code></td>
+            <td>重なりの少ない順に並び、要件の例で2本出る</td>
+          </tr>
+          <tr>
+            <td class="gid">2-6</td>
+            <td>機を割り当てる</td>
+            <td><code>list[Route]</code> ＋ <code>nb_drones</code></td>
+            <td><code>dict[int, int]</code></td>
+            <td>要件の例（5機）が <strong>4機:1機</strong> に分かれる</td>
+          </tr>
+          <tr>
+            <td class="gid">2-7</td>
+            <td>理論下界を出す</td>
+            <td><code>Plan</code></td>
+            <td><code>lower_bound: int</code></td>
+            <td>要件の例で <strong>4</strong> になる</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>割り当ての判定式</h3>
+    <p>1機ずつ順に、「いまこの経路に足したら何ターン目に着くか」を全経路で計算し、最小の経路を選ぶ（貪欲法）。</p>
+    <figure>
+      <pre><code>finish(経路, n機目) = cost + ceil(n / width) - 1
+                      │              │
+              1機目の到着ターン   何回に分けて流すか</code></pre>
+      <figcaption>小ゴール 2-6 の中身</figcaption>
+    </figure>
+    <p>経路A（cost 4 / width 1）と経路B（cost 3 / width 2）に5機を配る場合。</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>機</th><th>Aに入れたら</th><th>Bに入れたら</th><th>選択</th></tr></thead>
+        <tbody>
+          <tr><td>D1</td><td class="num">4</td><td class="num"><strong>3</strong></td><td>B</td></tr>
+          <tr><td>D2</td><td class="num">4</td><td class="num"><strong>3</strong></td><td>B</td></tr>
+          <tr><td>D3</td><td class="num">4</td><td class="num">4</td><td>B（同点なら cost が短い方）</td></tr>
+          <tr><td>D4</td><td class="num">4</td><td class="num">4</td><td>B</td></tr>
+          <tr><td>D5</td><td class="num"><strong>4</strong></td><td class="num">5</td><td>A</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>結果は <strong>4ターン</strong>。全機をBに流すと5ターンなので、D5だけ遅いAへ逃がしたぶん1ターン得している。</p>
+
+    <div class="callout key">
+      <span class="lbl">なぜ「本当に最短か」を確かめなくてよいか</span>
+      <p>確かめる唯一の方法がターンを進めることであり、それを探索の中でやると<strong>進行と同じものを二度書く</strong>ことになる。評価基準も「目標ターン数以内」であって最適解の証明ではない。実測は必ずフェーズ③が返すので、ズレたら見積り式を直せばよい。</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>フェーズ③ 進行を実施</h2></div>
+    <p class="ch-note">案を実行して、本当のターン数を出す</p>
+
+    <div class="io">
+      <div class="in">
+        <span class="lbl">Input</span>
+        <p><code>MapData</code>（容量の判定に使う）</p>
+        <p><code>Plan</code>（読み取り専用。経路は変えない）</p>
+      </div>
+      <div class="out">
+        <span class="lbl">Output</span>
+        <p><code>SimulationResult</code> ＝ <code>list[Turn]</code>（各ターンの移動）＋ <code>total_turns</code></p>
+      </div>
+    </div>
+
+    <p>ここで初めて<strong>時刻</strong>が現れる。Plan を受け取り、1ターンずつ「実際に動けるか」を容量から判定していく。動かせない機は待機させる。</p>
+
+    <h3>1ターンの処理順</h3>
+    <figure>
+      <pre><code>1. 着地   restricted 移動中で残り0の機を、接続から目的ゾーンへ入れる
+2. 解放   このターン出発する機を、出発元ゾーンの占有から先に引く
+3. 移動   各機の次のゾーンについて
+            ゾーン空き（max_drones）と接続空き（max_link_capacity）を確認
+            OK → 移動（restricted なら接続の上に乗せ、残り1ターン）
+            NG → 待機
+4. 記録   このターンに動いた機だけを1行にまとめる
+5. 判定   全機が end なら終了</code></pre>
+      <figcaption>simulator.py の中核</figcaption>
+    </figure>
+
+    <div class="callout warn">
+      <span class="lbl">順序が結果を変える</span>
+      <p><code>2. 解放</code> を <code>3. 移動</code> より先に置くことが、要件の「出て行くドローンは同じターン内に容量を解放する」に対応する。逆にすると数珠つなぎの前進ができず、ターン数がほぼ倍に悪化する。</p>
+    </div>
+
+    <h3>小ゴール</h3>
+    <div class="tw">
+      <table class="goals">
+        <thead><tr><th>ID</th><th>ゴール</th><th>input</th><th>output</th><th>完了の確認</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="gid">3-1</td>
+            <td>機の状態を作る</td>
+            <td><code>Plan</code></td>
+            <td><code>list[Drone]</code></td>
+            <td>全機が start にいて、経路と位置を持つ</td>
+          </tr>
+          <tr>
+            <td class="gid">3-2</td>
+            <td>1機を最後まで動かす</td>
+            <td><code>Drone</code> 1機</td>
+            <td>ターンごとの移動リスト</td>
+            <td><code>easy/01</code> が経路長どおりのターン数で終わる</td>
+          </tr>
+          <tr>
+            <td class="gid">3-3</td>
+            <td>占有表を持つ</td>
+            <td>全機の現在地</td>
+            <td>ゾーン名→機数／接続→機数</td>
+            <td>合計が常に「未到着の機数」と一致する</td>
+          </tr>
+          <tr>
+            <td class="gid">3-4</td>
+            <td>解放を先に行う</td>
+            <td>占有表</td>
+            <td>同ターンの連鎖移動</td>
+            <td>一列に並んだ機が同じターンに全員前進する</td>
+          </tr>
+          <tr>
+            <td class="gid">3-5</td>
+            <td>ゾーン容量を守る</td>
+            <td><code>max_drones</code></td>
+            <td>超過しない移動</td>
+            <td><code>easy/03</code> が通り、容量超過が一度も起きない</td>
+          </tr>
+          <tr>
+            <td class="gid">3-6</td>
+            <td>接続容量を守る</td>
+            <td><code>max_link_capacity</code></td>
+            <td>同上</td>
+            <td>要件の例で同時2機までしか通らない</td>
+          </tr>
+          <tr>
+            <td class="gid">3-7</td>
+            <td>restricted の2ターン移動</td>
+            <td>経路上の <code>restricted</code></td>
+            <td>接続上に1ターン滞在 → 次ターン必着</td>
+            <td><code>medium/03</code> が通り、接続上で待機が起きない</td>
+          </tr>
+          <tr>
+            <td class="gid">3-8</td>
+            <td>終了とデッドロック検出</td>
+            <td>全機の状態</td>
+            <td><code>SimulationResult</code></td>
+            <td>全マップで終了する。誰も動けないターンが続いたら停止して報告</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>出口のデータの形</h3>
+    <figure>
+      <pre><code>SimulationResult(
+    turns=[
+        Turn(no=1, moves=[Move(drone=1, to="roof1"), Move(drone=2, to="corridorA")]),
+        Turn(no=2, moves=[...]),
+    ],
+    total_turns=4,
+)</code></pre>
+      <figcaption>フェーズ③の出口</figcaption>
+    </figure>
+    <p><strong>標準出力には書かない。</strong>結果をオブジェクトとして返しておくと、案を複数試して比べる余地が残る。</p>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>フェーズ④ 最終フェーズ</h2></div>
+    <p class="ch-note">見せる、守る、提出する</p>
+
+    <div class="io">
+      <div class="in">
+        <span class="lbl">Input</span>
+        <p><code>SimulationResult</code></p>
+        <p><code>MapData</code>（<code>color=</code> と座標を可視化に使う）</p>
+      </div>
+      <div class="out">
+        <span class="lbl">Output</span>
+        <p>規定形式の標準出力／色付きの可視化／終了コード</p>
+        <p>＋ 提出物一式（Makefile・README・.gitignore）</p>
+      </div>
+    </div>
+
+    <h3>小ゴール</h3>
+    <div class="tw">
+      <table class="goals">
+        <thead><tr><th>ID</th><th>ゴール</th><th>input</th><th>output</th><th>完了の確認</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="gid">4-1</td>
+            <td>規定形式で出力</td>
+            <td><code>SimulationResult</code></td>
+            <td><code>D1-roof1 D2-corridorA</code> の行</td>
+            <td>要件06の出力例と1文字も違わない</td>
+          </tr>
+          <tr>
+            <td class="gid">4-2</td>
+            <td>端末カラーで可視化 <span class="tag req">必須</span></td>
+            <td>Result ＋ <code>MapData</code></td>
+            <td>ターンごとのゾーン状態を色付き表示</td>
+            <td><code>color=</code> が指定どおりに反映される</td>
+          </tr>
+          <tr>
+            <td class="gid">4-3</td>
+            <td>指標を表示</td>
+            <td>Result ＋ <code>lower_bound</code></td>
+            <td>合計ターン・下界との差・ターンあたり移動数</td>
+            <td>全マップで表示され、差が読める</td>
+          </tr>
+          <tr>
+            <td class="gid">4-4</td>
+            <td>例外を1箇所で処理</td>
+            <td>各層が投げる例外</td>
+            <td>メッセージ＋終了コード <code>1</code></td>
+            <td>壊れた入力でも <strong>トレースバックが出ない</strong></td>
+          </tr>
+          <tr>
+            <td class="gid">4-5</td>
+            <td>lint を通す</td>
+            <td>全ソース</td>
+            <td><code>make lint</code> エラー0</td>
+            <td><code>flake8 .</code> と指定フラグの <code>mypy .</code> が無言で終わる</td>
+          </tr>
+          <tr>
+            <td class="gid">4-6</td>
+            <td>性能を測る</td>
+            <td>配布マップ9本</td>
+            <td>ターン数の一覧表</td>
+            <td>要件08の目標（easy&lt;10 / medium 10–30 / hard&lt;60）以内</td>
+          </tr>
+          <tr>
+            <td class="gid">4-7</td>
+            <td>提出物を揃える</td>
+            <td>リポジトリ</td>
+            <td>README.md（英語）・Makefile・.gitignore</td>
+            <td>要件10のチェックリストが全部埋まる</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">4-3 を作る理由</span>
+      <p>「実測 － 下界」がそのまま<strong>改善の余地</strong>になる。差が0なら探索は最適で、それ以上いじる必要がない。差が大きいマップだけを見ればよくなるので、チューニングの当てずっぽうが減る。</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>進め方の指針</h2></div>
+    <p class="ch-note">順番を間違えないために</p>
+
+    <h3>縦に一度貫通させてから、横に広げる</h3>
+    <p>フェーズ①を完璧にしてから②へ、という進め方はしない。まず<strong>いちばん簡単なマップ・1機だけ</strong>で①→②→③→④を通し、「入力から出力まで動くもの」を早く手に入れる。</p>
+    <figure>
+      <pre><code>第1週  1-1〜1-8, 2-1〜2-3, 3-1〜3-2, 4-1, 4-4
+       → easy/01 が1機で最後まで出力される（＝貫通）
+
+第2週  3-3〜3-6, 2-4〜2-6
+       → easy 全部と medium の一部が通る
+
+第3週  3-7, 3-8, 2-7, 4-2, 4-3
+       → hard まで通り、可視化と指標が出る
+
+第4週  4-5〜4-7
+       → lint・README・性能表を仕上げて提出</code></pre>
+      <figcaption>おおよその順序</figcaption>
+    </figure>
+
+    <h3>各フェーズの完了を判定する一言</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>フェーズ</th><th>これが言えたら完了</th></tr></thead>
+        <tbody>
+          <tr><td>①</td><td>「後ろのコードで値を疑う <code>if</code> を書きたくならない」</td></tr>
+          <tr><td>②</td><td>「時刻を一度も使わずに Plan が出せている」</td></tr>
+          <tr><td>③</td><td>「Plan を書き換えずに、実測ターン数が返っている」</td></tr>
+          <tr><td>④</td><td>「どんな入力を渡してもトレースバックが出ない」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="lbl">境界を越えたくなったら</span>
+      <p>進行の中で「この経路よくないから変えたい」と思ったら、それは設計の警告。経路を変えるのは探索の責任で、進行が変え始めると<strong>どちらのバグか分からなくなる</strong>。複数案を比べたい場合は、探索が案を複数返し、進行を複数回呼ぶ形にする。</p>
+    </div>
+  </section>
+
+  <div class="pager">
+    <button type="button" id="prevCh">&larr; 前の章</button>
+    <button type="button" id="nextCh">次の章 &rarr;</button>
+  </div>
+
+  <footer class="foot">
+    <p>関連: requirements_fly-in.html（要件の抽出）／ design_Fly-in.html（設計の解説）／ memo.md（モジュール相関図）。</p>
+    <p>本ページは実装順序の作業計画であり、要件そのものではありません。</p>
+  </footer>
+
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  var tabs   = Array.prototype.slice.call(document.querySelectorAll('.tabbar button'));
+  var panels = tabs.map(function(b){ return document.getElementById(b.getAttribute('aria-controls')); });
+  var prev = document.getElementById('prevCh');
+  var next = document.getElementById('nextCh');
+  var current = 0;
+
+  panels.forEach(function(p, i){
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', tabs[i].id);
+    p.setAttribute('tabindex', '0');
+  });
+
+  function show(i, scroll){
+    current = i;
+    tabs.forEach(function(t, k){
+      var on = (k === i);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
+    });
+    prev.disabled = (i === 0);
+    next.disabled = (i === tabs.length - 1);
+    tabs[i].scrollIntoView({block:'nearest', inline:'nearest'});
+    if (scroll) window.scrollTo(0, 0);
+  }
+
+  function indexOfHash(){
+    var h = location.hash.replace('#', '');
+    for (var i = 0; i < panels.length; i++) { if (panels[i].id === h) return i; }
+    return 0;
+  }
+
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){
+      show(i, true);
+      history.replaceState(null, '', '#' + panels[i].id);
+    });
+    t.addEventListener('keydown', function(e){
+      var d = (e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowLeft') ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = (i + d + tabs.length) % tabs.length;
+      tabs[n].focus();
+      show(n, true);
+      history.replaceState(null, '', '#' + panels[n].id);
+    });
+  });
+
+  function step(d){
+    var n = current + d;
+    if (n < 0 || n >= tabs.length) return;
+    show(n, true);
+    history.replaceState(null, '', '#' + panels[n].id);
+  }
+  prev.addEventListener('click', function(){ step(-1); });
+  next.addEventListener('click', function(){ step(1); });
+
+  // 章内リンク（目次以外の #chX リンク）もタブ切り替えに繋ぐ
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#ch"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].id === id) { e.preventDefault(); show(i, true); history.replaceState(null, '', '#' + id); return; }
+    }
+  });
+
+  window.addEventListener('hashchange', function(){ show(indexOfHash(), true); });
+  show(indexOfHash(), false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly-in クラス設計書（小ゴール別）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ---------- トークン: 明 ---------- */
+:root{
+  --ground:#ffffff;
+  --panel:#f8fafc;
+  --panel-2:#eef3f8;
+  --ink:#0f172a;
+  --ink-2:#334155;
+  --muted:#64748b;
+  --rule:#e2e8f0;
+  --rule-strong:#cbd5e1;
+  --accent:#0891b2;
+  --accent-deep:#0e7490;
+  --accent-wash:#ecfeff;
+  --danger:#b91c1c;
+  --danger-wash:#fef2f2;
+  --warn:#b45309;
+  --warn-wash:#fffbeb;
+  --good:#15803d;
+  --good-wash:#f0fdf4;
+  --code-bg:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Menlo,Consolas,"Hiragino Sans",monospace;
+}
+/* ---------- トークン: 暗（OS設定） ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1120; --panel:#131c2e; --panel-2:#1a2438;
+    --ink:#e2e8f0; --ink-2:#cbd5e1; --muted:#94a3b8;
+    --rule:#2b3a52; --rule-strong:#44577a;
+    --accent:#22d3ee; --accent-deep:#67e8f9; --accent-wash:#0c2b34;
+    --danger:#fca5a5; --danger-wash:#2c1417;
+    --warn:#fcd34d; --warn-wash:#2e2109;
+    --good:#86efac; --good-wash:#0d2418;
+    --code-bg:#0e1729; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+/* ---------- トークン: 暗（明示指定） ---------- */
+:root[data-theme="dark"]{
+  --ground:#0b1120; --panel:#131c2e; --panel-2:#1a2438;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --muted:#94a3b8;
+  --rule:#2b3a52; --rule-strong:#44577a;
+  --accent:#22d3ee; --accent-deep:#67e8f9; --accent-wash:#0c2b34;
+  --danger:#fca5a5; --danger-wash:#2c1417;
+  --warn:#fcd34d; --warn-wash:#2e2109;
+  --good:#86efac; --good-wash:#0d2418;
+  --code-bg:#0e1729; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-deep);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ---------- テーマ切替 ---------- */
+#themeBtn{
+  position:fixed;top:14px;right:16px;z-index:50;
+  width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;
+  border:1px solid var(--rule-strong);background:var(--panel);color:var(--ink);
+  box-shadow:var(--shadow);
+}
+#themeBtn:hover{border-color:var(--accent);color:var(--accent-deep)}
+
+/* ---------- ヘッダ ---------- */
+.masthead{border-bottom:3px solid var(--ink);background:var(--panel)}
+.masthead .inner{
+  max-width:1280px;margin:0 auto;padding:44px 28px 34px;
+  display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;justify-content:space-between;
+}
+.eyebrow{
+  font-family:var(--mono);font-size:.72rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent-deep);margin:0 0 10px;
+}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:900;line-height:1.25;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:14px 0 0;max-width:62ch;color:var(--ink-2);font-size:1.0rem}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.meta li{
+  font-family:var(--mono);font-size:.74rem;font-weight:500;
+  border:1px solid var(--rule-strong);background:var(--ground);
+  padding:.42em .8em;color:var(--ink-2);white-space:nowrap;
+}
+.meta li b{color:var(--accent-deep);font-weight:700}
+
+/* ---------- 骨格 ---------- */
+.layout{max-width:1280px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:256px minmax(0,1fr);gap:0 44px}
+main.doc{min-width:0;padding-bottom:20px}
+
+/* ---------- サイドナビ ---------- */
+nav.side{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:26px 12px 60px 0;font-size:.83rem;border-right:1px solid var(--rule);
+  scrollbar-width:thin;
+}
+.grp{margin:0 0 18px}
+.grp-t{
+  font-family:var(--mono);font-size:.65rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 6px;padding-left:8px;
+}
+nav.side a{
+  display:flex;gap:9px;align-items:baseline;color:var(--ink-2);text-decoration:none;
+  padding:4px 8px;border-left:2px solid transparent;line-height:1.55;
+}
+nav.side a .n{font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--muted);min-width:2.3em;flex:none}
+nav.side a:hover{color:var(--accent-deep);background:var(--panel)}
+nav.side a.active{color:var(--accent-deep);border-left-color:var(--accent);background:var(--accent-wash);font-weight:700}
+nav.side a.active .n{color:var(--accent)}
+@media (max-width:960px){
+  .layout{display:block}
+  nav.side{position:static;height:auto;max-height:300px;border:1px solid var(--rule);border-right:1px solid var(--rule);margin:20px 0 0;padding:14px}
+}
+
+/* ---------- ページ ---------- */
+.page{display:none;padding-top:32px}
+.page.on{display:block}
+.crumb{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted);
+  margin:0 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.crumb a{color:var(--muted)}
+.crumb a:hover{color:var(--accent-deep)}
+.page h2{
+  font-size:1.55rem;font-weight:700;margin:0 0 4px;line-height:1.4;letter-spacing:-.005em;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.page h2 .gid{font-family:var(--mono);font-weight:700;font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.pg-note{margin:2px 0 26px 0;color:var(--muted);font-size:.9rem}
+.page h3{
+  font-size:1.05rem;font-weight:700;margin:40px 0 4px;padding:0 0 9px;
+  border-bottom:1px solid var(--rule-strong);
+  display:flex;align-items:center;gap:10px;
+}
+.page h3::before{content:"";width:9px;height:9px;flex:none;background:var(--accent)}
+.page h3 + p{margin-top:12px}
+p{margin:14px 0;max-width:68ch}
+strong{font-weight:700}
+
+/* ---------- 実装状況バッジ ---------- */
+.impl{
+  display:inline-block;font-family:var(--mono);font-size:.64rem;font-weight:700;
+  letter-spacing:.08em;padding:.24em .62em;vertical-align:.18em;white-space:nowrap;
+  border:1px solid currentColor;
+}
+.impl.done{color:var(--good);background:var(--good-wash)}
+.impl.part{color:var(--warn);background:var(--warn-wash)}
+.impl.todo{color:var(--muted);background:transparent}
+.impl.none{color:var(--muted);background:var(--panel);border-style:dashed}
+.impl.plan{color:var(--accent-deep);background:var(--accent-wash)}
+
+/* ---------- クラスカード ---------- */
+.cls{border:1px solid var(--rule-strong);background:var(--panel);margin:18px 0;max-width:80ch;box-shadow:var(--shadow)}
+.cls-head{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  padding:11px 16px;border-bottom:1px solid var(--rule);background:var(--panel-2);
+}
+.cls-head b{font-family:var(--mono);font-size:1.02rem;color:var(--accent-deep)}
+.cls-head code{font-size:.76rem}
+.cls-body{padding:2px 16px 6px}
+.cls-body p{max-width:none;margin:11px 0}
+table.kv{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.75;margin:8px 0 12px}
+table.kv th{
+  width:10.5em;text-align:left;vertical-align:top;padding:8px 14px 8px 0;
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--muted);
+  font-family:var(--mono);white-space:nowrap;border-bottom:1px dashed var(--rule);
+}
+table.kv td{padding:8px 0;vertical-align:top;border-bottom:1px dashed var(--rule)}
+table.kv tr:last-child th,table.kv tr:last-child td{border-bottom:none}
+
+/* ---------- リスト ---------- */
+ul.plain{margin:14px 0;padding-left:1.3em;max-width:72ch}
+ul.plain li{margin:6px 0}
+ol.steps{margin:16px 0;padding-left:1.4em;max-width:74ch}
+ol.steps li{margin:9px 0;padding-left:4px}
+
+/* ---------- 表 ---------- */
+.tw{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);background:var(--panel)}
+table.grid{border-collapse:collapse;width:100%;font-size:.88rem;line-height:1.7}
+table.grid th,table.grid td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.grid thead th{
+  background:var(--panel-2);font-size:.7rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  border-bottom:2px solid var(--rule-strong);
+}
+table.grid tbody tr:last-child td{border-bottom:none}
+table.grid tbody tr:hover{background:var(--ground)}
+td.gid,th.gid{font-family:var(--mono);font-weight:700;color:var(--accent-deep);white-space:nowrap}
+
+/* ---------- コード ---------- */
+code{
+  font-family:var(--mono);font-size:.855em;background:var(--code-bg);
+  padding:.14em .42em;border:1px solid var(--rule);white-space:nowrap;
+}
+pre{
+  font-family:var(--mono);font-size:.82rem;line-height:1.72;
+  background:var(--code-bg);border:1px solid var(--rule);
+  padding:16px 18px;margin:18px 0;overflow-x:auto;color:var(--ink);tab-size:2;
+}
+pre code{background:none;border:none;padding:0;font-size:1em;white-space:pre}
+figure{margin:22px 0}
+figure pre{margin:0}
+figcaption{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);padding:7px 2px 0;
+}
+figcaption.sentence{
+  font-family:var(--sans);font-size:.84rem;letter-spacing:0;text-transform:none;
+  line-height:1.7;padding-top:12px;max-width:64ch;
+}
+
+/* ---------- 注意ブロック ---------- */
+.callout{
+  margin:22px 0;padding:15px 18px;border:1px solid var(--rule);
+  background:var(--panel);font-size:.93rem;max-width:76ch;
+}
+.callout p{margin:6px 0;max-width:none}
+.callout p:first-child{margin-top:0}
+.callout p:last-child{margin-bottom:0}
+.callout .lbl{
+  font-family:var(--mono);font-size:.69rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;display:block;margin-bottom:7px;
+}
+.callout.warn{background:var(--warn-wash);border-color:var(--warn)}
+.callout.warn .lbl{color:var(--warn)}
+.callout.key{background:var(--accent-wash);border-color:var(--accent)}
+.callout.key .lbl{color:var(--accent-deep)}
+.callout.bad{background:var(--danger-wash);border-color:var(--danger)}
+.callout.bad .lbl{color:var(--danger)}
+
+/* ---------- 思想カード ---------- */
+.idea{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--panel);padding:13px 18px;margin:14px 0;max-width:78ch}
+.idea .i-t{font-weight:700;color:var(--accent-deep);margin-bottom:3px}
+.idea p{margin:6px 0;max-width:none;font-size:.93rem}
+
+/* ---------- 図（SVG） ---------- */
+.diagram{display:block;width:100%;height:auto;max-width:100%;color:var(--ink)}
+.pl-box{fill:var(--panel);stroke:var(--rule-strong);stroke-width:2}
+.pl-box.hero{stroke:var(--accent)}
+.pl-title{font-family:var(--sans);font-size:20px;font-weight:700;fill:currentColor}
+.pl-sub{font-family:var(--mono);font-size:14px;fill:var(--muted)}
+.pl-sub2{font-family:var(--sans);font-size:14px;fill:var(--muted)}
+.pl-arrow{stroke:var(--ink-2);stroke-width:2;fill:none}
+.pl-dash{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 5}
+.pl-data{font-family:var(--mono);font-size:15px;font-weight:700;fill:var(--accent-deep)}
+.pl-edge{font-family:var(--mono);font-size:14px;fill:var(--muted)}
+
+/* ---------- 章送り ---------- */
+.pager{
+  display:flex;justify-content:space-between;gap:12px;
+  margin:56px 0 0;padding-top:22px;border-top:1px solid var(--rule);
+}
+.pager button{
+  appearance:none;cursor:pointer;font-family:inherit;font-size:.86rem;
+  background:var(--panel);color:var(--ink-2);
+  border:1px solid var(--rule-strong);padding:10px 16px;max-width:46%;
+  text-align:left;line-height:1.5;
+}
+.pager button:hover{color:var(--accent-deep);border-color:var(--accent);background:var(--accent-wash)}
+.pager button[disabled]{opacity:.35;cursor:default}
+.pager button[disabled]:hover{color:var(--ink-2);border-color:var(--rule-strong);background:var(--panel)}
+
+/* ---------- フッタ ---------- */
+.foot{border-top:1px solid var(--rule);margin-top:60px;padding:26px 0 0;color:var(--muted);font-size:.84rem}
+.foot p{max-width:none;margin:5px 0}
+
+@media print{
+  nav.side,#themeBtn,.pager{display:none!important}
+  .layout{display:block;max-width:none;padding:0}
+  .page{display:block!important;break-before:page;padding-top:12px}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .tw,.cls,.callout,.idea{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<button id="themeBtn" title="ダーク/ライト切替" aria-label="テーマ切替">◐</button>
+
+<header class="masthead">
+  <div class="inner">
+    <div>
+      <p class="eyebrow">42 Milestone 3 &middot; Class Design</p>
+      <h1>Fly-in クラス設計書<span style="color:var(--accent)">（小ゴール別）</span></h1>
+      <p class="lede">ロードマップの小ゴール（1-1〜4-7）ごとに1ページ。各ページで、そのゴールを担う<strong>クラスの役割</strong>・<strong>インスタンスが作られる場所</strong>・<strong>関係するクラス</strong>・<strong>起こりうるエラーの扱い</strong>をまとめる。左のリストか ← → キーでページを移動できる。</p>
+    </div>
+    <ul class="meta">
+      <li>ページ <b>32</b>（概要2 + 小ゴール30）</li>
+      <li>定義済みクラス <b>10</b></li>
+      <li>計画クラス <b>12</b></li>
+      <li>roadmap <b>v1.6</b> 対応</li>
+    </ul>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="side" aria-label="ページ一覧">
+    <div class="grp"><div class="grp-t">概要</div>
+      <a href="#overview"><span class="n">00</span>クラス全体マップと設計思想</a>
+      <a href="#errors"><span class="n">ER</span>エラーハンドリング総覧</a>
+    </div>
+    <div class="grp"><div class="grp-t">① 入力の検証</div>
+      <a href="#g1-1"><span class="n">1-1</span>行を切り分ける</a>
+      <a href="#g1-2"><span class="n">1-2</span>メタデータを辞書にする</a>
+      <a href="#g1-3"><span class="n">1-3</span>ゾーンを値として検証</a>
+      <a href="#g1-4"><span class="n">1-4</span>接続を値として検証</a>
+      <a href="#g1-5"><span class="n">1-5</span>行をまたぐ検証</a>
+      <a href="#g1-6"><span class="n">1-6</span>過不足の検証</a>
+      <a href="#g1-7"><span class="n">1-7</span>エラーメッセージ</a>
+      <a href="#g1-8"><span class="n">1-8</span>読み取り結果の表示</a>
+    </div>
+    <div class="grp"><div class="grp-t">② 探索</div>
+      <a href="#g2-1"><span class="n">2-1</span>グラフに変換</a>
+      <a href="#g2-2"><span class="n">2-2</span>到達可能か判定</a>
+      <a href="#g2-3"><span class="n">2-3</span>最短経路を1本</a>
+      <a href="#g2-4"><span class="n">2-4</span>経路の太さを測る</a>
+      <a href="#g2-5"><span class="n">2-5</span>複数の経路を集める</a>
+      <a href="#g2-6"><span class="n">2-6</span>機を割り当てる</a>
+      <a href="#g2-7"><span class="n">2-7</span>理論下界を出す</a>
+    </div>
+    <div class="grp"><div class="grp-t">③ 進行</div>
+      <a href="#g3-1"><span class="n">3-1</span>機の状態を作る</a>
+      <a href="#g3-2"><span class="n">3-2</span>1機を最後まで動かす</a>
+      <a href="#g3-3"><span class="n">3-3</span>占有表を持つ</a>
+      <a href="#g3-4"><span class="n">3-4</span>解放を先に行う</a>
+      <a href="#g3-5"><span class="n">3-5</span>ゾーン容量を守る</a>
+      <a href="#g3-6"><span class="n">3-6</span>接続容量を守る</a>
+      <a href="#g3-7"><span class="n">3-7</span>restricted の2ターン移動</a>
+      <a href="#g3-8"><span class="n">3-8</span>終了とデッドロック検出</a>
+    </div>
+    <div class="grp"><div class="grp-t">④ 最終</div>
+      <a href="#g4-1"><span class="n">4-1</span>規定形式で出力</a>
+      <a href="#g4-2"><span class="n">4-2</span>端末カラーで可視化</a>
+      <a href="#g4-3"><span class="n">4-3</span>指標を表示</a>
+      <a href="#g4-4"><span class="n">4-4</span>例外を1箇所で処理</a>
+      <a href="#g4-5"><span class="n">4-5</span>lint を通す</a>
+      <a href="#g4-6"><span class="n">4-6</span>性能を測る</a>
+      <a href="#g4-7"><span class="n">4-7</span>提出物を揃える</a>
+    </div>
+  </nav>
+
+  <main class="doc">
+
+  <!-- ================= 00 概要 ================= -->
+  <section class="page" id="overview" data-nav="00 クラス全体マップと設計思想">
+    <p class="crumb">概要 <a href="roadmap_fly-in.html#ch0">ロードマップ 00 全体の流れ</a></p>
+    <h2><span class="gid">00</span> クラス全体マップと設計思想</h2>
+    <p class="pg-note">どのクラスが・誰に作られ・何を渡すか。全ページの前提になる1枚</p>
+
+    <h3>クラスの相関図</h3>
+    <figure>
+      <svg class="diagram" viewBox="0 0 1010 356" role="img"
+           aria-label="クラス相関図。fly_in.py が Parse・Planner・Simulator・Renderer の4つの処理クラスを生成して順に呼び出す。Parse は MapData を、Planner は Plan を、Simulator は SimulationResult を次へ渡す。すべての例外は fly_in.py が捕捉する。">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"></path>
+          </marker>
+        </defs>
+
+        <rect class="pl-box hero" x="355" y="14" width="300" height="58"></rect>
+        <text class="pl-title" x="505" y="40" text-anchor="middle">fly_in.py</text>
+        <text class="pl-sub2"  x="505" y="60" text-anchor="middle">全処理クラスの生成・呼び出し・例外の捕捉</text>
+
+        <path class="pl-dash" d="M430 72 L134 144"></path>
+        <path class="pl-dash" d="M480 72 L384 144"></path>
+        <path class="pl-dash" d="M530 72 L626 144"></path>
+        <path class="pl-dash" d="M580 72 L876 144"></path>
+
+        <text class="pl-data" x="255" y="138" text-anchor="middle">MapData</text>
+        <text class="pl-data" x="505" y="138" text-anchor="middle">Plan</text>
+        <text class="pl-data" x="755" y="138" text-anchor="middle">Result</text>
+
+        <rect class="pl-box" x="30" y="148" width="200" height="84"></rect>
+        <text class="pl-title" x="46" y="180" text-anchor="start">Parse</text>
+        <text class="pl-sub"   x="46" y="202" text-anchor="start">parser.py</text>
+        <text class="pl-sub2"  x="46" y="222" text-anchor="start">→ Zone / Connection</text>
+
+        <path class="pl-arrow" d="M230 190 L276 190" marker-end="url(#ah)"></path>
+
+        <rect class="pl-box" x="280" y="148" width="200" height="84"></rect>
+        <text class="pl-title" x="296" y="180" text-anchor="start">Planner</text>
+        <text class="pl-sub"   x="296" y="202" text-anchor="start">planner.py / graph.py</text>
+        <text class="pl-sub2"  x="296" y="222" text-anchor="start">→ Graph / Route</text>
+
+        <path class="pl-arrow" d="M480 190 L526 190" marker-end="url(#ah)"></path>
+
+        <rect class="pl-box" x="530" y="148" width="200" height="84"></rect>
+        <text class="pl-title" x="546" y="180" text-anchor="start">Simulator</text>
+        <text class="pl-sub"   x="546" y="202" text-anchor="start">simulator.py / drone.py</text>
+        <text class="pl-sub2"  x="546" y="222" text-anchor="start">→ Drone / Turn</text>
+
+        <path class="pl-arrow" d="M730 190 L776 190" marker-end="url(#ah)"></path>
+
+        <rect class="pl-box" x="780" y="148" width="200" height="84"></rect>
+        <text class="pl-title" x="796" y="180" text-anchor="start">Renderer</text>
+        <text class="pl-sub"   x="796" y="202" text-anchor="start">renderer.py</text>
+        <text class="pl-sub2"  x="796" y="222" text-anchor="start">→ 標準出力 / 可視化</text>
+
+        <path class="pl-dash" d="M130 232 L130 288"></path>
+        <path class="pl-dash" d="M380 232 L380 288"></path>
+        <path class="pl-dash" d="M630 232 L630 288"></path>
+        <path class="pl-dash" d="M880 232 L880 288"></path>
+        <path class="pl-dash" d="M130 288 L880 288"></path>
+        <text class="pl-edge" x="505" y="318" text-anchor="middle">起きた例外はすべて fly_in.py の except に集まる（詳細は ER ページ）</text>
+        <text class="pl-edge" x="505" y="342" text-anchor="middle">MapData は Planner だけでなく Simulator（容量判定）と Renderer（座標・色）にも渡す</text>
+      </svg>
+      <figcaption class="sentence">実線がデータの流れ（左から右への一方向）、破線が生成と例外。右のクラスは左を import してよいが、左は右を知らない。</figcaption>
+    </figure>
+
+    <h3>クラス一覧</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>クラス</th><th>ファイル</th><th>種別</th><th>役割の大枠</th><th>インスタンスを作る場所</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="gid">Parse</td><td><code>parser.py</code></td><td>処理</td>
+            <td>マップファイルを読み・検証し、<code>MapData</code> を組み立てる</td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl part">一部実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">ZoneRole / ZoneType</td><td><code>zone.py</code></td><td>型（Enum）</td>
+            <td>ゾーンの役割（START/HUB/END）と種別（NORMAL/PRIORITY/RESTRICTED/BLOCKED）を型で表す</td>
+            <td><code>Parse</code> が行の解釈時に値を選ぶ</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Zone</td><td><code>zone.py</code></td><td>データ（不変）</td>
+            <td>ゾーン1行分の値を保持し、生成時に検証する</td>
+            <td><code>Parse</code> がゾーン行ごとに1個</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Connection</td><td><code>connection.py</code></td><td>データ（不変）</td>
+            <td>2ゾーンを結ぶ双方向の辺。<code>a-b</code> と <code>b-a</code> を同一視する</td>
+            <td><code>Parse</code> が接続行ごとに1個</td><td><span class="impl part">一部実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">MapData</td><td><code>map_data.py</code></td><td>データ（不変）</td>
+            <td>地図全体のスナップショット。<code>nb_drones</code> / <code>zones</code> / <code>connections</code></td>
+            <td><code>Parse</code> が読了後に1回</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">ParseError 系</td><td><code>errors.py</code></td><td>例外</td>
+            <td>入力マップの不良を報告する（<code>DroneError</code> / <code>ZoneError</code> / <code>ConnectionError</code>）</td>
+            <td><code>Parse</code> と pydantic 検証の変換</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Graph</td><td><code>graph.py</code></td><td>データ＋処理</td>
+            <td>隣接リスト・到達判定・BFS。<code>blocked</code> を除いた「探索用の見え方」</td>
+            <td><code>Planner</code> が <code>MapData</code> から</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Route / Plan</td><td><code>planner.py</code></td><td>データ（不変）</td>
+            <td>経路（並び・cost・width）と、機→経路の割り当て案</td>
+            <td><code>Planner</code> の探索結果として</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Planner</td><td><code>planner.py</code></td><td>処理</td>
+            <td>経路を複数集め、見積り式で機を割り当てて <code>Plan</code> を出す</td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Drone</td><td><code>drone.py</code></td><td>データ（可変）</td>
+            <td>1機の現在状態。プログラム中で唯一「毎ターン変わる」クラス</td>
+            <td><code>Simulator</code> が <code>Plan</code> から機数ぶん</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Simulator</td><td><code>simulator.py</code></td><td>処理</td>
+            <td>ターン進行・容量判定・デッドロック検出。実測ターン数を出す</td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Turn / Move / SimulationResult</td><td><code>simulator.py</code></td><td>データ（追記のみ）</td>
+            <td>ターンごとの移動履歴と合計ターン数</td>
+            <td><code>Simulator</code> がターンごとに追記</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Renderer</td><td><code>renderer.py</code></td><td>処理</td>
+            <td>規定形式の標準出力・ANSI 色付き可視化・指標表示</td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>クラスを作るときの思想</h3>
+
+    <div class="idea">
+      <div class="i-t">1. 「処理」と「データ」を別のクラスにする</div>
+      <p>処理クラス（Parse / Planner / Simulator / Renderer）はフェーズにつき1つで、動詞の仕事だけを持つ。データクラス（Zone / Connection / MapData / Route / Plan / Drone / SimulationResult）は値を持つだけで、何もしない。フェーズ同士は<strong>データクラスの形だけ</strong>で繋がり、それ以外を共有しない。</p>
+    </div>
+    <div class="idea">
+      <div class="i-t">2. 不正なインスタンスは「そもそも作れない」ようにする</div>
+      <p>データクラスは pydantic の <code>strict</code> ＋ <code>field_validator</code> で、生成の瞬間に値を検証する。生成に成功した <code>Zone</code> は正しいことが保証されるので、後段のコードは <code>if name == ""</code> のような疑いの分岐を一切書かなくてよい。</p>
+    </div>
+    <div class="idea">
+      <div class="i-t">3. 変わらないものは凍らせ、変わるものを1箇所に隔離する</div>
+      <p>地図（MapData 一式）と計画（Plan / Route）は <code>frozen=True</code> で生成後に変更できない。毎ターン変わる状態は <code>Drone</code>（と占有表）だけに閉じ込める。「バグが出たら疑う場所は可変なクラスだけ」という状態を作る。</p>
+    </div>
+    <div class="idea">
+      <div class="i-t">4. ファイルの構造とクラスの構造を対応させる</div>
+      <p>マップファイルの1行が <code>Zone</code> / <code>Connection</code> の1インスタンスに、ファイル全体が <code>MapData</code> 1個に対応する。入力とオブジェクトが1対1なので、エラーに行番号を付けるのも、テストで期待値を書くのも素直にできる。</p>
+    </div>
+    <div class="idea">
+      <div class="i-t">5. 例外は「投げる場所は多く、捕まえる場所は1つ」</div>
+      <p>各クラスは失敗を専用例外に変換して上へ投げるだけで、自分で print しない。表示と終了コードの決定は <code>fly_in()</code> の except 1箇所に集める。詳細は <a href="#errors">ER ページ</a>。</p>
+    </div>
+    <div class="idea">
+      <div class="i-t">6. 依存は左から右への一方向</div>
+      <p><code>parser.py</code> は <code>simulator.py</code> を知らない。右のフェーズのクラスは左のデータクラスを import してよいが、逆はない。これが「フェーズ①だけを単独でテストできる」条件になり、小ゴールを1個ずつ完了させられる理由でもある。</p>
+    </div>
+  </section>
+
+  <!-- ================= ER エラー総覧 ================= -->
+  <section class="page" id="errors" data-nav="ER エラーハンドリング総覧">
+    <p class="crumb">概要 <a href="roadmap_fly-in.html#ch4">ロードマップ 4-4 例外を1箇所で処理</a></p>
+    <h2><span class="gid">ER</span> エラーハンドリング総覧</h2>
+    <p class="pg-note">起こりうるエラーを全フェーズ横断で1枚に。各小ゴールのページには、そのゴール分だけの抜粋がある</p>
+
+    <h3>方針は3行</h3>
+    <ul class="plain">
+      <li><strong>予期できる失敗</strong>（入力の不良・解なし・こう着）は専用の例外クラスに変換して上へ投げる。表示と終了コードは <code>fly_in()</code> の1箇所で決める</li>
+      <li><strong>予期できない失敗</strong>（＝バグ）は不変条件の防衛チェックで早く落とし、「internal error」として区別して見せる</li>
+      <li>どちらの場合も<strong>ユーザーにトレースバックを見せない</strong>。メッセージ1行と終了コード <code>1</code> で終わる</li>
+    </ul>
+
+    <h3>例外クラスの系統図</h3>
+    <figure>
+      <pre><code>Exception
+├─ ParseError                 … 入力マップの不良（フェーズ①）      [実装済み]
+│    ├─ DroneError            … ドローン数の行の不良
+│    ├─ ZoneError             … ゾーン行の不良
+│    └─ ConnectionError       … 接続行の不良（※組み込み名と衝突。下の注意を参照）
+├─ UnreachableError           … start→end に経路がない（フェーズ②） [計画]
+├─ DeadlockError              … 全機が動けないまま進まない（フェーズ③） [計画]
+└─ それ以外の Exception        … 想定外＝バグ。「internal error」として扱う</code></pre>
+      <figcaption>errors.py（実装済み4クラス＋計画2クラス）</figcaption>
+    </figure>
+
+    <h3>変換の流れ</h3>
+    <figure>
+      <pre><code>zone.py / connection.py / map_data.py     parser.py                     fly_in.py
+ValidationError                ──捕捉──▶  ParseError 系                ──捕捉──▶  1行表示して
+（どの値が悪いか）                        （どの行が悪いか＝行番号を付与）           exit 1
+
+graph.py / planner.py  … UnreachableError ───────────────────────────────▶  同上
+simulator.py           … DeadlockError ─────────────────────────────────▶  同上
+（各所の防衛チェック）   … AssertionError など ──────────────────────────▶  "internal error" として表示</code></pre>
+      <figcaption>例外は下から上へ、意味（何が→どこで→どう伝える）を足しながら運ぶ</figcaption>
+    </figure>
+
+    <h3>想定されるエラー全一覧</h3>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">起動時（fly_in.py）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外／検出方法</th><th>検出する場所</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>引数の個数が2でない</td><td>（例外を使わず分岐）</td><td><code>__main__</code></td><td>usage を stderr に表示</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">ファイルを開く・読む（1-1）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>ファイルが存在しない</td><td><code>FileNotFoundError</code></td><td><code>ParseError</code></td><td><code>Error: cannot open &lt;path&gt;</code>（行番号なし）</td><td class="gid">1</td></tr>
+          <tr><td>パスがディレクトリ</td><td><code>IsADirectoryError</code></td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>読み取り権限がない</td><td><code>PermissionError</code></td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>UTF-8 として読めない</td><td><code>UnicodeDecodeError</code></td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">1行の中の不良（1-1〜1-4）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>種類を判別できない行</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td><td><code>Error: line N: ...</code></td><td class="gid">1</td></tr>
+          <tr><td>メタデータの構文不正（<code>[ ]</code> の閉じ忘れ・<code>key=value</code> でない・未知キー・キー重複）</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>ドローン数が整数でない・0以下・再定義</td><td><code>ValidationError</code> ほか</td><td><code>DroneError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>ゾーン行の値不正（名前が空・<code>-</code>・空白入り／座標が非整数／<code>max_drones</code>≦0／<code>zone=</code>・<code>color=</code> が未知の値）</td><td><code>ValidationError</code></td><td><code>ZoneError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>接続行の値不正（<code>a-b</code> の形でない・端の名前が空・自分自身への接続）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">行をまたぐ・全体の不良（1-5〜1-6）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>ゾーン名の重複</td><td>（Parse が集合で検出）</td><td><code>ZoneError</code></td><td><code>Error: line N: ...</code>（2回目の行）</td><td class="gid">1</td></tr>
+          <tr><td>未定義ゾーンへの接続</td><td>（Parse が突き合わせで検出）</td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> を含む）</td><td>（Parse が正規化して検出）</td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td><code>nb_drones</code> の行がない</td><td>（読了後の検査）</td><td><code>DroneError</code></td><td><code>Error: ...</code>（行番号なし）</td><td class="gid">1</td></tr>
+          <tr><td>start／end が0個・2個以上</td><td>（読了後の検査）</td><td><code>ZoneError</code></td><td>同上</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">探索（フェーズ②）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>検出する場所</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>start→end に到達できない（解なしマップ）</td><td><code>UnreachableError</code> <span class="impl plan">計画</span></td><td><code>Graph</code> の到達判定（2-2）</td><td><code>Error: no path from start to end</code></td><td class="gid">1</td></tr>
+          <tr><td>経路が1本しか見つからない</td><td>（エラーにしない）</td><td><code>Planner</code>（2-5）</td><td>1本のまま続行する。正常系</td><td class="gid">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">進行（フェーズ③）</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>検出する場所</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>デッドロック（誰も動けないターンが連続）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>Simulator</code>（3-8）</td><td><code>Error: deadlock at turn N</code>。将来は再計画へのフォールバックも検討</td><td class="gid">1</td></tr>
+          <tr><td>安全上限ターン数の超過（無限ループ保険）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>Simulator</code>（3-8）</td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>容量超過の移動を許可してしまった（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-5／3-6）</td><td><code>internal error: ...</code></td><td class="gid">1</td></tr>
+          <tr><td>占有表の合計が機数と合わない（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-3）</td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>restricted の接続上で待機が発生（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-7）</td><td>同上</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 style="font-size:.95rem;font-weight:700;color:var(--accent-deep);margin:30px 0 -2px">出力（フェーズ④）と共通</h4>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>扱い</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
+        <tbody>
+          <tr><td>パイプ先が先に閉じた（<code>python3 fly_in.py map | head</code>）</td><td><code>BrokenPipeError</code></td><td><code>fly_in()</code> で握りつぶす</td><td>何も表示せず終了</td><td class="gid">1</td></tr>
+          <tr><td>端末が色に対応しない／<code>NO_COLOR</code> 指定</td><td>（エラーにしない）</td><td><code>Renderer</code> が色を落として出力</td><td>白黒の同内容</td><td class="gid">—</td></tr>
+          <tr><td>Ctrl-C で中断された</td><td><code>KeyboardInterrupt</code></td><td><code>fly_in()</code> で捕捉</td><td>何も表示せず終了</td><td class="gid">130</td></tr>
+          <tr><td>上記のどれでもない例外（＝バグ）</td><td><code>Exception</code></td><td><code>fly_in()</code> の最後の except</td><td><code>internal error: ...</code> の1行。トレースバックは出さない</td><td class="gid">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>終了コードの一覧</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>コード</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td class="gid">0</td><td>全ドローンが end に到達し、出力まで完了した</td></tr>
+          <tr><td class="gid">1</td><td>あらゆるエラー（usage・入力不良・解なし・デッドロック・内部エラー）</td></tr>
+          <tr><td class="gid">130</td><td>Ctrl-C による中断 <span class="impl plan">計画</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout bad">
+      <span class="lbl">注意: ConnectionError は組み込みと同名</span>
+      <p>Python には OS のソケット系例外として組み込みの <code>ConnectionError</code> が既に存在する。<code>from errors import ConnectionError</code> を書き忘れたファイルで <code>except ConnectionError</code> と書くと、<strong>組み込みの方を捕まえてしまい自作例外を素通しする</strong>。import を必ず明示するか、<code>except ParseError</code>（親）で受けるかを徹底する。改名（例: <code>LinkError</code>）も検討の余地がある。</p>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">やらないこと</span>
+      <p>各フェーズのクラスは、例外を <strong>print しない・握りつぶさない・その場で exit しない</strong>。「エラーを文字にして人に見せる」のは出力の仕事であり、担当は <code>fly_in()</code> だけ（ロードマップ 4-4）。これを守ると、テストでは例外の型と文言を assert するだけで済む。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-1 ================= -->
+  <section class="page" id="g1-1" data-nav="1-1 行を切り分ける">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-1</span> 行を切り分ける <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: ファイルの1行 str ── output: 行番号＋種類＋中身</p>
+
+    <p>ファイルを開き、<code>#</code> から行末までのコメントと空行を取り除き、残った行に<strong>行番号</strong>と<strong>種類</strong>（ドローン数／ゾーン／接続）を付けて次のゴールへ回す。まだ内容の解釈はしない。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl part">骨組みのみ実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ①の処理をすべて束ねるクラス。このゴールでは「ファイルを開く」「コメント・空行を除く」「行の種類を判別する」を担う。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>map_path</code> を渡して<strong>1回だけ</strong>生成する。コンストラクタの中で読み込みが始まる（現状の <code>__init__</code> は <code>_read_map_info()</code> を呼ぶ骨組み）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>fly_in.py</code>（生成元）／ <code>Zone</code>・<code>Connection</code>（1-3・1-4 で生成する相手）／ <code>errors.ParseError</code>（失敗の報告先）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ファイルが存在しない／ディレクトリ／権限なし</td><td><code>FileNotFoundError</code> ほか OS 系</td><td><code>ParseError</code>（行番号なし）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>UTF-8 として読めない</td><td><code>UnicodeDecodeError</code></td><td><code>ParseError</code></td></tr>
+          <tr><td>種類を判別できない行</td><td>（Parse が直接検出）</td><td><code>ParseError</code>（行番号つき）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p>「読む」と「検証する」を同じ Parse に置くのは、<strong>行番号という文脈を持っているのが Parse だけ</strong>だから。値の検証は Zone / Connection に任せるが、「それが何行目か」を知らせられるのはここしかない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-2 ================= -->
+  <section class="page" id="g1-2" data-nav="1-2 メタデータを辞書にする">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-2</span> メタデータを辞書にする <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: [zone=restricted color=red] ── output: dict[str, str]</p>
+
+    <p><code>[ ]</code> の中身を <code>key=value</code> の辞書に分解する。タグの順番を入れ替えても同じ辞書になることが完了条件。<strong>形（構文）だけを見て、値の意味はまだ見ない</strong>。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">このメソッドは未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>メタデータ部分の構文解析メソッドを持つ。新しいクラスは増やさず、Parse の内部メソッドとして実装する。</td></tr>
+          <tr><th>インスタンス生成</th><td>（1-1 と同じインスタンスを使い続ける。新規生成はない）</td></tr>
+          <tr><th>関係するクラス</th><td>作った <code>dict[str, str]</code> は、1-3 で <code>Zone</code>・1-4 で <code>Connection</code> を生成するときの引数の材料になる。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td><code>[ ]</code> の閉じ忘れ・形式不正</td><td>（Parse が直接検出）</td><td><code>ParseError</code>（行番号つき）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td><code>key=value</code> の形になっていない</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td></tr>
+          <tr><td>未知のキー／同じキーの重複</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.9rem;color:var(--muted)">なお <code>zone=</code> や <code>color=</code> の<strong>値が正しいか</strong>（未知の色など）はここでは検査しない。それは値の意味の話なので 1-3 の Zone が担当する。</p>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>構文（形）の検証と値（意味）の検証を分ける。</strong>Parse は「辞書の形になるか」まで、Zone / Connection は「その値でよいか」から。担当が重ならないので、エラーがどちらのクラスの責任かで迷わない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-3 ================= -->
+  <section class="page" id="g1-3" data-nav="1-3 ゾーンを値として検証">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-3</span> ゾーンを値として検証 <span class="impl done">実装済み</span></h2>
+    <p class="pg-note">input: ゾーン行の文字列 ── output: Zone インスタンス</p>
+
+    <p>ゾーン行1行の値を検証して <code>Zone</code> を1個作る。名前に <code>-</code> や空白があれば、座標が整数でなければ、<strong>生成自体が失敗する</strong>。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Zone</b><code>zone.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ゾーン1行分の値（名前・座標・役割・種別・色・収容数）を保持する不変データクラス。pydantic の <code>frozen=True, strict=True</code> ＋ <code>field_validator</code> で、値の検証を生成時に済ませる。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parse</code> が<strong>ゾーン行1行につき1個</strong>生成する。マップファイルの行とインスタンスが1対1に対応する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Parse</code>（生成元）／ <code>ZoneRole</code>・<code>ZoneType</code>（属性の型）／ <code>MapData</code>（最終的な保持先）／ フェーズ③の <code>Simulator</code>（<code>max_drone</code> を容量判定に使う）。</td></tr>
+          <tr><th>主な検証</th><td>名前が空でない・<code>-</code> なし・空白なし（validator）／ 座標が <code>int</code>（strict）／ <code>max_drone ≧ 1</code>（<code>Field(ge=1)</code>）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>ZoneRole / ZoneType</b><code>zone.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>役割（START / HUB / END）と種別（NORMAL / PRIORITY / RESTRICTED / BLOCKED）を Enum で表す。文字列比較を型比較に置き換え、打ち間違いを型チェックで殺す。</td></tr>
+          <tr><th>インスタンス生成</th><td>Enum なので値は定義時に確定している。<code>Parse</code> が行頭の接頭辞（<code>start_hub</code> など）と <code>zone=</code> タグから対応する値を<strong>選んで</strong> Zone に渡す。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>（属性として持たれる）／ フェーズ②の <code>Graph</code>（BLOCKED の除外・RESTRICTED のコスト2に使う予定）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>名前が空・<code>-</code> 入り・空白入り</td><td><code>ValidationError</code>（validator 内の <code>ValueError</code>）</td><td><code>ZoneError</code>（Parse が行番号を付与）</td><td rowspan="4"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>座標が整数でない</td><td><code>ValidationError</code>（strict 型違反）</td><td><code>ZoneError</code></td></tr>
+          <tr><td><code>max_drones</code> が0以下・整数でない</td><td><code>ValidationError</code>（<code>ge=1</code>）</td><td><code>ZoneError</code></td></tr>
+          <tr><td><code>zone=</code>／<code>color=</code> が未知の値</td><td><code>ValidationError</code>（Enum／パレット照合）</td><td><code>ZoneError</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>不正な Zone はそもそも存在できない。</strong>生成に成功した時点で値の正しさが保証されるので、フェーズ②以降は Zone を無条件に信用してよい。「後ろのコードで値を疑う if を書きたくならない」（ロードマップ ①の完了条件）はこの仕組みで実現する。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-4 ================= -->
+  <section class="page" id="g1-4" data-nav="1-4 接続を値として検証">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-4</span> 接続を値として検証 <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: 接続行の文字列 ── output: Connection インスタンス</p>
+
+    <p>接続行1行から <code>Connection</code> を1個作る。<code>a-b</code> を両端のゾーン名に分解し、<strong><code>a-b</code> と <code>b-a</code> が同一と判定できる</strong>形に正規化して持つことが完了条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Connection</b><code>connection.py</code><span class="impl part">validator を実装中</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>2つのゾーンを結ぶ<strong>双方向の辺</strong>を表す不変データクラス。両端のゾーン名と <code>max_link_capacity</code> を保持し、生成時に形式を検証する。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parse</code> が<strong>接続行1行につき1個</strong>生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Parse</code>（生成元）／ <code>MapData</code>（保持先）／ フェーズ③の <code>Simulator</code>（<code>max_link_capacity</code> の判定と restricted の「接続上に1ターン滞在」に使う）。</td></tr>
+          <tr><th>知らないこと</th><td>両端のゾーン名が<strong>実在するか</strong>は検証しない。Connection 単体は他の行を知らないので、それは集合を持つ Parse の仕事（1-5）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td><code>-</code> がない・3つ以上に分かれる</td><td><code>ValidationError</code></td><td><code>ConnectionError</code>（Parse が行番号を付与）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>端の名前が空（<code>-b</code> や <code>a-</code>）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td></tr>
+          <tr><td>自分自身への接続（<code>a-a</code>）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>1インスタンスは1行分の知識しか持たない。</strong>行をまたぐ整合性（実在するか・重複していないか）は、全インスタンスの集合を持っている者＝Parse にしか判定できないので、そちらに置く。責任の境界を「持っている情報の範囲」で引く。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-5 ================= -->
+  <section class="page" id="g1-5" data-nav="1-5 行をまたぐ検証">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-5</span> 行をまたぐ検証 <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: Zone／Connection の集合 ── output: MapData</p>
+
+    <p>ここまでに生成した <code>Zone</code> と <code>Connection</code> の集合を突き合わせ、行をまたがないと分からない不正（名前の重複・未定義ゾーンへの接続・接続の重複）を検査する。通ったら <code>MapData</code> に束ねる。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">突き合わせ検証は未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ゾーン名の集合・正規化済み接続の集合を持ち、重複と未定義参照を検出する。フェーズ①で唯一「全行を見渡せる」クラス。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>（検査対象）／ <code>MapData</code>（検査を通った集合の束ね先）／ <code>ZoneError</code>・<code>ConnectionError</code>（違反の報告）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>MapData</b><code>map_data.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>地図全体の<strong>不変スナップショット</strong>。<code>nb_drones</code>・<code>zones</code>（タプル）・<code>connections</code>（タプル）を保持する。フェーズ①の出口であり、②③④すべての入口になる。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parse</code> が全行を読み終えて検査を通した後に<strong>1回だけ</strong>生成する。<code>frozen=True</code> なので以後は誰も変更できない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>（保持する側）／ <code>Planner</code>・<code>Simulator</code>・<code>Renderer</code>（参照する側。全員が読み取り専用）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>検出方法</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ゾーン名の重複</td><td>名前集合への追加時に衝突</td><td><code>ZoneError</code>（2回目の行の行番号）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>未定義ゾーンへの接続</td><td>接続の両端を名前集合と照合</td><td><code>ConnectionError</code></td></tr>
+          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> 含む）</td><td>正規化した接続集合への追加時に衝突</td><td><code>ConnectionError</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p>検証は3層に分かれる。<strong>1行の中</strong>（Zone / Connection が生成時に）→ <strong>行と行の間</strong>（Parse がこのゴールで）→ <strong>全体の過不足</strong>（1-6）。各層は自分の層のことしか見ないので、テストも層ごとに独立して書ける。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-6 ================= -->
+  <section class="page" id="g1-6" data-nav="1-6 過不足の検証">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-6</span> 過不足の検証 <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: 読み終えた全体 ── output: MapData（完全であることの保証つき）</p>
+
+    <p>ファイルを最後まで読んでからでないと分からないこと——<code>nb_drones</code> があるか、start と end がちょうど1つずつあるか——を検査する。ここを通った <code>MapData</code> は「完全な地図」であることが保証される。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">読了後検査は未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>読了後に「必要なものが揃っているか」をまとめて検査する。行単位の検証と違い、<strong>足りない</strong>ことのエラーには行番号が付けられないので、メッセージの形式もここだけ違う（ER ページ参照）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>（最終生成物）／ <code>DroneError</code>・<code>ZoneError</code>（違反の報告）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>MapData</b><code>map_data.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>自身も最後の砦として <code>nb_drones ≧ 1</code> を <code>Field(ge=1)</code> で保証する。Parse の検査をすり抜けた0や負数は、MapData の生成時に <code>ValidationError</code> で止まる。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>検出方法</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td><code>nb_drones</code> の行がない</td><td>読了後の存在チェック</td><td><code>DroneError</code>（行番号なし）</td><td rowspan="4"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td><code>nb_drones</code> が2回定義された</td><td>2回目の行で検出</td><td><code>DroneError</code>（行番号つき）</td></tr>
+          <tr><td>start が0個・2個以上</td><td>読了後のカウント</td><td><code>ZoneError</code>（行番号なし）</td></tr>
+          <tr><td>end が0個・2個以上</td><td>読了後のカウント</td><td><code>ZoneError</code>（行番号なし）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>「全部読まないと分からないこと」は最後にまとめて検査する。</strong>読みながら「まだ start がない」と判定すると、後の行に書いてあった場合に誤検出する。検査のタイミングを「その情報が確定する瞬間」に合わせるのが原則。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-7 ================= -->
+  <section class="page" id="g1-7" data-nav="1-7 エラーメッセージ">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-7</span> エラーメッセージ <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: 不正な行 ── output: 行番号＋原因のメッセージ／終了コード 1</p>
+
+    <p>どんな壊れたマップを渡されても、<strong>例外のトレースバックではなく「何行目の・何が悪いか」の1行</strong>で止まるようにする。仕組みの本体は例外クラスの階層と、変換のルール。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>ParseError / DroneError / ZoneError / ConnectionError</b><code>errors.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>入力マップの不良を表す例外の階層。<code>ParseError</code> が親で、行の種類ごとに <code>DroneError</code>・<code>ZoneError</code>・<code>ConnectionError</code> が派生する。捕まえる側は親1つで受けられ、テストでは子の型で細かく assert できる。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parse</code> の各検証メソッドの中で生成・送出される（pydantic の <code>ValidationError</code> を捕捉して変換する場合を含む）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>・<code>MapData</code>（ValidationError の発生源）／ <code>Parse</code>（変換して行番号を付与）／ <code>fly_in()</code>（捕捉して表示）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>変換の全ルール</h3>
+    <figure>
+      <pre><code>zone.py / connection.py / map_data.py      parser.py                  fly_in.py
+ValidationError               ──捕捉──▶   ParseError 系             ──捕捉──▶   print して
+「何が悪いか」                            「どの行か」を足す                      exit 1
+
+メッセージ書式:  Error: line 12: zone name must not contain '-'
+                 Error: missing nb_drones          （行が特定できない場合）
+                 Error: cannot open maps/x.txt     （ファイルの場合）</code></pre>
+      <figcaption>意味を足しながら上へ運ぶ</figcaption>
+    </figure>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <p>このページの主役はエラーの<strong>仕組み</strong>そのもの。個々のエラーは各ゴールのページに、全一覧は <a href="#errors">ER ページ</a>にある。完了条件は「自作の壊れマップ5本すべてで、トレースバックではなくメッセージが出る」こと。</p>
+
+    <div class="callout bad">
+      <span class="lbl">注意: ConnectionError の名前衝突</span>
+      <p>Python 組み込みの <code>ConnectionError</code> と同名なので、import を忘れたファイルの <code>except ConnectionError</code> は組み込みの方を指してしまう。詳細と対策は <a href="#errors">ER ページ</a>。</p>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>例外は「下から上へ、意味を足しながら」。</strong>値の不良（何が）→ 行番号（どこで）→ 表示（どう伝えるか）を、それぞれの情報を持つクラスが1段ずつ担う。逆に言うと、各段は自分の持つ情報以上のことをメッセージに書こうとしない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 1-8 ================= -->
+  <section class="page" id="g1-8" data-nav="1-8 読み取り結果の表示">
+    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <h2><span class="gid">1-8</span> 読み取り結果の表示 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: MapData ── output: 機数・ゾーン数・接続数の要約</p>
+
+    <p>読み取った <code>MapData</code> の要約（機数・ゾーン数・接続数）を表示して、フェーズ①が正しく動いたことを<strong>目で確認できる</strong>ようにする。<code>maps/easy/01</code> で数が合えば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>fly_in()</b><code>fly_in.py</code><span class="impl todo">未実装（暫定担当）</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>当面は <code>fly_in()</code> が <code>MapData</code> の件数を数えて表示する。フェーズ④で <code>Renderer</code> ができたら、表示の仕事はそちらへ移す。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>（読むだけ）／ 将来は <code>Renderer</code>（表示の最終的な担当）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>パイプ先が先に閉じた（<code>| head</code> など）</td><td><code>BrokenPipeError</code></td><td><code>fly_in()</code> が握りつぶし、何も表示せず終了（ER ページ参照）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>フェーズごとに「目で見える貫通点」を作る。</strong>次のフェーズを書き始める前に、いま持っているデータを表示できるようにしておくと、以降のバグが「①のせいか②のせいか」で迷わなくなる。MapData の中身を疑わずに済む最初のチェックポイント。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-1 ================= -->
+  <section class="page" id="g2-1" data-nav="2-1 グラフに変換">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-1</span> グラフに変換 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: MapData ── output: 隣接リスト dict[str, list[str]]</p>
+
+    <p><code>MapData</code> を探索に向いた形＝隣接リストに変換する。<code>blocked</code> のゾーンと、そこへ繋がる接続はこの時点で取り除く。完了条件は「隣接リストに blocked が1つも含まれない」こと。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>探索用のグラフ表現。隣接リストの構築・到達判定・BFS を持つ。networkx が使用禁止のため、グラフ操作はすべてこのクラスに自作で集める。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Planner</code>（または <code>fly_in()</code>）が <code>MapData</code> を渡して1回生成する。<code>MapData</code> は読むだけで、書き換えない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>（<code>ZoneType.BLOCKED</code> の除外、RESTRICTED のコスト判定に参照）／ <code>Planner</code>（利用者）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし。</strong>入力はフェーズ①で検証済みの <code>MapData</code> だけなので、ここで新たに疑うものがない</td></tr>
+          <tr><td>接続が未知のゾーン名を指していた</td><td>あり得るならフェーズ①のバグ。防衛チェック（assert）で即落とし、「internal error」として扱う</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>「地図の事実」（MapData）と「探索のための見え方」（Graph）を分ける。</strong>事実は1つ、見え方は目的の数だけ作れる。blocked を除くのは Graph の都合であって、MapData から消してしまうと可視化（4-2）が blocked を描けなくなる。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-2 ================= -->
+  <section class="page" id="g2-2" data-nav="2-2 到達可能か判定">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-2</span> 到達可能か判定 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 隣接リスト ── output: bool（start→end に道があるか）</p>
+
+    <p>BFS で start から辿り、end に届くかを判定する。繋がっていないマップを「解なし」と<strong>探索の入口で</strong>判定できることが完了条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>2-1 で作った隣接リストの上で BFS による到達判定を提供する。判定に失敗したら <code>UnreachableError</code> を送出する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Planner</code>（呼び出し元）／ <code>UnreachableError</code>（報告先。<code>errors.py</code> に追加予定）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>start→end に到達できない（解なしマップ）</td><td><code>UnreachableError</code> <span class="impl plan">計画</span></td><td><code>fly_in()</code> が <code>Error: no path from start to end</code> を表示して exit 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.9rem;color:var(--muted)">「解なし」は<strong>ユーザーのマップの問題</strong>であって本体のバグではない。だから internal error ではなく、入力不良と同じ「メッセージ＋exit 1」の扱いにする。この区別が例外クラスを分ける理由。</p>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>早く失敗する。</strong>解なしをフェーズ③まで持ち込むと「デッドロック」と区別が付かなくなる。判定できる最も早い場所（探索の入口）で判定し、以降のフェーズには「解があるマップ」だけが届くようにする。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-3 ================= -->
+  <section class="page" id="g2-3" data-nav="2-3 最短経路を1本">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-3</span> 最短経路を1本 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 隣接リスト＋進入コスト ── output: Route(zones, cost)</p>
+
+    <p>BFS で最短経路を1本見つけ、<code>Route</code> として返す。restricted は進入に2ターンかかることをコストに反映する。<code>easy/01</code> の cost が手計算と一致すれば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Route</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>経路1本を表す不変データクラス。ゾーン名の並び <code>zones</code> と、1機目が到着するまでのターン数 <code>cost</code> を持つ（2-4 で <code>width</code> が加わる）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Graph</code> の探索結果から <code>Planner</code> が生成する。生成後は変更しない（<code>frozen</code>）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Plan</code>（保持先）／ <code>Simulator</code>（フェーズ③で読み取り専用に使う）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>BFS 本体。<code>ZoneType.RESTRICTED</code> の進入コスト2を Zone から読み取り、探索に反映する。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>経路が見つからない</td><td><code>UnreachableError</code> <span class="impl plan">計画</span></td><td>2-2 と同じ（本来 2-2 で検出済みのはずなので、ここで出たら順序のバグの疑いもある）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>探索の返り値も「検証済みの不変データ」にする。</strong>Route を後から書き換えられると、進行が経路をいじり始めて責任境界が壊れる（ロードマップ 05 の警告）。frozen にしておけば、その誘惑はコンパイル時に断てる。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-4 ================= -->
+  <section class="page" id="g2-4" data-nav="2-4 経路の太さを測る">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-4</span> 経路の太さを測る <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: Route ＋ MapData ── output: Route.width</p>
+
+    <p>経路上の <code>max_drones</code> と <code>max_link_capacity</code> の最小値＝ボトルネック容量を <code>width</code> として持たせる。「この経路は同時に何機流せるか」の1数値。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Route</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td><code>width</code>（ボトルネック容量）を属性に加える。割り当ての見積り式（2-6）と理論下界（2-7）の材料。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Planner</code> が経路確定時に <code>MapData</code> を参照して width を計算し、Route 生成時に焼き込む。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>（<code>max_drone</code>）・<code>Connection</code>（<code>max_link_capacity</code>）を参照。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし。</strong>容量値はフェーズ①で「正の整数」と検証済み</td></tr>
+          <tr><td><code>width</code> が1未満になった</td><td>①の検証をすり抜けたバグ。防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>分岐を数値に閉じ込める。</strong>「なぜこの経路は流れないのか」を Simulator に考えさせず、Route が width という1つの数で答える。処理クラスの条件分岐を減らし、データクラスに事実を語らせる。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-5 ================= -->
+  <section class="page" id="g2-5" data-nav="2-5 複数の経路を集める">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-5</span> 複数の経路を集める <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 隣接リスト ── output: list[Route]（重なりの少ない順）</p>
+
+    <p>最短経路を1本見つけたら、その経路の混みそうな部分を差し引いてもう一度探す——を繰り返し、<strong>互いに渋滞しにくい経路の組</strong>を集める（設計書アイデア1）。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Planner</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ②の処理クラス本体。Graph を使って経路を反復収集し、Route の一覧を作る。時刻の概念は一切持たない。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>MapData</code> を渡して1回生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Graph</code>（探索の道具。Planner が生成・所有）／ <code>Route</code>（生成物）／ <code>Plan</code>（2-6 での最終出力）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>2本目以降が見つからない</td><td><strong>エラーにしない。</strong>1本あれば解けるので、そのまま続行する（完了条件は「要件の例で2本出る」こと）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>案は多めに、確定は進行で。</strong>Planner が出すのはあくまで案（Plan）で、正しさの証明はしない。実測はフェーズ③が返すので、ズレていたら見積りを直す。この割り切りが「探索と進行で同じものを二度書く」ことを防ぐ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-6 ================= -->
+  <section class="page" id="g2-6" data-nav="2-6 機を割り当てる">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-6</span> 機を割り当てる <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: list[Route] ＋ nb_drones ── output: dict[int, int]（機ID→経路番号）</p>
+
+    <p>1機ずつ「この経路に足したら何ターン目に着くか」を <code>finish = cost + ceil(n / width) - 1</code> で全経路について見積り、最小の経路へ割り当てる（レジ待ちの発想）。要件の例で5機が 4機:1機 に分かれれば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Plan</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ②の出口となる不変データクラス。<code>routes</code>（Route の一覧）と <code>assignment</code>（機ID→経路番号）を持ち、2-7 で <code>lower_bound</code> が加わる。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Planner</code> が割り当て完了時に1回生成する。以後は読み取り専用で、<code>Simulator</code> が書き換えることはない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Route</code>（保持）／ <code>Simulator</code>（フェーズ③の入力）／ <code>Drone</code>（3-1 でこの割り当てから生成される）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>Planner</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>見積り式の計算と貪欲な割り当てを行う。式のチューニング（同点時のタイブレークなど）はすべてこのクラスに閉じる。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし。</strong><code>nb_drones ≧ 1</code> と <code>width ≧ 1</code> は検証済みなので、見積り式がゼロ除算等を起こすことはない</td></tr>
+          <tr><td>割り当て漏れの機がいる</td><td>Planner のバグ。防衛チェック（全機に経路があるか）で即落とす</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>見積りのズレは観測して直す。</strong>この式が正しい保証はないが、4-3 の指標（実測−下界）でズレが数値として見えるので、当てずっぽうの調整にならない。「式は仮説、実測が答え」という関係をクラス間の分業（Planner が仮説、Simulator が答え）で表す。</p>
+    </div>
+  </section>
+
+  <!-- ================= 2-7 ================= -->
+  <section class="page" id="g2-7" data-nav="2-7 理論下界を出す">
+    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
+    <h2><span class="gid">2-7</span> 理論下界を出す <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: Plan ── output: lower_bound: int</p>
+
+    <p>「どんなに上手くやってもこれ未満のターン数にはならない」という下界を計算し、<code>Plan</code> に持たせる。要件の例で 4 になれば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Plan</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td><code>lower_bound</code> を属性に加える。値は Route の cost と width、機数から計算できるので、Plan 生成時に <code>Planner</code> が焼き込む。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Renderer</code>（4-3 で「実測−下界」の表示に使う唯一の利用者）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし</strong>（計算のみ）</td></tr>
+          <tr><td>実測が下界を下回った</td><td>下界の計算式のバグ。4-3 の表示で発見できる（下界の意味からして起きてはならない）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>物差しもデータとして運ぶ。</strong>下界は探索の副産物だが、使うのは出力（4-3）。フェーズをまたいで使う値は、グローバル変数ではなく出口のデータクラス（Plan）に載せて運ぶ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-1 ================= -->
+  <section class="page" id="g3-1" data-nav="3-1 機の状態を作る">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-1</span> 機の状態を作る <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: Plan ── output: list[Drone]（全機 start・経路と位置つき）</p>
+
+    <p><code>Plan</code> の割り当てから、1機ごとの状態オブジェクト <code>Drone</code> を作る。全機が start にいて、自分の経路と経路上の位置を知っている状態になれば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Drone</b><code>drone.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>1機の現在状態を持つ<strong>プログラム中で唯一の可変データクラス</strong>。ID・割り当てられた Route・経路上の現在位置・restricted 移動の残りターンを持つ。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Simulator</code> がシミュレーション開始時に <code>Plan</code> から <code>nb_drones</code> 機ぶん生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Simulator</code>（所有し、毎ターン更新する唯一のクラス）／ <code>Route</code>（読み取り専用で参照）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし</strong></td></tr>
+          <tr><td><code>Plan</code> の機数と <code>nb_drones</code> が合わない</td><td>フェーズ②のバグ。生成時の防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>「変わるもの」を1クラスに隔離する。</strong>MapData も Plan も frozen なので、ターンを進めて変化するのは Drone（と占有表）だけ。状態のバグを疑うとき、見る場所が最初から限定されている。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-2 ================= -->
+  <section class="page" id="g3-2" data-nav="3-2 1機を最後まで動かす">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-2</span> 1機を最後まで動かす <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: Drone 1機 ── output: ターンごとの移動リスト</p>
+
+    <p>容量を考えなくてよい「1機だけ」の世界で、ターンループの骨格（進める→記録する→終了判定）を作る。<code>easy/01</code> が経路長どおりのターン数で終われば完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ③の処理クラス本体。ターンループを回し、Drone を経路に沿って進め、移動を記録する。このゴールでは容量判定なしの最小構成。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>MapData</code> と <code>Plan</code> を渡して1回生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Drone</code>（所有・更新）／ <code>Plan</code>・<code>Route</code>（読み取り専用）／ <code>Turn</code>・<code>Move</code>（記録の生成物）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし</strong></td></tr>
+          <tr><td>経路が接続に沿っていない移動を検出</td><td>探索のバグ。移動時の防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>最小の縦貫通を先に作る。</strong>複雑さ（容量・複数機・restricted）は 3-3 以降で1つずつ足す。各小ゴールが「1つの複雑さ」だけを追加するので、壊れたときに直前の追加を疑えばよい。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-3 ================= -->
+  <section class="page" id="g3-3" data-nav="3-3 占有表を持つ">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-3</span> 占有表を持つ <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 全機の現在地 ── output: ゾーン名→機数／接続→機数</p>
+
+    <p>「いまどのゾーン・接続に何機いるか」を数える占有表を作る。合計が常に「未到着の機数」と一致することが完了条件＝この表の不変条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator（内部の占有表）</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ゾーン名→機数、正規化済み接続→機数の辞書を保持し、移動のたびに増減させる。独立クラス（例: <code>Occupancy</code>）に切り出すかは実装時に判断するが、責任は「数を正しく数える」ことだけ。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Simulator</code> がシミュレーション開始時に全機の初期位置から作る。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Drone</code>（現在地の情報源）／ <code>Zone</code>・<code>Connection</code>（3-5・3-6 で上限値と突き合わせる相手）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>占有表の合計が未到着機数と合わない</td><td>加算・減算のし忘れ＝進行のバグ。毎ターン末尾の防衛チェックで即落とす（internal error）。黙って進むより、ズレた瞬間に止まる方が原因を特定しやすい</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>不変条件は文章ではなくチェックコードにする。</strong>「合計＝未到着機数」という完了条件を、毎ターン走る assert として実装に残す。テストのときだけでなく、本番の全ターンで設計の約束が検証され続ける。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-4 ================= -->
+  <section class="page" id="g3-4" data-nav="3-4 解放を先に行う">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-4</span> 解放を先に行う <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 占有表 ── output: 同ターンの連鎖移動</p>
+
+    <p>1ターンの処理を「着地 → <strong>解放</strong> → 移動 → 記録 → 判定」の順に固定する。出発する機の席を先に空けることで、一列に並んだ機が同じターンに全員前進できる。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ターン処理の<strong>順序</strong>そのものがこのゴールの成果物。順序はメソッドの呼び出し順としてコードに固定し、コメントで要件（「出て行くドローンは同じターン内に容量を解放する」）と対応付ける。</td></tr>
+          <tr><th>関係するクラス</th><td>占有表（3-3）を更新する順番の話なので、新しい関係は増えない。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>順序を誤って実装した</td><td><strong>例外としては現れない。</strong>「ターン数がほぼ倍になる」という性能の形で現れるため、完了条件のテスト（一列に並んだ機が同ターンに全員前進する）で検出する</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="lbl">エラーにならないバグ</span>
+      <p>ここはこのプログラムで最も「静かに壊れる」場所。例外もクラッシュも起きず、結果の質だけが落ちる。<strong>防衛チェックでは守れないのでテストで守る</strong>——エラーハンドリングとテストの役割分担を示す典型例として覚えておく。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-5 ================= -->
+  <section class="page" id="g3-5" data-nav="3-5 ゾーン容量を守る">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-5</span> ゾーン容量を守る <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: max_drones ── output: 超過しない移動</p>
+
+    <p>移動先ゾーンの占有数が <code>max_drones</code> に達していたら、その機を待機させる。start／end は容量無制限。<code>easy/03</code> が通り、容量超過が一度も起きなければ完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator ＋ Zone</b><code>simulator.py / zone.py</code><span class="impl todo">Simulator 側未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>判定は Simulator が行うが、<strong>上限値と「無制限かどうか」は Zone が答える</strong>。Zone に <code>capacity</code>（START/END なら無限を返す）を持たせ、Simulator 側に role の分岐を書かせない。</td></tr>
+          <tr><th>関係するクラス</th><td>占有表（現在数）／ <code>Zone</code>（上限）／ <code>Drone</code>（待機の指示先）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>満員のゾーンに入ろうとした</td><td><strong>エラーではなく正常系。</strong>その機は待機し、次のターンに再挑戦する</td></tr>
+          <tr><td>超過の移動を許可してしまった</td><td>判定のバグ。移動確定後の防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>「満員」は例外ではなくルール。</strong>例外機構は想定外のために取っておき、ゲームのルール上おきることは戻り値（動けた／待機）で表す。例外を制御フローに使わない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-6 ================= -->
+  <section class="page" id="g3-6" data-nav="3-6 接続容量を守る">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-6</span> 接続容量を守る <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: max_link_capacity ── output: 超過しない移動</p>
+
+    <p>同じ接続を同じターンに通れる機数を <code>max_link_capacity</code> までに制限する。<code>a-b</code> と <code>b-a</code> は同じ接続なので、向きが逆でも合算で数える。要件の例で同時2機までしか通らなければ完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator ＋ Connection</b><code>simulator.py / connection.py</code><span class="impl todo">Simulator 側未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ターン内の接続ごとの通過数を占有表（3-3）で数え、<code>Connection</code> の上限と突き合わせる。1-4 で「a-b と b-a を同一視する正規化」を Connection に持たせたことが、ここで効いてくる。</td></tr>
+          <tr><th>関係するクラス</th><td>占有表／ <code>Connection</code>（上限と正規化キー）／ <code>Drone</code>。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>接続が満杯だった</td><td><strong>正常系。</strong>待機して次ターンに再挑戦</td></tr>
+          <tr><td>超過の通過を許してしまった</td><td>判定のバグ。防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>正規化は入口で一度だけ。</strong>「a-b と b-a は同じ」という知識を Connection の生成時（フェーズ①）に済ませてあるので、進行では辞書のキーとして引くだけになる。同じ知識を2箇所に書かない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-7 ================= -->
+  <section class="page" id="g3-7" data-nav="3-7 restricted の2ターン移動">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-7</span> restricted の2ターン移動 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 経路上の restricted ── output: 接続上に1ターン滞在 → 次ターン必着</p>
+
+    <p>restricted への移動は2ターンかかり、途中で止まれない。そこで<strong>出発前に「2ターン後の到着先の席」を予約できた場合だけ出発を許す</strong>（設計書アイデア4）。<code>medium/03</code> が通り、接続上での待機が起きなければ完了。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator ＋ Drone ＋ ZoneType</b><code>simulator.py / drone.py / zone.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>Simulator が予約の判定と管理を行い、<code>Drone</code> が「接続上にいる・残り1ターン」という状態を持つ。<code>ZoneType.RESTRICTED</code>（フェーズ①で確定済み）が判定の入口。</td></tr>
+          <tr><th>関係するクラス</th><td>占有表（予約席の管理）／ <code>Connection</code>（滞在場所）／ ターン処理の「着地」ステップ（3-4 の順序の先頭）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>2ターン後の席が予約できない</td><td><strong>正常系。</strong>出発せず待機する。「飛び込んでから困る」状況を出発時点で排除するのがこの方式の狙い</td></tr>
+          <tr><td>接続上で待機が発生した</td><td>予約方式のバグ（起きないはずの状態）。防衛チェックで即落とす（internal error）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>不可能な状態を作らない方式を選ぶ。</strong>「途中で止まれない通路で止まってしまった」を検出して直すのではなく、予約が取れない限り出発させないことで、その状態自体を発生させない。エラー処理を書く前に、エラーが起きない構造を選ぶ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 3-8 ================= -->
+  <section class="page" id="g3-8" data-nav="3-8 終了とデッドロック検出">
+    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
+    <h2><span class="gid">3-8</span> 終了とデッドロック検出 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: 全機の状態 ── output: SimulationResult</p>
+
+    <p>全機が end に到達したらループを終え、結果を <code>SimulationResult</code> として返す。逆に、誰も動けないターンが続いたら<strong>無限ループせず停止して報告する</strong>。全マップで必ず終了することが完了条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Turn / Move / SimulationResult</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ③の出口となるデータクラス群。<code>Move</code>（1機の1移動）→ <code>Turn</code>（1ターンの移動の束）→ <code>SimulationResult</code>（全ターンの履歴＋<code>total_turns</code>）の入れ子。<strong>追記のみ</strong>で構築され、完成後は読み取り専用。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Simulator</code> がターンごとに Turn を追記し、終了時に Result へ束ねて <code>fly_in()</code> に返す。標準出力にはまだ書かない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Renderer</code>（フェーズ④の入力。4-1〜4-3 すべての材料になる）。</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cls">
+      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>終了判定とデッドロック検出。「誰も動けないターンが2回続いたら」停止し、<code>DeadlockError</code> を送出する（将来は再計画へのフォールバックも検討）。保険として上限ターン数も持つ。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>最終的な扱い</th></tr></thead>
+        <tbody>
+          <tr><td>デッドロック（全機停止が連続）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>fly_in()</code> が <code>Error: deadlock at turn N</code> を表示して exit 1</td></tr>
+          <tr><td>安全上限ターン数を超過</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td>同上。無限ループの最終保険</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>「終わらない」を最悪の結果にしない。</strong>正しく解けないことより、報告せずに固まることの方が悪い。必ず有限ターンで終了し、失敗なら失敗と報告する——これも Result を返してから表示する分離（計算と表現の分離）があって初めて保証できる。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-1 ================= -->
+  <section class="page" id="g4-1" data-nav="4-1 規定形式で出力">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-1</span> 規定形式で出力 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: SimulationResult ── output: D1-roof1 D2-corridorA の行（1ターン=1行）</p>
+
+    <p><code>SimulationResult</code> を課題規定の書式に変換して標準出力へ書く。要件06の出力例と<strong>1文字も違わない</strong>ことが完了条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>フェーズ④の処理クラス。「計算結果を人（と採点者）に見せる」仕事をすべて束ねる。このゴールでは規定書式のテキスト変換。同じ Result から、規定出力（4-1）・色付き可視化（4-2）・指標（4-3）の3つの表現を作る。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>SimulationResult</code> と <code>MapData</code> を渡して1回生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>SimulationResult</code>・<code>Turn</code>・<code>Move</code>（読むだけ）／ <code>MapData</code>（4-2 で座標と色に使う）。逆方向の関係はない——Renderer が Simulator を呼ぶことはない。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>例外</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>パイプ先が先に閉じた（<code>| head</code>）</td><td><code>BrokenPipeError</code></td><td><code>fly_in()</code> が握りつぶし、何も表示せず終了</td></tr>
+          <tr><td>書式のズレ</td><td>（例外にならない）</td><td>出力例との diff テストで検出する。動くけれど採点に落ちる、の典型なので機械照合を用意する</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>計算と表現の分離。</strong>Simulator は一切 print せず、Renderer は一切計算しない。書式の変更・追加（例: JSON 出力）が Renderer だけの変更で済むし、テストでは Result を直接 assert できて標準出力のキャプチャが要らない。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-2 ================= -->
+  <section class="page" id="g4-2" data-nav="4-2 端末カラーで可視化">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-2</span> 端末カラーで可視化 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: SimulationResult ＋ MapData ── output: ターンごとの色付きゾーン表示（必須要件）</p>
+
+    <p>ANSI エスケープでターンごとの盤面を色付き表示する。マップの <code>color=</code> 指定が反映されれば完了。GUI は作らない。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ANSI 色コードの知識（カラーパレットとの対応表）を持つ唯一のクラス。<code>MapData</code> の座標・<code>color=</code>・<code>ZoneType</code> を使って盤面を描く。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>（座標・色・種別）／ <code>SimulationResult</code>（各ターンの機の位置）。色名の妥当性はフェーズ①で検証済みなので、ここでは対応表を引くだけ。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>端末が色に対応しない／<code>NO_COLOR</code>／リダイレクト先がファイル</td><td><strong>エラーにしない。</strong>色を落として同じ内容を出力する（グレースフルデグラデーション）</td></tr>
+          <tr><td>未知の <code>color=</code> 値に出会う</td><td>起きない（①で拒否済み）。起きたら internal error</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>環境の差はエラーではなく品質の段階。</strong>色が出ない端末は「壊れた入力」ではないので、例外ではなく機能を落として応える。エラーにするのは「続行できないもの」だけ、という基準の実例。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-3 ================= -->
+  <section class="page" id="g4-3" data-nav="4-3 指標を表示">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-3</span> 指標を表示 <span class="impl todo">未実装</span></h2>
+    <p class="pg-note">input: SimulationResult ＋ lower_bound ── output: 合計ターン・下界との差・ターンあたり移動数</p>
+
+    <p>実測の合計ターン数と、フェーズ②が置いていった理論下界（2-7）を並べて表示する。「実測 − 下界」がそのまま改善の余地になる。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>指標の計算といっても引き算と割り算だけなので、Renderer 内で完結させる。新しいクラスは増やさない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>SimulationResult</code>（<code>total_turns</code>）／ <code>Plan</code>（<code>lower_bound</code>）。フェーズ②と③の成果物がここで初めて出会う。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>ユーザー起因のエラー</td><td><strong>なし</strong></td></tr>
+          <tr><td>実測が下界を下回っている</td><td>下界計算（2-7）のバグの発見。表示がそのままバグ検出器を兼ねる</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>チューニングの入口を数値にする。</strong>差が0のマップは触らない、差が大きいマップだけ 2-6 の見積り式を見直す。「どこを直すべきか」をクラス間の数値（Plan の予測 vs Result の実測）が教えてくれる構造にしてある。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-4 ================= -->
+  <section class="page" id="g4-4" data-nav="4-4 例外を1箇所で処理">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-4</span> 例外を1箇所で処理 <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: 各層が投げる例外 ── output: メッセージ＋終了コード 1</p>
+
+    <p>プログラム中のどこで例外が起きても、<code>fly_in()</code> の except 1箇所に集めて「1行のメッセージ＋終了コード」に変換する。壊れた入力でも<strong>トレースバックが出ない</strong>ことが完了条件。</p>
+
+    <h3>担当クラス</h3>
+    <div class="cls">
+      <div class="cls-head"><b>fly_in()</b><code>fly_in.py</code><span class="impl part">try/except の骨組みのみ</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>エントリポイント。<strong>全処理クラス（Parse / Planner / Simulator / Renderer）を生成する唯一の場所</strong>であり、全例外を捕捉する唯一の場所。処理の中身は一切持たず、「生成して、順に呼んで、失敗したら報告する」だけ。</td></tr>
+          <tr><th>インスタンス生成</th><td>関数なので生成されない。<code>__main__</code> から引数チェックを通って1回呼ばれる。</td></tr>
+          <tr><th>関係するクラス</th><td>すべての処理クラス（生成元として）／ すべての例外クラス（捕捉先として）。相関図（00 ページ）の中心。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>捕捉の設計</h3>
+    <figure>
+      <pre><code>def fly_in(map_path: str) -> int:
+    try:
+        map_data = Parse(map_path).map_data     # ①
+        plan     = Planner(map_data).plan()     # ②
+        result   = Simulator(map_data, plan).run()   # ③
+        Renderer(result, map_data).render()     # ④
+    except ParseError as e:          # 入力の不良
+        print(f"Error: {e}");  return 1
+    except UnreachableError as e:    # 解なし          [計画]
+        print(f"Error: {e}");  return 1
+    except DeadlockError as e:       # こう着          [計画]
+        print(f"Error: {e}");  return 1
+    except BrokenPipeError:          # パイプ切れ: 沈黙
+        return 1
+    except KeyboardInterrupt:        # Ctrl-C: 沈黙    [計画]
+        return 130
+    except Exception as e:           # 想定外＝バグ
+        print(f"internal error: {e}");  return 1
+    return 0</code></pre>
+      <figcaption>fly_in() の最終形のイメージ（全エラーの一覧は ER ページ）</figcaption>
+    </figure>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>投げる場所は多く、捕まえる場所は1つ。</strong>各クラスが自分で print や exit をすると、テストできず、メッセージの書式も散らばる。「エラーを人に見せる」のも出力の仕事の一種なので、出力フェーズの中心（fly_in）に置く。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-5 ================= -->
+  <section class="page" id="g4-5" data-nav="4-5 lint を通す">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-5</span> lint を通す <span class="impl none">クラス追加なし</span></h2>
+    <p class="pg-note">input: 全ソース ── output: make lint エラー0（flake8 ＋ mypy）</p>
+
+    <p>新しいクラスは作らない<strong>プロセスゴール</strong>。ただしクラス設計との関係は深い——ここで壊れないために、これまでの設計判断がある。</p>
+
+    <h3>クラス設計との関係</h3>
+    <ul class="plain">
+      <li><strong>pydantic の strict ＋ frozen</strong> — 型の曖昧さ（str が int の場所に入る等）を生成時に殺してあるので、mypy の厳しいフラグと矛盾しない</li>
+      <li><strong>Enum（ZoneRole / ZoneType）</strong> — 文字列リテラルの比較が残っていると mypy が守れない。型で比較していれば打ち間違いはエラーになる</li>
+      <li><strong>データクラスの属性に全て型注釈</strong> — pydantic のモデル定義がそのまま型注釈なので、後付けの作業が発生しない</li>
+    </ul>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>lint／型チェックの指摘</td><td>実行時エラーではなく開発時の検出。<strong>最初から型設計を固めておき、後から直さない</strong>（設計書 7章: 後から直すと大工事になる）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>型チェックは「3人目のテスター」。</strong>審判プログラム・自動テストに続き、mypy が設計の約束（不変・型・Enum）を毎回検証する。約束をコードの形（frozen・型注釈）で書いてあるからこそ、機械が守れる。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-6 ================= -->
+  <section class="page" id="g4-6" data-nav="4-6 性能を測る">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-6</span> 性能を測る <span class="impl none">クラス追加なし</span></h2>
+    <p class="pg-note">input: 配布マップ9本 ── output: ターン数の一覧表（easy&lt;10 / medium 10–30 / hard&lt;60）</p>
+
+    <p>全マップを回してターン数を実測し、目標値との表を作る<strong>プロセスゴール</strong>。README に載せる成果物でもある。</p>
+
+    <h3>クラス設計との関係</h3>
+    <ul class="plain">
+      <li>計測スクリプトは <code>fly_in()</code> を関数として呼ぶだけで書ける——<strong>戻り値が終了コード、出力が Renderer 経由</strong>という分離をしてきたおかげで、subprocess に頼らずループで回せる</li>
+      <li>目標を超えたマップは 4-3 の指標（実測−下界）を見て、2-6 の見積り式を調整する。<strong>直す場所は Planner だけ</strong>で、Simulator には触らない</li>
+    </ul>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>目標ターン数を超えた</td><td><strong>エラーではなく調整のシグナル。</strong>プログラムは正常終了しており、直すのは見積り式（Planner）</td></tr>
+          <tr><td>特定マップだけ異常に遅い・終わらない</td><td>3-8 の保険（デッドロック検出・上限ターン）が停止と報告を保証している</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>性能の改善は1クラスに閉じる。</strong>「ターン数が悪い→ Planner の式」「ルール違反→ Simulator」「表示崩れ→ Renderer」。症状と直す場所が1対1に対応するのが、フェーズ分割の最大の配当。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4-7 ================= -->
+  <section class="page" id="g4-7" data-nav="4-7 提出物を揃える">
+    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <h2><span class="gid">4-7</span> 提出物を揃える <span class="impl none">クラス追加なし</span></h2>
+    <p class="pg-note">input: リポジトリ ── output: README.md（英語）・Makefile・.gitignore</p>
+
+    <p>提出要件のチェックリストを埋める<strong>プロセスゴール</strong>。コードは書かない。</p>
+
+    <h3>クラス設計との関係</h3>
+    <ul class="plain">
+      <li>README のアーキテクチャ説明は、本設計書の <a href="#overview">00 ページ</a>（相関図とクラス一覧）を英訳・要約すれば書ける</li>
+      <li>性能表は 4-6 の実測をそのまま貼る</li>
+      <li>ファイル構成（<code>parser.py</code> / <code>zone.py</code> / … / <code>renderer.py</code>）が1ファイル=1責務になっているので、ディレクトリ一覧自体が設計の説明になる</li>
+    </ul>
+
+    <h3>このゴールで起こりうるエラー</h3>
+    <div class="tw">
+      <table class="grid">
+        <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
+        <tbody>
+          <tr><td>提出要件の見落とし</td><td>実行時エラーではない。要件10のチェックリスト（requirements_fly-in.html）で機械的に照合する</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout key">
+      <span class="lbl">設計思想</span>
+      <p><strong>設計文書と提出物を二重に書かない。</strong>説明が必要になったら、この設計書群（design/ フォルダ）から抜粋する。ドキュメントの原本を1つに保つのは、コードの「同じ知識を2箇所に書かない」と同じ原則。</p>
+    </div>
+  </section>
+
+  <div class="pager">
+    <button type="button" id="prevPg">&larr; 前のページ</button>
+    <button type="button" id="nextPg">次のページ &rarr;</button>
+  </div>
+
+  <footer class="foot">
+    <p>関連: <a href="roadmap_fly-in.html">roadmap_fly-in.html</a>（小ゴールの定義）／ <a href="design_Fly-in.html">design_Fly-in.html</a>（設計のやさしい解説）／ <a href="requirements_fly-in.html">requirements_fly-in.html</a>（要件の抽出）／ ../memo.md（モジュール相関メモ）。</p>
+    <p>実装状況バッジは 2026-09-02 時点のソースコードに基づく。クラス名・ファイル名のうち「未実装」「計画」のものは実装時に変わる可能性がある。</p>
+  </footer>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.side a'));
+  var side  = document.querySelector('nav.side');
+  var prev = document.getElementById('prevPg');
+  var next = document.getElementById('nextPg');
+  var current = -1;
+
+  function indexOfHash(){
+    var h = location.hash.replace('#','');
+    for (var i = 0; i < pages.length; i++) { if (pages[i].id === h) return i; }
+    return 0;
+  }
+
+  /* サイドナビの中だけをスクロールする。ウィンドウ本体は絶対に動かさない */
+  function revealInSide(el){
+    if (!el || !side) return;
+    var r = el.getBoundingClientRect();
+    var s = side.getBoundingClientRect();
+    if (r.top < s.top) side.scrollTop += r.top - s.top;
+    else if (r.bottom > s.bottom) side.scrollTop += r.bottom - s.bottom;
+  }
+
+  function show(i, scroll){
+    if (i === current) return;   /* 同じページの再描画はしない */
+    current = i;
+    var act = null;
+    pages.forEach(function(p, k){ p.classList.toggle('on', k === i); });
+    links.forEach(function(a){
+      var on = (a.getAttribute('href') === '#' + pages[i].id);
+      a.classList.toggle('active', on);
+      if (on) act = a;
+    });
+    prev.disabled = (i === 0);
+    next.disabled = (i === pages.length - 1);
+    prev.textContent = (i > 0) ? '← ' + pages[i-1].getAttribute('data-nav') : '← 前のページ';
+    next.textContent = (i < pages.length - 1) ? pages[i+1].getAttribute('data-nav') + ' →' : '次のページ →';
+    if (scroll) window.scrollTo(0, 0);
+    revealInSide(act);
+  }
+
+  /* location.hash への代入は使わない。ブラウザ標準のアンカースクロールが
+     走ってスクロール位置がずれるのと、履歴が1ページごとに積み上がるのを
+     避けるため、表示は show() が直接切り替え、URL は replaceState で
+     追従させるだけにする（hashchange 経由の二重描画もなくなる） */
+  function go(i){
+    if (i < 0 || i >= pages.length || i === current) return;
+    show(i, true);
+    history.replaceState(null, '', '#' + pages[i].id);
+  }
+
+  /* ページ内のすべての #ページID リンク（サイドナビ・本文中とも）を横取りする */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    for (var i = 0; i < pages.length; i++) {
+      if (pages[i].id === id) { e.preventDefault(); go(i); return; }
+    }
+  });
+
+  prev.addEventListener('click', function(){ go(current - 1); });
+  next.addEventListener('click', function(){ go(current + 1); });
+
+  /* 戻る／進むボタンや手入力でハッシュが変わったときだけ追従する */
+  window.addEventListener('hashchange', function(){ show(indexOfHash(), true); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.key === 'ArrowLeft')  go(current - 1);
+    if (e.key === 'ArrowRight') go(current + 1);
+  });
+
+  /* テーマ切替 */
+  var KEY = 'fly-in-classdoc:theme';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var cur = document.documentElement.dataset.theme ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var nx = (cur === 'dark') ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nx;
+    try { localStorage.setItem(KEY, nx); } catch (e) {}
+  });
+
+  show(indexOfHash(), false);
+})();
+</script>
+</body>
+</html>

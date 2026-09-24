@@ -1,0 +1,82 @@
+# Original Level 1: BLOCKED LABYRINTH - sealed corridors force long detours
+#
+# A wall of blocked zones seals the straight corridor from the fork to the
+# center, and the tempting southern shortcut is sealed as well. Every drone
+# has to take either the narrow priority lane in the south or the slow
+# restricted tunnels in the north. The crossover behind the wall still links
+# the two detours, but it no longer reaches the junction, so it is a decoy.
+nb_drones: 12
+
+start_hub: start 0 0 [color=green]
+hub: fork 2 0 [color=orange max_drones=4]
+
+# The wall: a straight line of blocked zones across the center corridor
+hub: wall_upper 4 -1 [zone=blocked color=gray]
+hub: wall_middle 4 0 [zone=blocked color=gray]
+hub: wall_lower 4 1 [zone=blocked color=gray]
+
+# Northern detour: restricted tunnels, 2 turns each
+hub: north_gate 3 -2 [color=orange max_drones=2]
+hub: north_hall 5 -2 [color=blue max_drones=4]
+hub: tunnel1 7 -4 [zone=restricted color=red max_drones=2]
+hub: tunnel2 9 -4 [zone=restricted color=red max_drones=2]
+hub: north_merge 11 -2 [color=blue max_drones=4]
+
+# Southern detour: priority lane, the fastest way through
+hub: south_gate 3 2 [color=orange max_drones=3]
+hub: south_hall 5 2 [color=cyan max_drones=4]
+hub: fast_lane1 7 4 [zone=priority color=cyan max_drones=3]
+hub: fast_lane2 9 4 [zone=priority color=cyan max_drones=3]
+hub: south_merge 11 2 [color=cyan max_drones=4]
+
+# The sealed shortcut: looks like a bypass, but both halves are blocked
+hub: dead_end 6 6 [zone=blocked color=gray]
+hub: sealed_shortcut 10 6 [zone=blocked color=gray]
+
+# The decoy crossover behind the wall: links the two detours, reaches nothing
+hub: crossover 7 0 [color=yellow max_drones=3]
+
+# Endgame: a fast main gate and a slow restricted back door
+hub: junction 13 0 [color=magenta max_drones=6]
+hub: final_gate 15 0 [color=orange max_drones=3]
+hub: back_door 15 3 [zone=restricted color=red max_drones=2]
+end_hub: goal 17 0 [color=green]
+
+# The sealed center corridor
+connection: start-fork [max_link_capacity=4]
+connection: fork-wall_middle
+connection: wall_upper-wall_middle
+connection: wall_middle-wall_lower
+connection: wall_middle-crossover
+
+# Northern detour
+connection: fork-north_gate [max_link_capacity=2]
+connection: north_gate-north_hall [max_link_capacity=2]
+connection: north_hall-tunnel1 [max_link_capacity=2]
+connection: tunnel1-tunnel2 [max_link_capacity=2]
+connection: tunnel2-north_merge [max_link_capacity=2]
+connection: north_merge-junction [max_link_capacity=3]
+
+# Southern detour
+connection: fork-south_gate [max_link_capacity=3]
+connection: south_gate-south_hall [max_link_capacity=3]
+connection: south_hall-fast_lane1 [max_link_capacity=3]
+connection: fast_lane1-fast_lane2 [max_link_capacity=3]
+connection: fast_lane2-south_merge [max_link_capacity=3]
+connection: south_merge-junction [max_link_capacity=2]
+
+# The sealed shortcut
+connection: south_hall-dead_end
+connection: fast_lane1-dead_end
+connection: dead_end-sealed_shortcut
+connection: sealed_shortcut-south_merge
+
+# The decoy crossover bridges the two detours
+connection: north_hall-crossover [max_link_capacity=2]
+connection: south_hall-crossover [max_link_capacity=2]
+
+# Endgame
+connection: junction-final_gate [max_link_capacity=3]
+connection: final_gate-goal [max_link_capacity=3]
+connection: south_merge-back_door [max_link_capacity=2]
+connection: back_door-goal [max_link_capacity=2]

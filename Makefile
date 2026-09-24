@@ -12,6 +12,10 @@ MAIN	:= fly_in.py
 # 使うマップ。?= は未定義時のみ代入 → make run MAP=... で上書き可
 MAP		?= maps/easy/01_linear_path.txt
 
+# flake8用のフラグ（$(VENV) の中まで走査しないように除外する。
+# --exclude ではなく --extend-exclude を使い、既定の除外（.git など）を残す）
+FLAKE8_FLAG	:= --extend-exclude=$(VENV)
+
 # mypy用のフラグ
 MYPY_FLAG	:= \
 			--warn-return-any \
@@ -53,13 +57,13 @@ debug:
 
 # flake8 + mypy を実行
 lint:
-	$(RUN) flake8 *.py
-	$(RUN) mypy *.py $(MYPY_FLAG)
+	$(RUN) flake8 . $(FLAKE8_FLAG)
+	$(RUN) mypy . $(MYPY_FLAG)
 
 # flake8 + mypy --strict を実行
 lint-strict:
-	$(RUN) flake8 *.py
-	$(RUN) mypy *.py $(MYPY_FLAG) --strict
+	$(RUN) flake8 . $(FLAKE8_FLAG)
+	$(RUN) mypy . $(MYPY_FLAG) --strict
 
 # __pycache__, .mypy_cache 等の削除
 clean:

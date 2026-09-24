@@ -1,0 +1,520 @@
+- generic [active] [ref=f1e1]:
+  - button "テーマ切替" [ref=f1e2] [cursor=pointer]: ◐
+  - banner [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - paragraph [ref=f1e6]: 42 Milestone 3 · Class Design
+        - heading "Fly-in クラス設計書（小ゴール別）" [level=1] [ref=f1e7]
+        - paragraph [ref=f1e8]:
+          - text: ロードマップの小ゴール（1-1〜4-7）ごとに1ページ。各ページで、そのゴールを担う
+          - strong [ref=f1e9]: クラスの役割
+          - text: ・
+          - strong [ref=f1e10]: インスタンスが作られる場所
+          - text: ・
+          - strong [ref=f1e11]: 関係するクラス
+          - text: ・
+          - strong [ref=f1e12]: 起こりうるエラーの扱い
+          - text: をまとめる。左のリストか ← → キーでページを移動できる。
+      - list [ref=f1e13]:
+        - listitem [ref=f1e14]: ページ 31（概要2 + 小ゴール29）
+        - listitem [ref=f1e15]: 定義済みクラス 10
+        - listitem [ref=f1e16]: 計画クラス 12
+        - listitem [ref=f1e17]: roadmap v1.6 対応
+  - generic [ref=f1e18]:
+    - navigation "ページ一覧" [ref=f1e19]:
+      - generic [ref=f1e20]:
+        - generic [ref=f1e21]: 概要
+        - link "00 クラス全体マップと設計思想" [ref=f1e22] [cursor=pointer]:
+          - /url: "#overview"
+          - generic [ref=f1e23]: "00"
+          - text: クラス全体マップと設計思想
+        - link "ER エラーハンドリング総覧" [ref=f1e24] [cursor=pointer]:
+          - /url: "#errors"
+          - generic [ref=f1e25]: ER
+          - text: エラーハンドリング総覧
+      - generic [ref=f1e26]:
+        - generic [ref=f1e27]: ① 入力の検証
+        - link "1-1 行を切り分ける" [ref=f1e28] [cursor=pointer]:
+          - /url: "#g1-1"
+          - generic [ref=f1e29]: 1-1
+          - text: 行を切り分ける
+        - link "1-2 メタデータを辞書にする" [ref=f1e30] [cursor=pointer]:
+          - /url: "#g1-2"
+          - generic [ref=f1e31]: 1-2
+          - text: メタデータを辞書にする
+        - link "1-3 ゾーンを値として検証" [ref=f1e32] [cursor=pointer]:
+          - /url: "#g1-3"
+          - generic [ref=f1e33]: 1-3
+          - text: ゾーンを値として検証
+        - link "1-4 接続を値として検証" [ref=f1e34] [cursor=pointer]:
+          - /url: "#g1-4"
+          - generic [ref=f1e35]: 1-4
+          - text: 接続を値として検証
+        - link "1-5 行をまたぐ検証" [ref=f1e36] [cursor=pointer]:
+          - /url: "#g1-5"
+          - generic [ref=f1e37]: 1-5
+          - text: 行をまたぐ検証
+        - link "1-6 過不足の検証" [ref=f1e38] [cursor=pointer]:
+          - /url: "#g1-6"
+          - generic [ref=f1e39]: 1-6
+          - text: 過不足の検証
+        - link "1-7 エラーメッセージ" [ref=f1e40] [cursor=pointer]:
+          - /url: "#g1-7"
+          - generic [ref=f1e41]: 1-7
+          - text: エラーメッセージ
+      - generic [ref=f1e42]:
+        - generic [ref=f1e43]: ② 探索
+        - link "2-1 グラフに変換" [ref=f1e44] [cursor=pointer]:
+          - /url: "#g2-1"
+          - generic [ref=f1e45]: 2-1
+          - text: グラフに変換
+        - link "2-2 到達可能か判定" [ref=f1e46] [cursor=pointer]:
+          - /url: "#g2-2"
+          - generic [ref=f1e47]: 2-2
+          - text: 到達可能か判定
+        - link "2-3 最短経路を1本" [ref=f1e48] [cursor=pointer]:
+          - /url: "#g2-3"
+          - generic [ref=f1e49]: 2-3
+          - text: 最短経路を1本
+        - link "2-4 経路の太さを測る" [ref=f1e50] [cursor=pointer]:
+          - /url: "#g2-4"
+          - generic [ref=f1e51]: 2-4
+          - text: 経路の太さを測る
+        - link "2-5 複数の経路を集める" [ref=f1e52] [cursor=pointer]:
+          - /url: "#g2-5"
+          - generic [ref=f1e53]: 2-5
+          - text: 複数の経路を集める
+        - link "2-6 機を割り当てる" [ref=f1e54] [cursor=pointer]:
+          - /url: "#g2-6"
+          - generic [ref=f1e55]: 2-6
+          - text: 機を割り当てる
+        - link "2-7 理論下界を出す" [ref=f1e56] [cursor=pointer]:
+          - /url: "#g2-7"
+          - generic [ref=f1e57]: 2-7
+          - text: 理論下界を出す
+      - generic [ref=f1e58]:
+        - generic [ref=f1e59]: ③ 進行
+        - link "3-1 機の状態を作る" [ref=f1e60] [cursor=pointer]:
+          - /url: "#g3-1"
+          - generic [ref=f1e61]: 3-1
+          - text: 機の状態を作る
+        - link "3-2 1機を最後まで動かす" [ref=f1e62] [cursor=pointer]:
+          - /url: "#g3-2"
+          - generic [ref=f1e63]: 3-2
+          - text: 1機を最後まで動かす
+        - link "3-3 占有表を持つ" [ref=f1e64] [cursor=pointer]:
+          - /url: "#g3-3"
+          - generic [ref=f1e65]: 3-3
+          - text: 占有表を持つ
+        - link "3-4 解放を先に行う" [ref=f1e66] [cursor=pointer]:
+          - /url: "#g3-4"
+          - generic [ref=f1e67]: 3-4
+          - text: 解放を先に行う
+        - link "3-5 ゾーン容量を守る" [ref=f1e68] [cursor=pointer]:
+          - /url: "#g3-5"
+          - generic [ref=f1e69]: 3-5
+          - text: ゾーン容量を守る
+        - link "3-6 接続容量を守る" [ref=f1e70] [cursor=pointer]:
+          - /url: "#g3-6"
+          - generic [ref=f1e71]: 3-6
+          - text: 接続容量を守る
+        - link "3-7 restricted の2ターン移動" [ref=f1e72] [cursor=pointer]:
+          - /url: "#g3-7"
+          - generic [ref=f1e73]: 3-7
+          - text: restricted の2ターン移動
+        - link "3-8 終了とデッドロック検出" [ref=f1e74] [cursor=pointer]:
+          - /url: "#g3-8"
+          - generic [ref=f1e75]: 3-8
+          - text: 終了とデッドロック検出
+      - generic [ref=f1e76]:
+        - generic [ref=f1e77]: ④ 最終
+        - link "4-1 規定形式で出力" [ref=f1e78] [cursor=pointer]:
+          - /url: "#g4-1"
+          - generic [ref=f1e79]: 4-1
+          - text: 規定形式で出力
+        - link "4-2 GUI で可視化" [ref=f1e80] [cursor=pointer]:
+          - /url: "#g4-2"
+          - generic [ref=f1e81]: 4-2
+          - text: GUI で可視化
+        - link "4-3 指標を表示" [ref=f1e82] [cursor=pointer]:
+          - /url: "#g4-3"
+          - generic [ref=f1e83]: 4-3
+          - text: 指標を表示
+        - link "4-4 例外を1箇所で処理" [ref=f1e84] [cursor=pointer]:
+          - /url: "#g4-4"
+          - generic [ref=f1e85]: 4-4
+          - text: 例外を1箇所で処理
+        - link "4-5 lint を通す" [ref=f1e86] [cursor=pointer]:
+          - /url: "#g4-5"
+          - generic [ref=f1e87]: 4-5
+          - text: lint を通す
+        - link "4-6 性能を測る" [ref=f1e88] [cursor=pointer]:
+          - /url: "#g4-6"
+          - generic [ref=f1e89]: 4-6
+          - text: 性能を測る
+        - link "4-7 提出物を揃える" [ref=f1e90] [cursor=pointer]:
+          - /url: "#g4-7"
+          - generic [ref=f1e91]: 4-7
+          - text: 提出物を揃える
+    - main [ref=f1e92]:
+      - generic [ref=f1e93]:
+        - paragraph [ref=f1e94]: フェーズ④ 最終 ロードマップ ④
+        - heading "4-2 GUI で可視化 一部実装" [level=2] [ref=f1e95]:
+          - generic [ref=f1e96]: 4-2
+          - text: GUI で可視化
+          - generic [ref=f1e97]: 一部実装
+        - paragraph [ref=f1e98]: "input: SimulationResult ＋ MapData ── output: pygame のウィンドウ（ゾーン・接続・ターンごとのドローン位置）"
+        - paragraph [ref=f1e99]:
+          - text: pygame のウィンドウに、ゾーンを座標どおりに
+          - code [ref=f1e100]: color=
+          - text: の色で描き、接続を線で結び、ターンごとにドローンの位置を動かして見せる。マップの
+          - code [ref=f1e101]: color=
+          - text: 指定が GUI に反映されれば完了。端末の出力（4-1）には色を付けない。
+        - paragraph [ref=f1e102]: 課題（要件07）は「色付きの端末出力」と「GUI」のどちらか一方を必須にしている。本設計は GUI を選ぶ（2026-09-18 決定）。
+        - paragraph [ref=f1e103]:
+          - strong [ref=f1e104]: 2026-09-22 時点の進み具合：
+          - text: 盤面（接続の線・種別ごとの図形・ゾーン名）までは動く。ターンごとのドローンの再生（
+          - code [ref=f1e105]: _draw_drones
+          - text: ）と指標（4-3）は未実装。
+        - heading "担当クラス" [level=3] [ref=f1e106]
+        - generic [ref=f1e107]:
+          - generic [ref=f1e108]:
+            - generic [ref=f1e109]: Visualizer
+            - code [ref=f1e110]: p6_visualizer.py
+            - generic [ref=f1e111]: 盤面まで実装
+          - table [ref=f1e113]:
+            - rowgroup [ref=f1e114]:
+              - row [ref=f1e115]:
+                - rowheader "役割の大枠" [ref=f1e116]
+                - cell [ref=f1e117]:
+                  - text: フェーズ④の処理クラス。ウィンドウ・イベントループ・毎コマの描画順（接続の線 → ゾーン画像 → ドローン → 指標）を持つ
+                  - strong [ref=f1e118]: 唯一の
+                  - text: クラス。配置の計算は
+                  - code [ref=f1e119]: Layouter
+                  - text: に、ゾーン画像の作成は
+                  - code [ref=f1e120]: ZonePainter
+                  - text: に任せ、自分は
+                  - code [ref=f1e121]: Layout
+                  - text: の位置に線や画像を置くだけ。
+                  - code [ref=f1e122]: SimulationResult
+                  - text: の各ターンの
+                  - code [ref=f1e123]: Move
+                  - text: を1ターンずつ再生してドローンを動かす（未実装）。restricted へ飛行中のドローン（
+                  - code [ref=f1e124]: dest
+                  - text: が接続名）は接続の中間に描く。
+              - row [ref=f1e125]:
+                - rowheader "インスタンス生成" [ref=f1e126]
+                - cell [ref=f1e127]:
+                  - code [ref=f1e128]: fly_in()
+                  - text: が、
+                  - code [ref=f1e129]: Renderer
+                  - text: が規定ログを出し終えた後に1回生成する。ウィンドウが閉じられたら戻る。
+                  - code [ref=f1e130]: run()
+                  - text: の中で
+                  - code [ref=f1e131]: Layouter
+                  - text: と
+                  - code [ref=f1e132]: ZonePainter
+                  - text: を自分で生成する（Planner が Pathfinder を内部で生成するのと同じ関係）。
+              - row [ref=f1e133]:
+                - rowheader "関係するクラス" [ref=f1e134]
+                - cell [ref=f1e135]:
+                  - code [ref=f1e136]: MapData
+                  - text: ・
+                  - code [ref=f1e137]: Zone
+                  - text: ・
+                  - code [ref=f1e138]: Connection
+                  - text: （描く対象）／
+                  - code [ref=f1e139]: Layout
+                  - text: （位置と半径。読むだけ）／
+                  - code [ref=f1e140]: SimulationResult
+                  - text: （各ターンの移動）／
+                  - code [ref=f1e141]: Plan
+                  - text: （4-3 の
+                  - code [ref=f1e142]: lower_bound
+                  - text: ）。
+                  - code [ref=f1e143]: Renderer
+                  - text: とは互いに知らない。
+              - row [ref=f1e144]:
+                - rowheader "ウィンドウ" [ref=f1e145]
+                - cell [ref=f1e146]:
+                  - text: ディスプレイと同じ大きさの
+                  - strong [ref=f1e147]: 枠なしウィンドウ
+                  - text: （
+                  - code [ref=f1e148]: pygame.NOFRAME
+                  - text: ）。×ボタンが無いので
+                  - strong [ref=f1e149]: Esc キー
+                  - text: で閉じる。
+                  - code [ref=f1e150]: pygame.FULLSCREEN
+                  - text: は macOS で別のデスクトップに開かれて見えないことがあったため不採用（2026-09-22）。
+              - row [ref=f1e151]:
+                - rowheader "使うライブラリ" [ref=f1e152]
+                - cell [ref=f1e153]:
+                  - text: pygame（
+                  - code [ref=f1e154]: pyproject.toml
+                  - text: の依存に追加し、
+                  - code [ref=f1e155]: make install
+                  - text: で入れる）。課題が禁止しているのはグラフ処理のライブラリ（networkx 等）だけで、描画ライブラリは対象外。pygame 2.6.1 は Python 3.14 で文字描画（
+                  - code [ref=f1e156]: pygame.font
+                  - text: ）が壊れるため、
+                  - code [ref=f1e157]: requires-python = ">=3.10,<3.14"
+                  - text: で 3.13 以下に固定する（提出できるのは
+                  - code [ref=f1e158]: .toml
+                  - text: ・
+                  - code [ref=f1e159]: Makefile
+                  - text: ・
+                  - code [ref=f1e160]: .py
+                  - text: だけなので
+                  - code [ref=f1e161]: .python-version
+                  - text: は使わない）。
+        - generic [ref=f1e162]:
+          - generic [ref=f1e163]:
+            - generic [ref=f1e164]: Layouter
+            - code [ref=f1e165]: p7_layouter.py
+            - generic [ref=f1e166]: 実装済み
+          - table [ref=f1e168]:
+            - rowgroup [ref=f1e169]:
+              - row [ref=f1e170]:
+                - rowheader "役割の大枠" [ref=f1e171]
+                - cell [ref=f1e172]:
+                  - text: マップ座標（整数。原点や範囲はマップ次第）を、ウィンドウの大きさに合わせて拡大・平行移動し、隣り合うゾーン同士が重ならない半径を決めて
+                  - code [ref=f1e173]: Layout
+                  - text: にまとめる。公開メソッドは
+                  - code [ref=f1e174]: layout()
+                  - text: の1つだけ。描画はしないし pygame も import しない。
+              - row [ref=f1e175]:
+                - rowheader "インスタンス生成" [ref=f1e176]
+                - cell [ref=f1e177]:
+                  - code [ref=f1e178]: Visualizer.run()
+                  - text: がウィンドウを開いて実際の大きさが分かった直後に1回生成し、
+                  - code [ref=f1e179]: layout()
+                  - text: を1回呼ぶ。ウィンドウの大きさは開いた後に変わらないので、配置も1回で確定する。
+              - row [ref=f1e180]:
+                - rowheader "関係するクラス" [ref=f1e181]
+                - cell [ref=f1e182]:
+                  - code [ref=f1e183]: MapData
+                  - text: ・
+                  - code [ref=f1e184]: Zone
+                  - text: （座標。読むだけ）／
+                  - code [ref=f1e185]: Layout
+                  - text: （作る側）。
+              - row [ref=f1e186]:
+                - rowheader "決め方" [ref=f1e187]
+                - cell "倍率＝横と縦それぞれの「余白 50px を引いたウィンドウ幅 ÷ マップ幅」の小さい方（縦横比を崩さない）。半径＝一番近いゾーン同士の距離 × 0.4（最小 8px・最大 40px）。" [ref=f1e188]
+        - generic [ref=f1e189]:
+          - generic [ref=f1e190]:
+            - generic [ref=f1e191]: ZonePainter
+            - code [ref=f1e192]: p8_zone_painter.py
+            - generic [ref=f1e193]: 実装済み
+          - table [ref=f1e195]:
+            - rowgroup [ref=f1e196]:
+              - row [ref=f1e197]:
+                - rowheader "役割の大枠" [ref=f1e198]
+                - cell [ref=f1e199]:
+                  - text: ゾーン1つ分の画像（
+                  - code [ref=f1e200]: pygame.Surface
+                  - text: ）を作る。
+                  - code [ref=f1e201]: ZoneRole
+                  - text: ／
+                  - code [ref=f1e202]: ZoneType
+                  - text: で形を変え（START/END＝角の丸い四角、RESTRICTED＝二重丸、BLOCKED＝暗い丸に×印、それ以外＝丸）、縁取りを付け、ゾーン名を
+                  - code [ref=f1e203]: _
+                  - text: で改行して中に収まる一番大きい文字で書く。公開メソッドは
+                  - code [ref=f1e204]: paint()
+                  - text: の1つだけで、1度作った画像はゾーン名ごとに取っておいて使い回す。ウィンドウには描かない。
+              - row [ref=f1e205]:
+                - rowheader "インスタンス生成" [ref=f1e206]
+                - cell [ref=f1e207]:
+                  - code [ref=f1e208]: Visualizer.run()
+                  - text: が
+                  - code [ref=f1e209]: pygame.init()
+                  - text: の後に1回生成する（フォントの読み込みに
+                  - code [ref=f1e210]: pygame.init()
+                  - text: が要るので、
+                  - code [ref=f1e211]: Visualizer.__init__
+                  - text: では作れない）。
+              - row [ref=f1e212]:
+                - rowheader "関係するクラス" [ref=f1e213]
+                - cell [ref=f1e214]:
+                  - code [ref=f1e215]: Zone
+                  - text: ・
+                  - code [ref=f1e216]: ZoneRole
+                  - text: ・
+                  - code [ref=f1e217]: ZoneType
+                  - text: （読むだけ）。
+                  - code [ref=f1e218]: MapData
+                  - text: や
+                  - code [ref=f1e219]: Layout
+                  - text: は知らない——半径は引数で受け取る。
+              - row [ref=f1e220]:
+                - rowheader "縁をなめらかにする方法" [ref=f1e221]
+                - cell [ref=f1e222]:
+                  - text: 4倍の大きさの透明な画用紙に描いてから
+                  - code [ref=f1e223]: pygame.transform.smoothscale
+                  - text: で 1/4 に縮小する（スーパーサンプリング）。丸・四角・×印のどの形にも効く。倍率は 4 を超えても見た目は変わらず処理だけ増えるので 4 にした。
+              - row [ref=f1e224]:
+                - rowheader "色" [ref=f1e225]
+                - cell [ref=f1e226]:
+                  - code [ref=f1e227]: color=
+                  - text: の名前が
+                  - code [ref=f1e228]: pygame.colordict.THECOLORS
+                  - text: に有れば
+                  - code [ref=f1e229]: pygame.Color(名前)
+                  - text: 、無ければ灰色 (128,128,128)。文字色は背景の明るさ（0.299R＋0.587G＋0.114B が 150 を超えるか）で黒／白を切り替える。
+        - generic [ref=f1e230]:
+          - generic [ref=f1e231]:
+            - generic [ref=f1e232]: Layout
+            - code [ref=f1e233]: d10_layout.py
+            - generic [ref=f1e234]: 実装済み
+          - table [ref=f1e236]:
+            - rowgroup [ref=f1e237]:
+              - row [ref=f1e238]:
+                - rowheader "役割の大枠" [ref=f1e239]
+                - cell [ref=f1e240]:
+                  - text: データクラス。ウィンドウの大きさ（
+                  - code [ref=f1e241]: width
+                  - text: ・
+                  - code [ref=f1e242]: height
+                  - text: ）・ゾーン名→ウィンドウ上の位置（
+                  - code [ref=f1e243]: positions
+                  - text: ）・ゾーンの半径（
+                  - code [ref=f1e244]: radius
+                  - text: ）の4つを持つ。
+                  - code [ref=f1e245]: frozen=True
+                  - text: で、ウィンドウが閉じるまで変わらない。
+              - row [ref=f1e246]:
+                - rowheader "インスタンス生成" [ref=f1e247]
+                - cell [ref=f1e248]:
+                  - code [ref=f1e249]: Layouter.layout()
+                  - text: が1回だけ作る。
+              - row [ref=f1e250]:
+                - rowheader "関係するクラス" [ref=f1e251]
+                - cell [ref=f1e252]:
+                  - code [ref=f1e253]: Layouter
+                  - text: （作る側）／
+                  - code [ref=f1e254]: Visualizer
+                  - text: （読む側。線の端点・画像の中心・これから作るドローンの位置に使う）。
+        - heading "1クラスを 3クラス＋1データに分けた理由（2026-09-22）" [level=3] [ref=f1e255]
+        - paragraph [ref=f1e256]:
+          - text: 盤面の描画まで作った時点で、
+          - code [ref=f1e257]: Visualizer
+          - text: 1クラスが「ウィンドウを動かす」「配置を計算する」「ゾーンの絵を作る」の3つの仕事を持ち、位置の辞書と半径をメソッド間で引数として回していた。これを分けた。
+        - list [ref=f1e258]:
+          - listitem [ref=f1e259]:
+            - strong [ref=f1e260]: 処理とデータを分ける（00 の思想 1）
+            - text: ：位置と半径は「計算結果」というデータなので
+            - code [ref=f1e261]: Layout
+            - text: に切り出す。
+            - code [ref=f1e262]: Layouter
+            - text: が作り、
+            - code [ref=f1e263]: Visualizer
+            - text: と（次に作る）ドローン描画が読むだけ、という向きが固定される
+          - listitem [ref=f1e264]:
+            - strong [ref=f1e265]: 配置は1回でよい
+            - text: ：分ける前は毎コマ位置と半径を計算し直していた。ウィンドウの大きさは開いた後に変わらないので、
+            - code [ref=f1e266]: run()
+            - text: の最初に1回
+            - code [ref=f1e267]: Layouter
+            - text: を呼べば済む
+          - listitem [ref=f1e268]:
+            - strong [ref=f1e269]: pygame を知る範囲を狭める
+            - text: ：
+            - code [ref=f1e270]: Layouter
+            - text: は pygame を import しない純粋な計算なので、ウィンドウ無しで確かめられる。pygame に触るのは
+            - code [ref=f1e271]: Visualizer
+            - text: （ウィンドウ・イベント）と
+            - code [ref=f1e272]: ZonePainter
+            - text: （図形・文字）だけ
+          - listitem [ref=f1e273]:
+            - strong [ref=f1e274]: 症状と直す場所が1対1
+            - text: ：「ゾーンが重なる／端に寄る → Layouter」「形・色・文字がおかしい → ZonePainter」「ウィンドウが出ない・閉じない → Visualizer」
+          - listitem [ref=f1e275]:
+            - text: 名前は既存の規則どおり：処理クラスは
+            - code [ref=f1e276]: p7_
+            - text: ／
+            - code [ref=f1e277]: p8_
+            - text: で
+            - code [ref=f1e278]: "-er"
+            - text: 終わり、データクラスは
+            - code [ref=f1e279]: d10_
+        - heading "Renderer と別クラスにする理由" [level=3] [ref=f1e280]
+        - list [ref=f1e281]:
+          - listitem [ref=f1e282]:
+            - text: ウィンドウ・現在のターン番号・フレームのタイマーといった
+            - strong [ref=f1e283]: GUI だけが持つ状態
+            - text: がある。規定ログを書くだけの Renderer に同居させると、1クラスが2つの責務を持つ
+          - listitem [ref=f1e284]: GUI を開けない環境（ディスプレイが無い等）でも、規定ログ（4-1）は影響を受けずに出せる
+          - listitem [ref=f1e285]: 「ログの書式崩れ → Renderer」「GUI の表示崩れ → Visualizer」と、症状と直す場所が1対1になる（4-6）
+        - heading "このゴールで起こりうるエラー" [level=3] [ref=f1e286]
+        - table [ref=f1e288]:
+          - rowgroup [ref=f1e289]:
+            - row [ref=f1e290]:
+              - columnheader "起こりうること" [ref=f1e291]
+              - columnheader "扱い" [ref=f1e292]
+          - rowgroup [ref=f1e293]:
+            - row [ref=f1e294]:
+              - cell "GUI を開けない（ディスプレイが無い・SSH 越し等）" [ref=f1e295]
+              - cell [ref=f1e296]:
+                - strong [ref=f1e297]: 失敗として扱う。
+                - code [ref=f1e298]: Visualizer.run()
+                - text: が
+                - code [ref=f1e299]: pygame.display.set_mode
+                - text: の
+                - code [ref=f1e300]: pygame.error
+                - text: を
+                - code [ref=f1e301]: VisualizerError
+                - text: に投げ直し、
+                - code [ref=f1e302]: fly_in()
+                - text: が捕捉して1行のメッセージ＋終了コード 1。規定ログ（4-1）は GUI より先に出し終わっているので残る
+            - row [ref=f1e303]:
+              - cell [ref=f1e304]:
+                - text: 未知の
+                - code [ref=f1e305]: color=
+                - text: "値に出会う（例:"
+                - code [ref=f1e306]: color=rainbow
+                - text: ）
+              - cell [ref=f1e307]:
+                - text: 課題文は「1単語の文字列なら何でもよい・決まった色の一覧はない」としているので、Parser は拒否しない。
+                - code [ref=f1e308]: ZonePainter
+                - text: が
+                - code [ref=f1e309]: pygame.colordict.THECOLORS
+                - text: に無い名前と判定したときは
+                - strong [ref=f1e310]: 灰色で代わりに描く
+            - row [ref=f1e311]:
+              - cell [ref=f1e312]:
+                - text: 文字が描けない（Python 3.14 の pygame 2.6.1 は
+                - code [ref=f1e313]: pygame.font
+                - text: の読み込みで落ちる）
+              - cell [ref=f1e314]:
+                - text: 実行時ではなく環境の問題として扱う。
+                - code [ref=f1e315]: pyproject.toml
+                - text: の
+                - code [ref=f1e316]: requires-python
+                - text: で 3.14 を範囲外にし、
+                - code [ref=f1e317]: make install
+                - text: （
+                - code [ref=f1e318]: uv sync
+                - text: ）に 3.13 の
+                - code [ref=f1e319]: .venv
+                - text: を作らせる。コード側では対処しない
+            - row [ref=f1e320]:
+              - cell "ウィンドウを閉じられた（Esc キー）" [ref=f1e321]
+              - cell "正常終了。途中のターンで閉じても同じ" [ref=f1e322]
+        - generic [ref=f1e323]:
+          - generic [ref=f1e324]: 設計思想
+          - paragraph [ref=f1e325]:
+            - strong [ref=f1e326]: 必須の出力が欠けたら失敗と報告する。
+            - text: 可視化は課題の必須要件（VII.1）で、本設計はそれを GUI で満たすと決めた。GUI が開けなければ必須の出力が1つ欠けるので、終了コード 1 で知らせる。一方、知らない色名は課題文が許している入力なので、止めずに灰色で描く。規定ログを GUI より先に出し切るのは、GUI が失敗しても提出物の本体（4-1）は必ず残すため。
+          - paragraph [ref=f1e327]:
+            - text: 当初は「規定ログは出力済みなので終了コード 0」とする案だったが、2026-09-18 に 1 へ変更した。理由：①必須の可視化が欠けた状態を成功と報告しない、②全例外を終了コード 1 に揃えられ
+            - code [ref=f1e328]: fly_in()
+            - text: に特別扱いが要らない、③4-6 の一括計測は「GUI を開くかどうかの引数」で別に解決しており、0 にする必要がない。
+      - generic [ref=f1e329]:
+        - button "← 4-1 規定形式で出力" [ref=f1e330] [cursor=pointer]
+        - button "4-3 指標を表示 →" [ref=f1e331] [cursor=pointer]
+      - generic [ref=f1e332]:
+        - paragraph [ref=f1e333]:
+          - text: "関連:"
+          - link "要件リファレンス.html" [ref=f1e334] [cursor=pointer]:
+            - /url: 要件リファレンス.html
+          - text: （要件の抽出）／ ../memo.md（モジュール相関メモ）。
+        - paragraph [ref=f1e335]: 実装状況バッジは 2026-09-16 時点のソースコードに基づく。クラス名・ファイル名のうち「未実装」「計画」のものは実装時に変わる可能性がある。

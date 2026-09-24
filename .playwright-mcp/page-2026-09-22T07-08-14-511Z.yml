@@ -1,0 +1,402 @@
+- generic [ref=f2e2]:
+  - banner [ref=f2e3]:
+    - heading "Fly-in クラス相関図（処理クラス別）" [level=1] [ref=f2e4]
+    - paragraph [ref=f2e5]:
+      - text: 処理クラスを1つずつ軸に置き、どのデータクラスを「作成・参照・更新」するかをメソッド単位で示す。全体の流れは
+      - link "クラス設計書 00 ページ" [ref=f2e6] [cursor=pointer]:
+        - /url: クラス設計書.html#overview
+      - text: を参照（ここには書かない）。
+    - generic [ref=f2e7]:
+      - generic [ref=f2e8]: 作成（インスタンスを生む）
+      - generic [ref=f2e10]: 参照（読むだけ）
+      - generic [ref=f2e12]: 更新（値を書き換える）
+      - generic [ref=f2e14]: 例外を送出
+      - generic [ref=f2e16]: 破線＋薄い＝未作成（予定）
+      - generic [ref=f2e19]:
+        - generic [ref=f2e20]: 実装済み
+        - generic [ref=f2e21]: 一部実装
+        - generic [ref=f2e22]: 未実装
+        - generic [ref=f2e23]: 予定（名前は案）
+      - generic [ref=f2e24]: タブ上端の色帯：実装済み 一部実装 未実装
+  - tablist [ref=f2e28]:
+    - button "Parser" [ref=f2e29] [cursor=pointer]
+    - button "Pathfinder" [ref=f2e30] [cursor=pointer]
+    - button "Planner" [ref=f2e31] [cursor=pointer]
+    - button "Simulator" [ref=f2e32] [cursor=pointer]
+    - button "Renderer" [ref=f2e33] [cursor=pointer]
+    - button "Visualizer" [ref=f2e34] [cursor=pointer]
+  - generic [ref=f2e35]:
+    - heading "Visualizer p6_visualizer.py 一部実装" [level=2] [ref=f2e36]:
+      - text: Visualizer
+      - code [ref=f2e37]: p6_visualizer.py
+      - generic [ref=f2e38]: 一部実装
+    - paragraph [ref=f2e39]:
+      - text: フェーズ④。3つの完成品（MapData / Plan / SimulationResult）を読んで pygame のウィンドウに描く。配置の計算は Layouter（p7）に、ゾーン画像の作成は ZonePainter（p8）に任せ、Visualizer 自身はデータクラスを作らない。2026-09-22 時点で盤面（線・ゾーン画像）まで実装済み、ドローンの再生と指標は未実装。設計書
+      - link "4-2" [ref=f2e40] [cursor=pointer]:
+        - /url: クラス設計書.html#g4-2
+      - text: ・
+      - link "4-3" [ref=f2e41] [cursor=pointer]:
+        - /url: クラス設計書.html#g4-3
+      - text: 。
+    - generic [ref=f2e42]: fly_in() ── Renderer の後に Visualizer(map_data, plan, result).run() ／ run() の中で Layouter(map_data, width, height).layout() → Layout、ZonePainter().paint(zone, radius) → 画像
+    - figure "Planner が Pathfinder を内部で生成するのと同じ形で、Visualizer は Layouter と ZonePainter を内部で生成する。矢印は「生成」と「参照」だけで、Visualizer 自身は「作成」も「更新」もしない——配置（Layout）を作るのは Layouter の仕事。" [ref=f2e43]:
+      - img "Visualizer の相関図。Layouter と ZonePainter を生成して使い、Layout・MapData を参照して pygame のウィンドウに描く。SimulationResult・Plan の参照は予定。データクラスは作成も更新もしない。GUI を開けないときは下の VisualizerError を fly_in に投げる。" [ref=f2e44]:
+        - generic [ref=f2e45]: 生成・参照するもの
+        - generic [ref=f2e46]: 処理クラス（軸）
+        - generic [ref=f2e47]: 出力先
+        - generic [ref=f2e49]: Layouter（処理クラス）
+        - generic [ref=f2e50]: 生成 L57 / layout() L57
+        - generic [ref=f2e51]: pygame を使わない純粋な計算
+        - generic [ref=f2e53]: ZonePainter（処理クラス）
+        - generic [ref=f2e54]: 生成 L60 / paint() L124
+        - generic [ref=f2e55]: 画像を作って返す・使い回す
+        - generic [ref=f2e57]: Layout
+        - generic [ref=f2e58]: positions（ゾーン名→位置）・radius
+        - generic [ref=f2e59]: Layouter が作成／ここでは読むだけ
+        - generic [ref=f2e61]: MapData
+        - generic [ref=f2e62]: zones（画像を貼る対象）
+        - generic [ref=f2e63]: connections（線で結ぶ）
+        - generic [ref=f2e65]: SimulationResult
+        - generic [ref=f2e66]: turns（各ターンの Move）
+        - generic [ref=f2e67]: total_turns
+        - generic [ref=f2e69]: Plan
+        - generic [ref=f2e70]: lower_bound（4-3 の物差し）
+        - generic [ref=f2e72]: Visualizer
+        - generic [ref=f2e73]: p6_visualizer.py
+        - generic [ref=f2e74]: __init__(map_data, plan, result) L25
+        - generic [ref=f2e75]: run() L37 窓・Esc
+        - generic [ref=f2e76]: _draw_map() L97 線→画像
+        - generic [ref=f2e77]: _draw_connections() L109
+        - generic [ref=f2e78]: _draw_zones() L119 paint()
+        - generic [ref=f2e79]: _draw_drones() L130 未実装
+        - generic [ref=f2e80]: _draw_metrics() L138 未実装
+        - generic [ref=f2e81]: 配置は run() で1回だけ Layouter に頼む
+        - generic [ref=f2e82]: 毎コマ：塗る → 線 → 画像を貼る → flip
+        - generic [ref=f2e83]: 未知の color= は ZonePainter が灰色に
+        - generic [ref=f2e84]: pygame を使うのは p6 と p8 だけ
+        - generic [ref=f2e85]: Renderer とは互いに知らない
+        - generic [ref=f2e86]: データクラスは作らない
+        - generic [ref=f2e88]: pygame のウィンドウ
+        - generic [ref=f2e89]: ディスプレイ大・枠なし（NOFRAME）
+        - generic [ref=f2e90]: 色付きの盤面＋ドローンの動き
+        - generic [ref=f2e91]: 合計ターン・下界との差・移動数
+        - generic [ref=f2e92]: Esc キーで閉じる
+        - generic [ref=f2e94]: VisualizerError
+        - generic [ref=f2e95]: pygame.error を投げ直す L53 → fly_in()
+        - generic [ref=f2e97]: 生成
+        - generic [ref=f2e99]: 生成
+        - generic [ref=f2e101]: 参照
+        - generic [ref=f2e103]: 参照
+        - generic [ref=f2e105]: 参照（予定）
+        - generic [ref=f2e107]: 参照（予定）
+        - generic [ref=f2e109]: 描く
+        - generic [ref=f2e110]: 送出
+    - heading "データクラスとの関係" [level=3] [ref=f2e112]
+    - table [ref=f2e114]:
+      - rowgroup [ref=f2e115]:
+        - row [ref=f2e116]:
+          - columnheader "データクラス" [ref=f2e117]
+          - columnheader "操作" [ref=f2e118]
+          - columnheader "メソッド" [ref=f2e119]
+          - columnheader "何をするか" [ref=f2e120]
+          - columnheader "状態" [ref=f2e121]
+          - columnheader "設計書" [ref=f2e122]
+      - rowgroup [ref=f2e123]:
+        - row [ref=f2e124]:
+          - cell [ref=f2e125]:
+            - code [ref=f2e126]: Layouter
+            - text: （処理クラス）
+          - cell "生成・参照" [ref=f2e127]
+          - cell [ref=f2e128]:
+            - code [ref=f2e129]: run
+            - text: L57
+          - cell [ref=f2e130]:
+            - text: ウィンドウを開いて実際の大きさが分かった直後に生成し、
+            - code [ref=f2e131]: layout()
+            - text: を1回だけ呼んで
+            - code [ref=f2e132]: Layout
+            - text: を受け取る
+          - cell "実装済み" [ref=f2e133]
+          - cell [ref=f2e135]:
+            - link "4-2" [ref=f2e136] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e137]:
+          - cell [ref=f2e138]:
+            - code [ref=f2e139]: ZonePainter
+            - text: （処理クラス）
+          - cell "生成・参照" [ref=f2e140]
+          - cell [ref=f2e141]:
+            - code [ref=f2e142]: run
+            - text: L60／
+            - code [ref=f2e143]: _draw_zones
+            - text: L124
+          - cell [ref=f2e144]:
+            - code [ref=f2e145]: pygame.init()
+            - text: の後に生成。ゾーンごとに
+            - code [ref=f2e146]: paint(zone, radius)
+            - text: で画像を受け取る（2回目からは ZonePainter が取っておいた画像）
+          - cell "実装済み" [ref=f2e147]
+          - cell [ref=f2e149]:
+            - link "4-2" [ref=f2e150] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e151]:
+          - cell [ref=f2e152]:
+            - code [ref=f2e153]: Layout
+          - cell "参照" [ref=f2e154]
+          - cell [ref=f2e155]:
+            - code [ref=f2e156]: _draw_connections
+            - text: L109／
+            - code [ref=f2e157]: _draw_zones
+            - text: L119
+          - cell [ref=f2e158]:
+            - code [ref=f2e159]: positions
+            - text: を線の両端と画像の中心に、
+            - code [ref=f2e160]: radius
+            - text: を
+            - code [ref=f2e161]: paint
+            - text: の引数に使う
+          - cell "実装済み" [ref=f2e162]
+          - cell [ref=f2e164]:
+            - link "4-2" [ref=f2e165] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e166]:
+          - cell [ref=f2e167]:
+            - code [ref=f2e168]: MapData
+            - text: /
+            - code [ref=f2e169]: Connection
+          - cell "参照" [ref=f2e170]
+          - cell [ref=f2e171]:
+            - code [ref=f2e172]: _draw_connections
+            - text: L109
+          - cell [ref=f2e173]:
+            - text: 全接続を
+            - code [ref=f2e174]: zone1
+            - text: ・
+            - code [ref=f2e175]: zone2
+            - text: の位置を結ぶ線で描く（薄い灰色・太さ 2）
+          - cell "実装済み" [ref=f2e176]
+          - cell [ref=f2e178]:
+            - link "4-2" [ref=f2e179] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e180]:
+          - cell [ref=f2e181]:
+            - code [ref=f2e182]: MapData
+            - text: /
+            - code [ref=f2e183]: Zone
+          - cell "参照" [ref=f2e184]
+          - cell [ref=f2e185]:
+            - code [ref=f2e186]: _draw_zones
+            - text: L119
+          - cell "全ゾーンの画像を、その位置を中心にして貼る。線の後に貼るので線の端が画像の下に隠れる" [ref=f2e187]
+          - cell "実装済み" [ref=f2e188]
+          - cell [ref=f2e190]:
+            - link "4-2" [ref=f2e191] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e192]:
+          - cell [ref=f2e193]:
+            - code [ref=f2e194]: SimulationResult
+          - cell "参照" [ref=f2e195]
+          - cell [ref=f2e196]:
+            - code [ref=f2e197]: _draw_drones()
+            - text: ／
+            - code [ref=f2e198]: _draw_metrics()
+          - cell [ref=f2e199]:
+            - code [ref=f2e200]: turns
+            - text: の
+            - code [ref=f2e201]: Move
+            - text: を1ターンずつ再生してドローンを動かす。
+            - code [ref=f2e202]: dest
+            - text: が接続名（restricted へ飛行中）なら接続の中間に描く。
+            - code [ref=f2e203]: total_turns
+            - text: と1ターンあたりの移動数を出す
+          - cell "未実装" [ref=f2e204]
+          - cell [ref=f2e206]:
+            - link "4-2" [ref=f2e207] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+            - link "4-3" [ref=f2e208] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-3
+        - row [ref=f2e209]:
+          - cell [ref=f2e210]:
+            - code [ref=f2e211]: Plan
+          - cell "参照" [ref=f2e212]
+          - cell [ref=f2e213]:
+            - code [ref=f2e214]: _draw_metrics()
+          - cell [ref=f2e215]:
+            - code [ref=f2e216]: lower_bound
+            - text: を読んで「実測 − 下界」を画面に表示。この引き算は「表示するクラスは計算しない」の
+            - strong [ref=f2e217]: 明記された例外
+            - text: （設計書 4-3）
+          - cell "未実装" [ref=f2e218]
+          - cell [ref=f2e220]:
+            - link "4-3" [ref=f2e221] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-3
+        - row [ref=f2e222]:
+          - cell [ref=f2e223]:
+            - code [ref=f2e224]: VisualizerError
+          - cell "送出" [ref=f2e225]
+          - cell [ref=f2e226]:
+            - code [ref=f2e227]: run
+            - text: L52-53
+          - cell [ref=f2e228]:
+            - text: ディスプレイが無いなどで
+            - code [ref=f2e229]: pygame.display.set_mode
+            - text: が
+            - code [ref=f2e230]: pygame.error
+            - text: を出したとき、
+            - code [ref=f2e231]: VisualizerError
+            - text: に投げ直す。
+            - code [ref=f2e232]: fly_in()
+            - text: は今は最後の
+            - code [ref=f2e233]: except Exception
+            - text: で受けて終了コード 1（専用の
+            - code [ref=f2e234]: except
+            - text: は未追加）
+          - cell "送出は実装済み" [ref=f2e235]
+          - cell [ref=f2e237]:
+            - link "4-4" [ref=f2e238] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-4
+    - generic [ref=f2e239]:
+      - generic [ref=f2e240]: 作らないもの
+      - text: Visualizer が新しいデータクラスを作ることはない。配置（
+      - code [ref=f2e241]: Layout
+      - text: ）は Layouter が作り、Visualizer は受け取って読むだけ。指標（4-3）を
+      - code [ref=f2e242]: Metrics
+      - text: クラスに切り出す案は、引き算のためにクラスを増やすほうが「不要なクラスを作らない」に反するので採らない（設計書 4-3 に判断を記録済み）。
+    - heading "Layouter p7_layouter.py 実装済み" [level=3] [ref=f2e243]:
+      - text: Layouter
+      - code [ref=f2e244]: p7_layouter.py
+      - generic [ref=f2e245]: 実装済み
+    - generic [ref=f2e246]: Visualizer.run() ── Layouter(map_data, width, height).layout() → Layout（1回だけ）
+    - table [ref=f2e248]:
+      - rowgroup [ref=f2e249]:
+        - row [ref=f2e250]:
+          - columnheader "データクラス" [ref=f2e251]
+          - columnheader "操作" [ref=f2e252]
+          - columnheader "メソッド" [ref=f2e253]
+          - columnheader "何をするか" [ref=f2e254]
+          - columnheader "状態" [ref=f2e255]
+          - columnheader "設計書" [ref=f2e256]
+      - rowgroup [ref=f2e257]:
+        - row [ref=f2e258]:
+          - cell [ref=f2e259]:
+            - code [ref=f2e260]: MapData
+            - text: /
+            - code [ref=f2e261]: Zone
+          - cell "参照" [ref=f2e262]
+          - cell [ref=f2e263]:
+            - code [ref=f2e264]: _calc_scale
+            - text: L48／
+            - code [ref=f2e265]: _calc_zone_positions
+            - text: L75
+          - cell "全ゾーンの x・y の最小と最大から倍率（縦横の小さい方）を出し、各ゾーンの座標を「(座標 − 最小) × 倍率 ＋ 余白 50px」でウィンドウ上の位置にする" [ref=f2e266]
+          - cell "実装済み" [ref=f2e267]
+          - cell [ref=f2e269]:
+            - link "4-2" [ref=f2e270] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+        - row [ref=f2e271]:
+          - cell [ref=f2e272]:
+            - code [ref=f2e273]: Layout
+          - cell "作成" [ref=f2e274]
+          - cell [ref=f2e275]:
+            - code [ref=f2e276]: layout
+            - text: L29（生成 L45）／
+            - code [ref=f2e277]: _calc_zone_radius
+            - text: L87
+          - cell [ref=f2e278]:
+            - text: 位置の一覧と、一番近いゾーン同士の距離 × 0.4（8〜40px に収める）の半径を
+            - code [ref=f2e279]: Layout
+            - text: にまとめて返す
+          - cell "実装済み" [ref=f2e280]
+          - cell [ref=f2e282]:
+            - link "4-2" [ref=f2e283] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+    - generic [ref=f2e284]:
+      - generic [ref=f2e285]: 持たないもの
+      - text: pygame を import しない。ウィンドウの大きさは数値で受け取るだけなので、ウィンドウを開かずに配置だけ確かめられる。
+    - heading "ZonePainter p8_zone_painter.py 実装済み" [level=3] [ref=f2e286]:
+      - text: ZonePainter
+      - code [ref=f2e287]: p8_zone_painter.py
+      - generic [ref=f2e288]: 実装済み
+    - generic [ref=f2e289]: Visualizer.run() ── ZonePainter() ／ Visualizer._draw_zones() ── painter.paint(zone, radius) → pygame.Surface
+    - table [ref=f2e291]:
+      - rowgroup [ref=f2e292]:
+        - row [ref=f2e293]:
+          - columnheader "データクラス" [ref=f2e294]
+          - columnheader "操作" [ref=f2e295]
+          - columnheader "メソッド" [ref=f2e296]
+          - columnheader "何をするか" [ref=f2e297]
+          - columnheader "状態" [ref=f2e298]
+          - columnheader "設計書" [ref=f2e299]
+      - rowgroup [ref=f2e300]:
+        - row [ref=f2e301]:
+          - cell [ref=f2e302]:
+            - code [ref=f2e303]: Zone
+            - text: /
+            - code [ref=f2e304]: ZoneRole
+            - text: /
+            - code [ref=f2e305]: ZoneType
+          - cell "参照" [ref=f2e306]
+          - cell [ref=f2e307]:
+            - code [ref=f2e308]: _make_zone_image
+            - text: L55／
+            - code [ref=f2e309]: _draw_zone_shape
+            - text: L96／
+            - code [ref=f2e310]: _draw_zone_name
+            - text: L145
+          - cell [ref=f2e311]:
+            - code [ref=f2e312]: color=
+            - text: を
+            - code [ref=f2e313]: THECOLORS
+            - text: で引いて色を決め（無ければ灰色）、
+            - code [ref=f2e314]: role
+            - text: ／
+            - code [ref=f2e315]: zone_type
+            - text: で形を選び、4倍の大きさで描いて縮小し、
+            - code [ref=f2e316]: name
+            - text: を
+            - code [ref=f2e317]: _
+            - text: で改行して中に書く
+          - cell "実装済み" [ref=f2e318]
+          - cell [ref=f2e320]:
+            - link "4-2" [ref=f2e321] [cursor=pointer]:
+              - /url: クラス設計書.html#g4-2
+    - generic [ref=f2e322]:
+      - generic [ref=f2e323]: 作らないもの
+      - text: 返す
+      - code [ref=f2e324]: pygame.Surface
+      - text: は画像であってデータクラスではない。
+      - code [ref=f2e325]: paint
+      - text: L33 がゾーン名ごとに画像を取っておくのは「同じ絵を毎コマ描き直さない」ためで、状態を持ち越すデータではない。
+  - contentinfo [ref=f2e326]:
+    - text: Visualizer タブ（Layouter・ZonePainter を含む）は 2026-09-22 時点の
+    - code [ref=f2e327]: p6_visualizer.py
+    - text: /
+    - code [ref=f2e328]: p7_layouter.py
+    - text: /
+    - code [ref=f2e329]: p8_zone_painter.py
+    - text: 、Simulator タブは 2026-09-18 時点、それ以外のタブは 2026-09-16 時点のソースコード（
+    - code [ref=f2e330]: p1_parser.py
+    - text: /
+    - code [ref=f2e331]: p4_pathfinder.py
+    - text: /
+    - code [ref=f2e332]: p2_planner.py
+    - text: /
+    - code [ref=f2e333]: p3_simulator.py
+    - text: ）を読んで判定。行番号（L○○）はその時点のもの。ファイル名は現在の
+    - code [ref=f2e334]: p1
+    - text: 〜
+    - code [ref=f2e335]: p8
+    - text: /
+    - code [ref=f2e336]: d1
+    - text: 〜
+    - code [ref=f2e337]: d10
+    - text: の付いた名前に統一。2026-09-22 に Visualizer から
+    - code [ref=f2e338]: p7_layouter.py
+    - text: /
+    - code [ref=f2e339]: p8_zone_painter.py
+    - text: /
+    - code [ref=f2e340]: d10_layout.py
+    - text: "を分割。Renderer・Visualizer タブは 2026-09-18 の GUI 採用の決定を反映。「予定」のメソッド名はすべて案で、実装時に変わりうる。関連:"
+    - link "クラス設計書.html" [ref=f2e341] [cursor=pointer]:
+      - /url: クラス設計書.html
+    - text: （小ゴール別の設計）

@@ -297,7 +297,7 @@ figcaption.sentence{
       <p class="lede">ロードマップの小ゴール（1-1〜4-7）ごとに1ページ。各ページで、そのゴールを担う<strong>クラスの役割</strong>・<strong>インスタンスが作られる場所</strong>・<strong>関係するクラス</strong>・<strong>起こりうるエラーの扱い</strong>をまとめる。左のリストか ← → キーでページを移動できる。</p>
     </div>
     <ul class="meta">
-      <li>ページ <b>32</b>（概要2 + 小ゴール30）</li>
+      <li>ページ <b>31</b>（概要2 + 小ゴール29）</li>
       <li>定義済みクラス <b>10</b></li>
       <li>計画クラス <b>12</b></li>
       <li>roadmap <b>v1.6</b> 対応</li>
@@ -320,7 +320,6 @@ figcaption.sentence{
       <a href="#g1-5"><span class="n">1-5</span>行をまたぐ検証</a>
       <a href="#g1-6"><span class="n">1-6</span>過不足の検証</a>
       <a href="#g1-7"><span class="n">1-7</span>エラーメッセージ</a>
-      <a href="#g1-8"><span class="n">1-8</span>読み取り結果の表示</a>
     </div>
     <div class="grp"><div class="grp-t">② 探索</div>
       <a href="#g2-1"><span class="n">2-1</span>グラフに変換</a>
@@ -343,7 +342,7 @@ figcaption.sentence{
     </div>
     <div class="grp"><div class="grp-t">④ 最終</div>
       <a href="#g4-1"><span class="n">4-1</span>規定形式で出力</a>
-      <a href="#g4-2"><span class="n">4-2</span>端末カラーで可視化</a>
+      <a href="#g4-2"><span class="n">4-2</span>GUI で可視化</a>
       <a href="#g4-3"><span class="n">4-3</span>指標を表示</a>
       <a href="#g4-4"><span class="n">4-4</span>例外を1箇所で処理</a>
       <a href="#g4-5"><span class="n">4-5</span>lint を通す</a>
@@ -356,14 +355,14 @@ figcaption.sentence{
 
   <!-- ================= 00 概要 ================= -->
   <section class="page" id="overview" data-nav="00 クラス全体マップと設計思想">
-    <p class="crumb">概要 <a href="roadmap_fly-in.html#ch0">ロードマップ 00 全体の流れ</a></p>
+    <p class="crumb">概要 ロードマップ 00 全体の流れ</p>
     <h2><span class="gid">00</span> クラス全体マップと設計思想</h2>
     <p class="pg-note">どのクラスが・誰に作られ・何を渡すか。全ページの前提になる1枚</p>
 
     <h3>クラスの相関図</h3>
     <figure>
       <svg class="diagram" viewBox="0 0 1010 356" role="img"
-           aria-label="クラス相関図。fly_in.py が Parse・Planner・Simulator・Renderer の4つの処理クラスを生成して順に呼び出す。Parse は MapData を、Planner は Plan を、Simulator は SimulationResult を次へ渡す。すべての例外は fly_in.py が捕捉する。">
+           aria-label="クラス相関図。fly_in.py が Parser・Planner・Simulator・Renderer・Visualizer の処理クラスを生成して順に呼び出す。Planner は内部で Pathfinder を使う。Parser は MapData を、Planner は Plan を、Simulator は SimulationResult を Renderer（標準出力）と Visualizer（GUI）へ渡す。すべての例外は fly_in.py が捕捉する。">
         <defs>
           <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"></path>
@@ -384,30 +383,30 @@ figcaption.sentence{
         <text class="pl-data" x="755" y="138" text-anchor="middle">Result</text>
 
         <rect class="pl-box" x="30" y="148" width="200" height="84"></rect>
-        <text class="pl-title" x="46" y="180" text-anchor="start">Parse</text>
-        <text class="pl-sub"   x="46" y="202" text-anchor="start">parser.py</text>
+        <text class="pl-title" x="46" y="180" text-anchor="start">Parser</text>
+        <text class="pl-sub"   x="46" y="202" text-anchor="start">p1_parser.py</text>
         <text class="pl-sub2"  x="46" y="222" text-anchor="start">→ Zone / Connection</text>
 
         <path class="pl-arrow" d="M230 190 L276 190" marker-end="url(#ah)"></path>
 
         <rect class="pl-box" x="280" y="148" width="200" height="84"></rect>
         <text class="pl-title" x="296" y="180" text-anchor="start">Planner</text>
-        <text class="pl-sub"   x="296" y="202" text-anchor="start">planner.py / graph.py</text>
-        <text class="pl-sub2"  x="296" y="222" text-anchor="start">→ Graph / Route</text>
+        <text class="pl-sub"   x="296" y="202" text-anchor="start">p2_planner.py / p4_pathfinder.py</text>
+        <text class="pl-sub2"  x="296" y="222" text-anchor="start">→ Route / Plan</text>
 
         <path class="pl-arrow" d="M480 190 L526 190" marker-end="url(#ah)"></path>
 
         <rect class="pl-box" x="530" y="148" width="200" height="84"></rect>
         <text class="pl-title" x="546" y="180" text-anchor="start">Simulator</text>
-        <text class="pl-sub"   x="546" y="202" text-anchor="start">simulator.py / drone.py</text>
-        <text class="pl-sub2"  x="546" y="222" text-anchor="start">→ Drone / Turn</text>
+        <text class="pl-sub"   x="546" y="202" text-anchor="start">p3_simulator.py / d6_drone.py</text>
+        <text class="pl-sub2"  x="546" y="222" text-anchor="start">→ Drone / Occupancy / Turn</text>
 
         <path class="pl-arrow" d="M730 190 L776 190" marker-end="url(#ah)"></path>
 
         <rect class="pl-box" x="780" y="148" width="200" height="84"></rect>
-        <text class="pl-title" x="796" y="180" text-anchor="start">Renderer</text>
-        <text class="pl-sub"   x="796" y="202" text-anchor="start">renderer.py</text>
-        <text class="pl-sub2"  x="796" y="222" text-anchor="start">→ 標準出力 / 可視化</text>
+        <text class="pl-title" x="796" y="180" text-anchor="start">Renderer / Visualizer</text>
+        <text class="pl-sub"   x="796" y="202" text-anchor="start">p5_renderer.py / p6_visualizer.py</text>
+        <text class="pl-sub2"  x="796" y="222" text-anchor="start">→ 標準出力 / GUI</text>
 
         <path class="pl-dash" d="M130 232 L130 288"></path>
         <path class="pl-dash" d="M380 232 L380 288"></path>
@@ -415,7 +414,7 @@ figcaption.sentence{
         <path class="pl-dash" d="M880 232 L880 288"></path>
         <path class="pl-dash" d="M130 288 L880 288"></path>
         <text class="pl-edge" x="505" y="318" text-anchor="middle">起きた例外はすべて fly_in.py の except に集まる（詳細は ER ページ）</text>
-        <text class="pl-edge" x="505" y="342" text-anchor="middle">MapData は Planner だけでなく Simulator（容量判定）と Renderer（座標・色）にも渡す</text>
+        <text class="pl-edge" x="505" y="342" text-anchor="middle">MapData は Planner だけでなく Simulator（容量判定）と Visualizer（座標・色）にも渡す</text>
       </svg>
       <figcaption class="sentence">実線がデータの流れ（左から右への一方向）、破線が生成と例外。右のクラスは左を import してよいが、左は右を知らない。</figcaption>
     </figure>
@@ -426,69 +425,109 @@ figcaption.sentence{
         <thead><tr><th>クラス</th><th>ファイル</th><th>種別</th><th>役割の大枠</th><th>インスタンスを作る場所</th><th>状態</th></tr></thead>
         <tbody>
           <tr>
-            <td class="gid">Parse</td><td><code>parser.py</code></td><td>処理</td>
+            <td class="gid">Parser</td><td><code>p1_parser.py</code></td><td>処理</td>
             <td>マップファイルを読み・検証し、<code>MapData</code> を組み立てる</td>
             <td><code>fly_in()</code> が1回</td><td><span class="impl part">一部実装</span></td>
           </tr>
           <tr>
-            <td class="gid">ZoneRole / ZoneType</td><td><code>zone.py</code></td><td>型（Enum）</td>
+            <td class="gid">ZoneRole / ZoneType</td><td><code>d2_zone.py</code></td><td>型（Enum）</td>
             <td>ゾーンの役割（START/HUB/END）と種別（NORMAL/PRIORITY/RESTRICTED/BLOCKED）を型で表す</td>
-            <td><code>Parse</code> が行の解釈時に値を選ぶ</td><td><span class="impl done">実装済み</span></td>
+            <td><code>Parser</code> が行の解釈時に値を選ぶ</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Zone</td><td><code>zone.py</code></td><td>データ（不変）</td>
+            <td class="gid">Zone</td><td><code>d2_zone.py</code></td><td>データ（不変）</td>
             <td>ゾーン1行分の値を保持し、生成時に検証する</td>
-            <td><code>Parse</code> がゾーン行ごとに1個</td><td><span class="impl done">実装済み</span></td>
+            <td><code>Parser</code> がゾーン行ごとに1個</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Connection</td><td><code>connection.py</code></td><td>データ（不変）</td>
+            <td class="gid">Connection</td><td><code>d3_connection.py</code></td><td>データ（不変）</td>
             <td>2ゾーンを結ぶ双方向の辺。<code>a-b</code> と <code>b-a</code> を同一視する</td>
-            <td><code>Parse</code> が接続行ごとに1個</td><td><span class="impl part">一部実装</span></td>
+            <td><code>Parser</code> が接続行ごとに1個</td><td><span class="impl part">一部実装</span></td>
           </tr>
           <tr>
-            <td class="gid">MapData</td><td><code>map_data.py</code></td><td>データ（不変）</td>
+            <td class="gid">MapData</td><td><code>d1_map_data.py</code></td><td>データ（不変）</td>
             <td>地図全体のスナップショット。<code>nb_drones</code> / <code>zones</code> / <code>connections</code></td>
-            <td><code>Parse</code> が読了後に1回</td><td><span class="impl done">実装済み</span></td>
+            <td><code>Parser</code> が読了後に1回</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">ParseError 系</td><td><code>errors.py</code></td><td>例外</td>
-            <td>入力マップの不良を報告する（<code>DroneError</code> / <code>ZoneError</code> / <code>ConnectionError</code>）</td>
-            <td><code>Parse</code> と pydantic 検証の変換</td><td><span class="impl done">実装済み</span></td>
+            <td class="gid">ParseError / UnreachableError</td><td><code>errors.py</code></td><td>例外</td>
+            <td>入力マップの不良（行番号つき）と、start→end に経路がないことを報告する</td>
+            <td><code>Parser</code> と pydantic 検証の変換／ <code>Pathfinder</code>・<code>Planner</code></td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Graph</td><td><code>graph.py</code></td><td>データ＋処理</td>
-            <td>隣接リスト・到達判定・BFS。<code>blocked</code> を除いた「探索用の見え方」</td>
-            <td><code>Planner</code> が <code>MapData</code> から</td><td><span class="impl todo">未実装</span></td>
+            <td class="gid">Pathfinder</td><td><code>p4_pathfinder.py</code></td><td>処理</td>
+            <td>隣接リストの構築・到達判定・end までのコスト計算。<code>blocked</code> を除いた「探索用の見え方」を作って答える</td>
+            <td><code>Planner</code> が経路1本ごとに <code>MapData</code> から</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Route / Plan</td><td><code>planner.py</code></td><td>データ（不変）</td>
-            <td>経路（並び・cost・width）と、機→経路の割り当て案</td>
-            <td><code>Planner</code> の探索結果として</td><td><span class="impl todo">未実装</span></td>
+            <td class="gid">Route / Plan</td><td><code>d4_plan.py</code></td><td>データ（不変）</td>
+            <td>経路（<code>locations</code>・cost・width）と、機→経路の割り当て、理論下界 <code>lower_bound</code></td>
+            <td><code>Planner</code> の探索結果として</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Planner</td><td><code>planner.py</code></td><td>処理</td>
+            <td class="gid">Planner</td><td><code>p2_planner.py</code></td><td>処理</td>
             <td>経路を複数集め、見積り式で機を割り当てて <code>Plan</code> を出す</td>
-            <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Drone</td><td><code>drone.py</code></td><td>データ（可変）</td>
-            <td>1機の現在状態。プログラム中で唯一「毎ターン変わる」クラス</td>
-            <td><code>Simulator</code> が <code>Plan</code> から機数ぶん</td><td><span class="impl todo">未実装</span></td>
+            <td class="gid">Drone</td><td><code>d6_drone.py</code></td><td>データ（可変）</td>
+            <td>1機の現在状態（経路と <code>route_index</code>）。偶数＝ゾーン上、奇数＝接続上</td>
+            <td><code>Simulator</code> が <code>Plan</code> から機数ぶん</td><td><span class="impl done">実装済み</span></td>
           </tr>
           <tr>
-            <td class="gid">Simulator</td><td><code>simulator.py</code></td><td>処理</td>
+            <td class="gid">Occupancy</td><td><code>d7_occupancy.py</code></td><td>データ（可変）</td>
+            <td>場所（ゾーン名／接続名）→いまそこにいる機数。ターンをまたいで持ち越す</td>
+            <td><code>Simulator</code> が開始時に全機の初期位置から</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">LinkPassage</td><td><code>d8_link_passage.py</code></td><td>データ（可変）</td>
+            <td>接続の正規化キー→そのターンに通過した機数。<strong>毎ターン 0 に戻す</strong></td>
+            <td><code>Simulator</code> が開始時に全接続を key に</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Reservation</td><td><code>d9_reservation.py</code></td><td>データ（可変）</td>
+            <td>ゾーン名→restricted へ飛行中の機のために予約した席数。持ち越す</td>
+            <td><code>Simulator</code> が開始時に全ゾーンを key に</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Simulator</td><td><code>p3_simulator.py</code></td><td>処理</td>
             <td>ターン進行・容量判定・デッドロック検出。実測ターン数を出す</td>
+            <td><code>fly_in()</code> が1回</td><td><span class="impl done">実装済み（フェーズ③）</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Turn / Move / SimulationResult</td><td><code>d5_simulation_result.py</code></td><td>データ（追記のみ）</td>
+            <td>ターンごとの移動履歴と合計ターン数 <code>total_turns</code></td>
+            <td><code>Simulator</code> がターンごとに追記</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Renderer</td><td><code>p5_renderer.py</code></td><td>処理</td>
+            <td>規定形式の標準出力（色なし）</td>
             <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
           </tr>
           <tr>
-            <td class="gid">Turn / Move / SimulationResult</td><td><code>simulator.py</code></td><td>データ（追記のみ）</td>
-            <td>ターンごとの移動履歴と合計ターン数</td>
-            <td><code>Simulator</code> がターンごとに追記</td><td><span class="impl todo">未実装</span></td>
+            <td class="gid">Visualizer</td><td><code>p6_visualizer.py</code></td><td>処理</td>
+            <td>pygame のウィンドウとイベントループ。毎コマ「線 → ゾーン画像 → ドローン → 指標」の順に描く。配置は Layouter、ゾーン画像は ZonePainter に任せる</td>
+            <td><code>fly_in()</code> が1回（Renderer の後）</td><td><span class="impl part">盤面まで実装</span></td>
           </tr>
           <tr>
-            <td class="gid">Renderer</td><td><code>renderer.py</code></td><td>処理</td>
-            <td>規定形式の標準出力・ANSI 色付き可視化・指標表示</td>
-            <td><code>fly_in()</code> が1回</td><td><span class="impl todo">未実装</span></td>
+            <td class="gid">Layouter</td><td><code>p7_layouter.py</code></td><td>処理</td>
+            <td>マップ座標をウィンドウの大きさに合わせて拡大・平行移動し、ゾーンの半径を決めて <code>Layout</code> を作る。pygame を使わない</td>
+            <td><code>Visualizer.run()</code> がウィンドウを開いた直後に1回</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">Layout</td><td><code>d10_layout.py</code></td><td>データ（不変）</td>
+            <td>ウィンドウの大きさ・ゾーン名→ウィンドウ上の位置・ゾーンの半径。ウィンドウが閉じるまで変わらない</td>
+            <td><code>Layouter</code> が1回</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">ZonePainter</td><td><code>p8_zone_painter.py</code></td><td>処理</td>
+            <td>ゾーン1つ分の画像（種別ごとの形・縁取り・ゾーン名）を作って返す。1度作った画像はゾーン名ごとに使い回す</td>
+            <td><code>Visualizer.run()</code> が <code>pygame.init()</code> の後に1回</td><td><span class="impl done">実装済み</span></td>
+          </tr>
+          <tr>
+            <td class="gid">（定数）</td><td><code>colors.py</code></td><td>補助</td>
+            <td>エラー表示に使う ANSI 色コードの定数。クラスを持たない。可視化（4-2）には使わない</td>
+            <td>—</td><td><span class="impl done">実装済み</span></td>
           </tr>
         </tbody>
       </table>
@@ -498,7 +537,8 @@ figcaption.sentence{
 
     <div class="idea">
       <div class="i-t">1. 「処理」と「データ」を別のクラスにする</div>
-      <p>処理クラス（Parse / Planner / Simulator / Renderer）はフェーズにつき1つで、動詞の仕事だけを持つ。データクラス（Zone / Connection / MapData / Route / Plan / Drone / SimulationResult）は値を持つだけで、何もしない。フェーズ同士は<strong>データクラスの形だけ</strong>で繋がり、それ以外を共有しない。</p>
+      <p>処理クラス（Parser / Pathfinder / Planner / Simulator / Renderer / Visualizer / Layouter / ZonePainter）は動詞の仕事だけを持つ。データクラス（Zone / Connection / MapData / Route / Plan / Drone / Occupancy / LinkPassage / Reservation / Move / Turn / SimulationResult / Layout）は値を持つだけで、何もしない。フェーズ同士は<strong>データクラスの形だけ</strong>で繋がり、それ以外を共有しない。</p>
+      <p>ファイル名にもこの区別を埋め込む：データクラスのファイルは <code>d_</code>、処理クラスのファイルは <code>p_</code> で始め、処理クラスの名前は <code>-er</code> で終わらせる。<code>ls</code> しただけで種別が分かり、1ファイルに両方が混ざったら名前で気付ける。エントリポイント <code>fly_in.py</code>・<code>errors.py</code>・<code>colors.py</code> はどちらでもないので無印。提出規定（全ファイルをリポジトリのルートに置く）があるためディレクトリでは分けない。</p>
     </div>
     <div class="idea">
       <div class="i-t">2. 不正なインスタンスは「そもそも作れない」ようにする</div>
@@ -506,7 +546,7 @@ figcaption.sentence{
     </div>
     <div class="idea">
       <div class="i-t">3. 変わらないものは凍らせ、変わるものを1箇所に隔離する</div>
-      <p>地図（MapData 一式）と計画（Plan / Route）は <code>frozen=True</code> で生成後に変更できない。毎ターン変わる状態は <code>Drone</code>（と占有表）だけに閉じ込める。「バグが出たら疑う場所は可変なクラスだけ」という状態を作る。</p>
+      <p>地図（MapData 一式）と計画（Plan / Route）は <code>frozen=True</code> で生成後に変更できない。毎ターン変わる状態は <code>Drone</code>・<code>Occupancy</code>・<code>LinkPassage</code>・<code>Reservation</code> の4つの可変データクラスだけに閉じ込め、それぞれが<strong>1種類の数だけ</strong>を持つ。「バグが出たら疑う場所は可変なクラスだけ」という状態を作る。</p>
     </div>
     <div class="idea">
       <div class="i-t">4. ファイルの構造とクラスの構造を対応させる</div>
@@ -518,13 +558,13 @@ figcaption.sentence{
     </div>
     <div class="idea">
       <div class="i-t">6. 依存は左から右への一方向</div>
-      <p><code>parser.py</code> は <code>simulator.py</code> を知らない。右のフェーズのクラスは左のデータクラスを import してよいが、逆はない。これが「フェーズ①だけを単独でテストできる」条件になり、小ゴールを1個ずつ完了させられる理由でもある。</p>
+      <p><code>p1_parser.py</code> は <code>p3_simulator.py</code> を知らない。右のフェーズのクラスは左のデータクラスを import してよいが、逆はない。データクラスは他のデータクラスだけを import し、処理クラスのファイルを import しない。これが「フェーズ①だけを単独でテストできる」条件になり、小ゴールを1個ずつ完了させられる理由でもある。</p>
     </div>
   </section>
 
   <!-- ================= ER エラー総覧 ================= -->
   <section class="page" id="errors" data-nav="ER エラーハンドリング総覧">
-    <p class="crumb">概要 <a href="roadmap_fly-in.html#ch4">ロードマップ 4-4 例外を1箇所で処理</a></p>
+    <p class="crumb">概要 ロードマップ 4-4 例外を1箇所で処理</p>
     <h2><span class="gid">ER</span> エラーハンドリング総覧</h2>
     <p class="pg-note">起こりうるエラーを全フェーズ横断で1枚に。各小ゴールのページには、そのゴール分だけの抜粋がある</p>
 
@@ -538,24 +578,21 @@ figcaption.sentence{
     <h3>例外クラスの系統図</h3>
     <figure>
       <pre><code>Exception
-├─ ParseError                 … 入力マップの不良（フェーズ①）      [実装済み]
-│    ├─ DroneError            … ドローン数の行の不良
-│    ├─ ZoneError             … ゾーン行の不良
-│    └─ ConnectionError       … 接続行の不良（※組み込み名と衝突。下の注意を参照）
-├─ UnreachableError           … start→end に経路がない（フェーズ②） [計画]
+├─ ParseError                 … 入力マップの不良（フェーズ①）。行番号と原因をメッセージに持つ [実装済み]
+├─ UnreachableError           … start→end に経路がない（フェーズ②） [実装済み]
 ├─ DeadlockError              … 全機が動けないまま進まない（フェーズ③） [計画]
 └─ それ以外の Exception        … 想定外＝バグ。「internal error」として扱う</code></pre>
-      <figcaption>errors.py（実装済み4クラス＋計画2クラス）</figcaption>
+      <figcaption>errors.py（実装済み2クラス＋計画1クラス）。入力不良を行の種類ごとにサブクラス化する案（DroneError / ZoneError / ConnectionError）は採らない——行番号と原因はメッセージで十分に伝わり、分ける利点がない上に ConnectionError は組み込み名と衝突する</figcaption>
     </figure>
 
     <h3>変換の流れ</h3>
     <figure>
-      <pre><code>zone.py / connection.py / map_data.py     parser.py                     fly_in.py
-ValidationError                ──捕捉──▶  ParseError 系                ──捕捉──▶  1行表示して
+      <pre><code>d2_zone.py / d3_connection.py / d1_map_data.py   p1_parser.py                  fly_in.py
+ValidationError                ──捕捉──▶  ParseError                   ──捕捉──▶  1行表示して
 （どの値が悪いか）                        （どの行が悪いか＝行番号を付与）           exit 1
 
-graph.py / planner.py  … UnreachableError ───────────────────────────────▶  同上
-simulator.py           … DeadlockError ─────────────────────────────────▶  同上
+p4_pathfinder.py / p2_planner.py … UnreachableError ─────────────────────▶  同上
+p3_simulator.py                 … DeadlockError ────────────────────────▶  同上
 （各所の防衛チェック）   … AssertionError など ──────────────────────────▶  "internal error" として表示</code></pre>
       <figcaption>例外は下から上へ、意味（何が→どこで→どう伝える）を足しながら運ぶ</figcaption>
     </figure>
@@ -590,11 +627,11 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
         <tbody>
-          <tr><td>種類を判別できない行</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td><td><code>Error: line N: ...</code></td><td class="gid">1</td></tr>
-          <tr><td>メタデータの構文不正（<code>[ ]</code> の閉じ忘れ・<code>key=value</code> でない・未知キー・キー重複）</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
-          <tr><td>ドローン数が整数でない・0以下・再定義</td><td><code>ValidationError</code> ほか</td><td><code>DroneError</code></td><td>同上</td><td class="gid">1</td></tr>
-          <tr><td>ゾーン行の値不正（名前が空・<code>-</code>・空白入り／座標が非整数／<code>max_drones</code>≦0／<code>zone=</code>・<code>color=</code> が未知の値）</td><td><code>ValidationError</code></td><td><code>ZoneError</code></td><td>同上</td><td class="gid">1</td></tr>
-          <tr><td>接続行の値不正（<code>a-b</code> の形でない・端の名前が空・自分自身への接続）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>種類を判別できない行</td><td>（Parser が直接検出）</td><td><code>ParseError</code></td><td><code>Error: line N: ...</code></td><td class="gid">1</td></tr>
+          <tr><td>メタデータの構文不正（<code>[ ]</code> の閉じ忘れ・<code>key=value</code> でない・未知キー・キー重複）</td><td>（Parser が直接検出）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>ドローン数が整数でない・0以下・再定義</td><td><code>ValidationError</code> ほか</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>ゾーン行の値不正（名前が空・<code>-</code>・空白入り／座標が非整数／<code>max_drones</code>≦0／<code>zone=</code>・<code>color=</code> が未知の値）</td><td><code>ValidationError</code></td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>接続行の値不正（<code>a-b</code> の形でない・端の名前が空・自分自身への接続）</td><td><code>ValidationError</code></td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
         </tbody>
       </table>
     </div>
@@ -604,11 +641,11 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
         <tbody>
-          <tr><td>ゾーン名の重複</td><td>（Parse が集合で検出）</td><td><code>ZoneError</code></td><td><code>Error: line N: ...</code>（2回目の行）</td><td class="gid">1</td></tr>
-          <tr><td>未定義ゾーンへの接続</td><td>（Parse が突き合わせで検出）</td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
-          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> を含む）</td><td>（Parse が正規化して検出）</td><td><code>ConnectionError</code></td><td>同上</td><td class="gid">1</td></tr>
-          <tr><td><code>nb_drones</code> の行がない</td><td>（読了後の検査）</td><td><code>DroneError</code></td><td><code>Error: ...</code>（行番号なし）</td><td class="gid">1</td></tr>
-          <tr><td>start／end が0個・2個以上</td><td>（読了後の検査）</td><td><code>ZoneError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>ゾーン名の重複</td><td>（Parser が集合で検出）</td><td><code>ParseError</code></td><td><code>Error: line N: ...</code>（2回目の行）</td><td class="gid">1</td></tr>
+          <tr><td>未定義ゾーンへの接続</td><td>（Parser が突き合わせで検出）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> を含む）</td><td>（Parser が正規化して検出）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td><code>nb_drones</code> の行がない</td><td>（読了後の検査）</td><td><code>ParseError</code></td><td><code>Error: ...</code>（行番号なし）</td><td class="gid">1</td></tr>
+          <tr><td>start／end が0個・2個以上</td><td>（読了後の検査）</td><td><code>ParseError</code></td><td>同上</td><td class="gid">1</td></tr>
         </tbody>
       </table>
     </div>
@@ -618,7 +655,7 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>例外</th><th>検出する場所</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
         <tbody>
-          <tr><td>start→end に到達できない（解なしマップ）</td><td><code>UnreachableError</code> <span class="impl plan">計画</span></td><td><code>Graph</code> の到達判定（2-2）</td><td><code>Error: no path from start to end</code></td><td class="gid">1</td></tr>
+          <tr><td>start→end に到達できない（解なしマップ）</td><td><code>UnreachableError</code> <span class="impl done">実装済み</span></td><td><code>Pathfinder</code> の到達判定（2-2）／ <code>Planner</code>（1本も経路がない）</td><td><code>Error: no path from start to end</code></td><td class="gid">1</td></tr>
           <tr><td>経路が1本しか見つからない</td><td>（エラーにしない）</td><td><code>Planner</code>（2-5）</td><td>1本のまま続行する。正常系</td><td class="gid">—</td></tr>
         </tbody>
       </table>
@@ -629,8 +666,7 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>例外</th><th>検出する場所</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
         <tbody>
-          <tr><td>デッドロック（誰も動けないターンが連続）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>Simulator</code>（3-8）</td><td><code>Error: deadlock at turn N</code>。将来は再計画へのフォールバックも検討</td><td class="gid">1</td></tr>
-          <tr><td>安全上限ターン数の超過（無限ループ保険）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>Simulator</code>（3-8）</td><td>同上</td><td class="gid">1</td></tr>
+          <tr><td>デッドロック（1機も動けないターン）</td><td><code>DeadlockError</code> <span class="impl done">実装済み</span></td><td><code>Simulator</code>（3-8）</td><td><code>Error: deadlock at turn N</code>。将来は再計画へのフォールバックも検討</td><td class="gid">1</td></tr>
           <tr><td>容量超過の移動を許可してしまった（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-5／3-6）</td><td><code>internal error: ...</code></td><td class="gid">1</td></tr>
           <tr><td>占有表の合計が機数と合わない（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-3）</td><td>同上</td><td class="gid">1</td></tr>
           <tr><td>restricted の接続上で待機が発生（本体のバグ）</td><td>防衛チェック → 内部例外</td><td><code>Simulator</code>（3-7）</td><td>同上</td><td class="gid">1</td></tr>
@@ -644,7 +680,8 @@ simulator.py           … DeadlockError ─────────────
         <thead><tr><th>起こりうること</th><th>例外</th><th>扱い</th><th>ユーザーへの見え方</th><th>終了コード</th></tr></thead>
         <tbody>
           <tr><td>パイプ先が先に閉じた（<code>python3 fly_in.py map | head</code>）</td><td><code>BrokenPipeError</code></td><td><code>fly_in()</code> で握りつぶす</td><td>何も表示せず終了</td><td class="gid">1</td></tr>
-          <tr><td>端末が色に対応しない／<code>NO_COLOR</code> 指定</td><td>（エラーにしない）</td><td><code>Renderer</code> が色を落として出力</td><td>白黒の同内容</td><td class="gid">—</td></tr>
+          <tr><td>GUI を開けない（ディスプレイが無い等）</td><td><code>pygame.error</code> → <code>VisualizerError</code></td><td><code>Visualizer</code> が投げ直し、<code>fly_in()</code> で捕捉</td><td><code>Error: cannot open window: ...</code>（規定ログは出力済み）</td><td class="gid">1</td></tr>
+          <tr><td>未知の <code>color=</code> 値（例: <code>color=rainbow</code>）</td><td>（エラーにしない）</td><td><code>ZonePainter</code>（Visualizer が使うゾーン画像の係）が灰色で代わりに描く</td><td>そのゾーンだけ灰色</td><td class="gid">—</td></tr>
           <tr><td>Ctrl-C で中断された</td><td><code>KeyboardInterrupt</code></td><td><code>fly_in()</code> で捕捉</td><td>何も表示せず終了</td><td class="gid">130</td></tr>
           <tr><td>上記のどれでもない例外（＝バグ）</td><td><code>Exception</code></td><td><code>fly_in()</code> の最後の except</td><td><code>internal error: ...</code> の1行。トレースバックは出さない</td><td class="gid">1</td></tr>
         </tbody>
@@ -656,16 +693,16 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>コード</th><th>意味</th></tr></thead>
         <tbody>
-          <tr><td class="gid">0</td><td>全ドローンが end に到達し、出力まで完了した</td></tr>
-          <tr><td class="gid">1</td><td>あらゆるエラー（usage・入力不良・解なし・デッドロック・内部エラー）</td></tr>
+          <tr><td class="gid">0</td><td>全ドローンが end に到達し、規定ログの出力と GUI の表示まで完了した</td></tr>
+          <tr><td class="gid">1</td><td>あらゆるエラー（usage・入力不良・解なし・デッドロック・GUI を開けない・内部エラー）</td></tr>
           <tr><td class="gid">130</td><td>Ctrl-C による中断 <span class="impl plan">計画</span></td></tr>
         </tbody>
       </table>
     </div>
 
-    <div class="callout bad">
-      <span class="lbl">注意: ConnectionError は組み込みと同名</span>
-      <p>Python には OS のソケット系例外として組み込みの <code>ConnectionError</code> が既に存在する。<code>from errors import ConnectionError</code> を書き忘れたファイルで <code>except ConnectionError</code> と書くと、<strong>組み込みの方を捕まえてしまい自作例外を素通しする</strong>。import を必ず明示するか、<code>except ParseError</code>（親）で受けるかを徹底する。改名（例: <code>LinkError</code>）も検討の余地がある。</p>
+    <div class="callout key">
+      <span class="lbl">判断の記録: 入力不良の例外は ParseError 1つに統一する</span>
+      <p>当初は行の種類ごとに <code>DroneError</code> / <code>ZoneError</code> / <code>ConnectionError</code> に分ける案があったが、採らない。理由は3つ。①捕捉側（<code>fly_in()</code>）はどれも「行番号＋原因を1行表示して exit 1」で扱いが同じなので、型で分ける利点がない。②「どの行の不良か」はメッセージが既に持っている知識で、型にも持たせると同じ知識を2箇所に書くことになる。③<code>ConnectionError</code> は Python 組み込みのソケット系例外と同名で、import を書き忘れたファイルで<strong>組み込みの方を捕まえて自作例外を素通しする</strong>事故が起きる。</p>
     </div>
 
     <div class="callout key">
@@ -676,7 +713,7 @@ simulator.py           … DeadlockError ─────────────
 
   <!-- ================= 1-1 ================= -->
   <section class="page" id="g1-1" data-nav="1-1 行を切り分ける">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-1</span> 行を切り分ける <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: ファイルの1行 str ── output: 行番号＋種類＋中身</p>
 
@@ -684,7 +721,7 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl part">骨組みのみ実装</span></div>
+      <div class="cls-head"><b>Parser</b><code>p1_parser.py</code><span class="impl part">骨組みのみ実装</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>フェーズ①の処理をすべて束ねるクラス。このゴールでは「ファイルを開く」「コメント・空行を除く」「行の種類を判別する」を担う。</td></tr>
@@ -701,20 +738,20 @@ simulator.py           … DeadlockError ─────────────
         <tbody>
           <tr><td>ファイルが存在しない／ディレクトリ／権限なし</td><td><code>FileNotFoundError</code> ほか OS 系</td><td><code>ParseError</code>（行番号なし）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
           <tr><td>UTF-8 として読めない</td><td><code>UnicodeDecodeError</code></td><td><code>ParseError</code></td></tr>
-          <tr><td>種類を判別できない行</td><td>（Parse が直接検出）</td><td><code>ParseError</code>（行番号つき）</td></tr>
+          <tr><td>種類を判別できない行</td><td>（Parser が直接検出）</td><td><code>ParseError</code>（行番号つき）</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p>「読む」と「検証する」を同じ Parse に置くのは、<strong>行番号という文脈を持っているのが Parse だけ</strong>だから。値の検証は Zone / Connection に任せるが、「それが何行目か」を知らせられるのはここしかない。</p>
+      <p>「読む」と「検証する」を同じ Parser に置くのは、<strong>行番号という文脈を持っているのが Parser だけ</strong>だから。値の検証は Zone / Connection に任せるが、「それが何行目か」を知らせられるのはここしかない。</p>
     </div>
   </section>
 
   <!-- ================= 1-2 ================= -->
   <section class="page" id="g1-2" data-nav="1-2 メタデータを辞書にする">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-2</span> メタデータを辞書にする <span class="impl todo">未実装</span></h2>
     <p class="pg-note">input: [zone=restricted color=red] ── output: dict[str, str]</p>
 
@@ -722,10 +759,10 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">このメソッドは未実装</span></div>
+      <div class="cls-head"><b>Parser</b><code>p1_parser.py</code><span class="impl todo">このメソッドは未実装</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>メタデータ部分の構文解析メソッドを持つ。新しいクラスは増やさず、Parse の内部メソッドとして実装する。</td></tr>
+          <tr><th>役割の大枠</th><td>メタデータ部分の構文解析メソッドを持つ。新しいクラスは増やさず、Parser の内部メソッドとして実装する。</td></tr>
           <tr><th>インスタンス生成</th><td>（1-1 と同じインスタンスを使い続ける。新規生成はない）</td></tr>
           <tr><th>関係するクラス</th><td>作った <code>dict[str, str]</code> は、1-3 で <code>Zone</code>・1-4 で <code>Connection</code> を生成するときの引数の材料になる。</td></tr>
         </table>
@@ -737,9 +774,9 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
         <tbody>
-          <tr><td><code>[ ]</code> の閉じ忘れ・形式不正</td><td>（Parse が直接検出）</td><td><code>ParseError</code>（行番号つき）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
-          <tr><td><code>key=value</code> の形になっていない</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td></tr>
-          <tr><td>未知のキー／同じキーの重複</td><td>（Parse が直接検出）</td><td><code>ParseError</code></td></tr>
+          <tr><td><code>[ ]</code> の閉じ忘れ・形式不正</td><td>（Parser が直接検出）</td><td><code>ParseError</code>（行番号つき）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td><code>key=value</code> の形になっていない</td><td>（Parser が直接検出）</td><td><code>ParseError</code></td></tr>
+          <tr><td>未知のキー／同じキーの重複</td><td>（Parser が直接検出）</td><td><code>ParseError</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -747,13 +784,13 @@ simulator.py           … DeadlockError ─────────────
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>構文（形）の検証と値（意味）の検証を分ける。</strong>Parse は「辞書の形になるか」まで、Zone / Connection は「その値でよいか」から。担当が重ならないので、エラーがどちらのクラスの責任かで迷わない。</p>
+      <p><strong>構文（形）の検証と値（意味）の検証を分ける。</strong>Parser は「辞書の形になるか」まで、Zone / Connection は「その値でよいか」から。担当が重ならないので、エラーがどちらのクラスの責任かで迷わない。</p>
     </div>
   </section>
 
   <!-- ================= 1-3 ================= -->
   <section class="page" id="g1-3" data-nav="1-3 ゾーンを値として検証">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-3</span> ゾーンを値として検証 <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: ゾーン行の文字列 ── output: Zone インスタンス</p>
 
@@ -761,23 +798,23 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Zone</b><code>zone.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-head"><b>Zone</b><code>d2_zone.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>ゾーン1行分の値（名前・座標・役割・種別・色・収容数）を保持する不変データクラス。pydantic の <code>frozen=True, strict=True</code> ＋ <code>field_validator</code> で、値の検証を生成時に済ませる。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Parse</code> が<strong>ゾーン行1行につき1個</strong>生成する。マップファイルの行とインスタンスが1対1に対応する。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Parse</code>（生成元）／ <code>ZoneRole</code>・<code>ZoneType</code>（属性の型）／ <code>MapData</code>（最終的な保持先）／ フェーズ③の <code>Simulator</code>（<code>max_drone</code> を容量判定に使う）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parser</code> が<strong>ゾーン行1行につき1個</strong>生成する。マップファイルの行とインスタンスが1対1に対応する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Parser</code>（生成元）／ <code>ZoneRole</code>・<code>ZoneType</code>（属性の型）／ <code>MapData</code>（最終的な保持先）／ フェーズ③の <code>Simulator</code>（<code>max_drone</code> を容量判定に使う）。</td></tr>
           <tr><th>主な検証</th><td>名前が空でない・<code>-</code> なし・空白なし（validator）／ 座標が <code>int</code>（strict）／ <code>max_drone ≧ 1</code>（<code>Field(ge=1)</code>）。</td></tr>
         </table>
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>ZoneRole / ZoneType</b><code>zone.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-head"><b>ZoneRole / ZoneType</b><code>d2_zone.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>役割（START / HUB / END）と種別（NORMAL / PRIORITY / RESTRICTED / BLOCKED）を Enum で表す。文字列比較を型比較に置き換え、打ち間違いを型チェックで殺す。</td></tr>
-          <tr><th>インスタンス生成</th><td>Enum なので値は定義時に確定している。<code>Parse</code> が行頭の接頭辞（<code>start_hub</code> など）と <code>zone=</code> タグから対応する値を<strong>選んで</strong> Zone に渡す。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Zone</code>（属性として持たれる）／ フェーズ②の <code>Graph</code>（BLOCKED の除外・RESTRICTED のコスト2に使う予定）。</td></tr>
+          <tr><th>インスタンス生成</th><td>Enum なので値は定義時に確定している。<code>Parser</code> が行頭の接頭辞（<code>start_hub</code> など）と <code>zone=</code> タグから対応する値を<strong>選んで</strong> Zone に渡す。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>（属性として持たれる）／ フェーズ②の <code>Pathfinder</code>（BLOCKED の除外・RESTRICTED のコスト2に使う予定）。</td></tr>
         </table>
       </div>
     </div>
@@ -787,10 +824,10 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
         <tbody>
-          <tr><td>名前が空・<code>-</code> 入り・空白入り</td><td><code>ValidationError</code>（validator 内の <code>ValueError</code>）</td><td><code>ZoneError</code>（Parse が行番号を付与）</td><td rowspan="4"><code>fly_in()</code> が1行表示して exit 1</td></tr>
-          <tr><td>座標が整数でない</td><td><code>ValidationError</code>（strict 型違反）</td><td><code>ZoneError</code></td></tr>
-          <tr><td><code>max_drones</code> が0以下・整数でない</td><td><code>ValidationError</code>（<code>ge=1</code>）</td><td><code>ZoneError</code></td></tr>
-          <tr><td><code>zone=</code>／<code>color=</code> が未知の値</td><td><code>ValidationError</code>（Enum／パレット照合）</td><td><code>ZoneError</code></td></tr>
+          <tr><td>名前が空・<code>-</code> 入り・空白入り</td><td><code>ValidationError</code>（validator 内の <code>ValueError</code>）</td><td><code>ZoneError</code>（Parser が行番号を付与）</td><td rowspan="4"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>座標が整数でない</td><td><code>ValidationError</code>（strict 型違反）</td><td><code>ParseError</code></td></tr>
+          <tr><td><code>max_drones</code> が0以下・整数でない</td><td><code>ValidationError</code>（<code>ge=1</code>）</td><td><code>ParseError</code></td></tr>
+          <tr><td><code>zone=</code>／<code>color=</code> が未知の値</td><td><code>ValidationError</code>（Enum／パレット照合）</td><td><code>ParseError</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -803,7 +840,7 @@ simulator.py           … DeadlockError ─────────────
 
   <!-- ================= 1-4 ================= -->
   <section class="page" id="g1-4" data-nav="1-4 接続を値として検証">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-4</span> 接続を値として検証 <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: 接続行の文字列 ── output: Connection インスタンス</p>
 
@@ -811,13 +848,13 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Connection</b><code>connection.py</code><span class="impl part">validator を実装中</span></div>
+      <div class="cls-head"><b>Connection</b><code>d3_connection.py</code><span class="impl part">validator を実装中</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>2つのゾーンを結ぶ<strong>双方向の辺</strong>を表す不変データクラス。両端のゾーン名と <code>max_link_capacity</code> を保持し、生成時に形式を検証する。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Parse</code> が<strong>接続行1行につき1個</strong>生成する。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Parse</code>（生成元）／ <code>MapData</code>（保持先）／ フェーズ③の <code>Simulator</code>（<code>max_link_capacity</code> の判定と restricted の「接続上に1ターン滞在」に使う）。</td></tr>
-          <tr><th>知らないこと</th><td>両端のゾーン名が<strong>実在するか</strong>は検証しない。Connection 単体は他の行を知らないので、それは集合を持つ Parse の仕事（1-5）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parser</code> が<strong>接続行1行につき1個</strong>生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Parser</code>（生成元）／ <code>MapData</code>（保持先）／ フェーズ③の <code>Simulator</code>（<code>max_link_capacity</code> の判定と restricted の「接続上に1ターン滞在」に使う）。</td></tr>
+          <tr><th>知らないこと</th><td>両端のゾーン名が<strong>実在するか</strong>は検証しない。Connection 単体は他の行を知らないので、それは集合を持つ Parser の仕事（1-5）。</td></tr>
         </table>
       </div>
     </div>
@@ -827,22 +864,22 @@ simulator.py           … DeadlockError ─────────────
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>元の例外</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
         <tbody>
-          <tr><td><code>-</code> がない・3つ以上に分かれる</td><td><code>ValidationError</code></td><td><code>ConnectionError</code>（Parse が行番号を付与）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
-          <tr><td>端の名前が空（<code>-b</code> や <code>a-</code>）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td></tr>
-          <tr><td>自分自身への接続（<code>a-a</code>）</td><td><code>ValidationError</code></td><td><code>ConnectionError</code></td></tr>
+          <tr><td><code>-</code> がない・3つ以上に分かれる</td><td><code>ValidationError</code></td><td><code>ConnectionError</code>（Parser が行番号を付与）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
+          <tr><td>端の名前が空（<code>-b</code> や <code>a-</code>）</td><td><code>ValidationError</code></td><td><code>ParseError</code></td></tr>
+          <tr><td>自分自身への接続（<code>a-a</code>）</td><td><code>ValidationError</code></td><td><code>ParseError</code></td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>1インスタンスは1行分の知識しか持たない。</strong>行をまたぐ整合性（実在するか・重複していないか）は、全インスタンスの集合を持っている者＝Parse にしか判定できないので、そちらに置く。責任の境界を「持っている情報の範囲」で引く。</p>
+      <p><strong>1インスタンスは1行分の知識しか持たない。</strong>行をまたぐ整合性（実在するか・重複していないか）は、全インスタンスの集合を持っている者＝Parser にしか判定できないので、そちらに置く。責任の境界を「持っている情報の範囲」で引く。</p>
     </div>
   </section>
 
   <!-- ================= 1-5 ================= -->
   <section class="page" id="g1-5" data-nav="1-5 行をまたぐ検証">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-5</span> 行をまたぐ検証 <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: Zone／Connection の集合 ── output: MapData</p>
 
@@ -850,7 +887,7 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">突き合わせ検証は未実装</span></div>
+      <div class="cls-head"><b>Parser</b><code>p1_parser.py</code><span class="impl todo">突き合わせ検証は未実装</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>ゾーン名の集合・正規化済み接続の集合を持ち、重複と未定義参照を検出する。フェーズ①で唯一「全行を見渡せる」クラス。</td></tr>
@@ -859,12 +896,12 @@ simulator.py           … DeadlockError ─────────────
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>MapData</b><code>map_data.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-head"><b>MapData</b><code>d1_map_data.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>地図全体の<strong>不変スナップショット</strong>。<code>nb_drones</code>・<code>zones</code>（タプル）・<code>connections</code>（タプル）を保持する。フェーズ①の出口であり、②③④すべての入口になる。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Parse</code> が全行を読み終えて検査を通した後に<strong>1回だけ</strong>生成する。<code>frozen=True</code> なので以後は誰も変更できない。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>（保持する側）／ <code>Planner</code>・<code>Simulator</code>・<code>Renderer</code>（参照する側。全員が読み取り専用）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parser</code> が全行を読み終えて検査を通した後に<strong>1回だけ</strong>生成する。<code>frozen=True</code> なので以後は誰も変更できない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>（保持する側）／ <code>Planner</code>・<code>Simulator</code>・<code>Visualizer</code>（参照する側。全員が読み取り専用）。</td></tr>
         </table>
       </div>
     </div>
@@ -875,21 +912,21 @@ simulator.py           … DeadlockError ─────────────
         <thead><tr><th>起こりうること</th><th>検出方法</th><th>変換先</th><th>最終的な扱い</th></tr></thead>
         <tbody>
           <tr><td>ゾーン名の重複</td><td>名前集合への追加時に衝突</td><td><code>ZoneError</code>（2回目の行の行番号）</td><td rowspan="3"><code>fly_in()</code> が1行表示して exit 1</td></tr>
-          <tr><td>未定義ゾーンへの接続</td><td>接続の両端を名前集合と照合</td><td><code>ConnectionError</code></td></tr>
-          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> 含む）</td><td>正規化した接続集合への追加時に衝突</td><td><code>ConnectionError</code></td></tr>
+          <tr><td>未定義ゾーンへの接続</td><td>接続の両端を名前集合と照合</td><td><code>ParseError</code></td></tr>
+          <tr><td>接続の重複（<code>a-b</code> と <code>b-a</code> 含む）</td><td>正規化した接続集合への追加時に衝突</td><td><code>ParseError</code></td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p>検証は3層に分かれる。<strong>1行の中</strong>（Zone / Connection が生成時に）→ <strong>行と行の間</strong>（Parse がこのゴールで）→ <strong>全体の過不足</strong>（1-6）。各層は自分の層のことしか見ないので、テストも層ごとに独立して書ける。</p>
+      <p>検証は3層に分かれる。<strong>1行の中</strong>（Zone / Connection が生成時に）→ <strong>行と行の間</strong>（Parser がこのゴールで）→ <strong>全体の過不足</strong>（1-6）。各層は自分の層のことしか見ないので、テストも層ごとに独立して書ける。</p>
     </div>
   </section>
 
   <!-- ================= 1-6 ================= -->
   <section class="page" id="g1-6" data-nav="1-6 過不足の検証">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-6</span> 過不足の検証 <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: 読み終えた全体 ── output: MapData（完全であることの保証つき）</p>
 
@@ -897,7 +934,7 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Parse</b><code>parser.py</code><span class="impl todo">読了後検査は未実装</span></div>
+      <div class="cls-head"><b>Parser</b><code>p1_parser.py</code><span class="impl todo">読了後検査は未実装</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>読了後に「必要なものが揃っているか」をまとめて検査する。行単位の検証と違い、<strong>足りない</strong>ことのエラーには行番号が付けられないので、メッセージの形式もここだけ違う（ER ページ参照）。</td></tr>
@@ -906,10 +943,10 @@ simulator.py           … DeadlockError ─────────────
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>MapData</b><code>map_data.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-head"><b>MapData</b><code>d1_map_data.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>自身も最後の砦として <code>nb_drones ≧ 1</code> を <code>Field(ge=1)</code> で保証する。Parse の検査をすり抜けた0や負数は、MapData の生成時に <code>ValidationError</code> で止まる。</td></tr>
+          <tr><th>役割の大枠</th><td>自身も最後の砦として <code>nb_drones ≧ 1</code> を <code>Field(ge=1)</code> で保証する。Parser の検査をすり抜けた0や負数は、MapData の生成時に <code>ValidationError</code> で止まる。</td></tr>
         </table>
       </div>
     </div>
@@ -935,7 +972,7 @@ simulator.py           … DeadlockError ─────────────
 
   <!-- ================= 1-7 ================= -->
   <section class="page" id="g1-7" data-nav="1-7 エラーメッセージ">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
+    <p class="crumb">フェーズ① 入力の検証 ロードマップ ①</p>
     <h2><span class="gid">1-7</span> エラーメッセージ <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: 不正な行 ── output: 行番号＋原因のメッセージ／終了コード 1</p>
 
@@ -943,19 +980,19 @@ simulator.py           … DeadlockError ─────────────
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>ParseError / DroneError / ZoneError / ConnectionError</b><code>errors.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-head"><b>ParseError</b><code>errors.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>入力マップの不良を表す例外の階層。<code>ParseError</code> が親で、行の種類ごとに <code>DroneError</code>・<code>ZoneError</code>・<code>ConnectionError</code> が派生する。捕まえる側は親1つで受けられ、テストでは子の型で細かく assert できる。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Parse</code> の各検証メソッドの中で生成・送出される（pydantic の <code>ValidationError</code> を捕捉して変換する場合を含む）。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>・<code>MapData</code>（ValidationError の発生源）／ <code>Parse</code>（変換して行番号を付与）／ <code>fly_in()</code>（捕捉して表示）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Parser</code> の各検証メソッドの中で生成・送出される（pydantic の <code>ValidationError</code> を捕捉して変換する場合を含む）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>Connection</code>・<code>MapData</code>（ValidationError の発生源）／ <code>Parser</code>（変換して行番号を付与）／ <code>fly_in()</code>（捕捉して表示）。</td></tr>
         </table>
       </div>
     </div>
 
     <h3>変換の全ルール</h3>
     <figure>
-      <pre><code>zone.py / connection.py / map_data.py      parser.py                  fly_in.py
+      <pre><code>d2_zone.py / d3_connection.py / d1_map_data.py      p1_parser.py                  fly_in.py
 ValidationError               ──捕捉──▶   ParseError 系             ──捕捉──▶   print して
 「何が悪いか」                            「どの行か」を足す                      exit 1
 
@@ -979,56 +1016,22 @@ ValidationError               ──捕捉──▶   ParseError 系            
     </div>
   </section>
 
-  <!-- ================= 1-8 ================= -->
-  <section class="page" id="g1-8" data-nav="1-8 読み取り結果の表示">
-    <p class="crumb">フェーズ① 入力の検証 <a href="roadmap_fly-in.html#ch1">ロードマップ ①</a></p>
-    <h2><span class="gid">1-8</span> 読み取り結果の表示 <span class="impl todo">未実装</span></h2>
-    <p class="pg-note">input: MapData ── output: 機数・ゾーン数・接続数の要約</p>
-
-    <p>読み取った <code>MapData</code> の要約（機数・ゾーン数・接続数）を表示して、フェーズ①が正しく動いたことを<strong>目で確認できる</strong>ようにする。<code>maps/easy/01</code> で数が合えば完了。</p>
-
-    <h3>担当クラス</h3>
-    <div class="cls">
-      <div class="cls-head"><b>fly_in()</b><code>fly_in.py</code><span class="impl todo">未実装（暫定担当）</span></div>
-      <div class="cls-body">
-        <table class="kv">
-          <tr><th>役割の大枠</th><td>当面は <code>fly_in()</code> が <code>MapData</code> の件数を数えて表示する。フェーズ④で <code>Renderer</code> ができたら、表示の仕事はそちらへ移す。</td></tr>
-          <tr><th>関係するクラス</th><td><code>MapData</code>（読むだけ）／ 将来は <code>Renderer</code>（表示の最終的な担当）。</td></tr>
-        </table>
-      </div>
-    </div>
-
-    <h3>このゴールで起こりうるエラー</h3>
-    <div class="tw">
-      <table class="grid">
-        <thead><tr><th>起こりうること</th><th>例外</th><th>扱い</th></tr></thead>
-        <tbody>
-          <tr><td>パイプ先が先に閉じた（<code>| head</code> など）</td><td><code>BrokenPipeError</code></td><td><code>fly_in()</code> が握りつぶし、何も表示せず終了（ER ページ参照）</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="callout key">
-      <span class="lbl">設計思想</span>
-      <p><strong>フェーズごとに「目で見える貫通点」を作る。</strong>次のフェーズを書き始める前に、いま持っているデータを表示できるようにしておくと、以降のバグが「①のせいか②のせいか」で迷わなくなる。MapData の中身を疑わずに済む最初のチェックポイント。</p>
-    </div>
-  </section>
 
   <!-- ================= 2-1 ================= -->
   <section class="page" id="g2-1" data-nav="2-1 グラフに変換">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-1</span> グラフに変換 <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-1</span> グラフに変換 <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: MapData ── output: 隣接リスト dict[str, list[str]]</p>
 
     <p><code>MapData</code> を探索に向いた形＝隣接リストに変換する。<code>blocked</code> のゾーンと、そこへ繋がる接続はこの時点で取り除く。完了条件は「隣接リストに blocked が1つも含まれない」こと。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Pathfinder</b><code>p4_pathfinder.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>探索用のグラフ表現。隣接リストの構築・到達判定・BFS を持つ。networkx が使用禁止のため、グラフ操作はすべてこのクラスに自作で集める。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Planner</code>（または <code>fly_in()</code>）が <code>MapData</code> を渡して1回生成する。<code>MapData</code> は読むだけで、書き換えない。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Planner</code> が、経路を1本見つけるたびに<strong>その経路が使う容量を差し引いた <code>MapData</code></strong> から生成し直す（2-5 の反復収集）。渡された <code>MapData</code> は読むだけで、書き換えない。</td></tr>
           <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>（<code>ZoneType.BLOCKED</code> の除外、RESTRICTED のコスト判定に参照）／ <code>Planner</code>（利用者）。</td></tr>
         </table>
       </div>
@@ -1047,21 +1050,21 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>「地図の事実」（MapData）と「探索のための見え方」（Graph）を分ける。</strong>事実は1つ、見え方は目的の数だけ作れる。blocked を除くのは Graph の都合であって、MapData から消してしまうと可視化（4-2）が blocked を描けなくなる。</p>
+      <p><strong>「地図の事実」（MapData）と「探索のための見え方」（Pathfinder）を分ける。</strong>事実は1つ、見え方は目的の数だけ作れる。blocked を除くのは Pathfinder の都合であって、MapData から消してしまうと可視化（4-2）が blocked を描けなくなる。経路を1本確定するたびに見え方を作り直すのも、この「見え方は使い捨て」の考え方の延長。</p>
     </div>
   </section>
 
   <!-- ================= 2-2 ================= -->
   <section class="page" id="g2-2" data-nav="2-2 到達可能か判定">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-2</span> 到達可能か判定 <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-2</span> 到達可能か判定 <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 隣接リスト ── output: bool（start→end に道があるか）</p>
 
     <p>BFS で start から辿り、end に届くかを判定する。繋がっていないマップを「解なし」と<strong>探索の入口で</strong>判定できることが完了条件。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Pathfinder</b><code>p4_pathfinder.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>2-1 で作った隣接リストの上で BFS による到達判定を提供する。判定に失敗したら <code>UnreachableError</code> を送出する。</td></tr>
@@ -1089,25 +1092,25 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 2-3 ================= -->
   <section class="page" id="g2-3" data-nav="2-3 最短経路を1本">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-3</span> 最短経路を1本 <span class="impl todo">未実装</span></h2>
-    <p class="pg-note">input: 隣接リスト＋進入コスト ── output: Route(zones, cost)</p>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-3</span> 最短経路を1本 <span class="impl done">実装済み</span></h2>
+    <p class="pg-note">input: 隣接リスト＋進入コスト ── output: Route(locations, cost, width)</p>
 
     <p>BFS で最短経路を1本見つけ、<code>Route</code> として返す。restricted は進入に2ターンかかることをコストに反映する。<code>easy/01</code> の cost が手計算と一致すれば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Route</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Route</b><code>d4_plan.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>経路1本を表す不変データクラス。ゾーン名の並び <code>zones</code> と、1機目が到着するまでのターン数 <code>cost</code> を持つ（2-4 で <code>width</code> が加わる）。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Graph</code> の探索結果から <code>Planner</code> が生成する。生成後は変更しない（<code>frozen</code>）。</td></tr>
+          <tr><th>役割の大枠</th><td>経路1本を表す不変データクラス。<code>locations</code>（<strong>ゾーン名 → 接続名 → ゾーン名 → … → ゾーン名</strong> の交互の並び。偶数番目がゾーン、奇数番目が接続）と、1機目が到着するまでのターン数 <code>cost</code> を持つ（2-4 で <code>width</code> が加わる）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Pathfinder</code> の探索結果から <code>Planner</code> が生成する。生成後は変更しない（<code>frozen</code>）。</td></tr>
           <tr><th>関係するクラス</th><td><code>Plan</code>（保持先）／ <code>Simulator</code>（フェーズ③で読み取り専用に使う）。</td></tr>
         </table>
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>Graph</b><code>graph.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Pathfinder</b><code>p4_pathfinder.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>BFS 本体。<code>ZoneType.RESTRICTED</code> の進入コスト2を Zone から読み取り、探索に反映する。</td></tr>
@@ -1128,20 +1131,21 @@ ValidationError               ──捕捉──▶   ParseError 系            
     <div class="callout key">
       <span class="lbl">設計思想</span>
       <p><strong>探索の返り値も「検証済みの不変データ」にする。</strong>Route を後から書き換えられると、進行が経路をいじり始めて責任境界が壊れる（ロードマップ 05 の警告）。frozen にしておけば、その誘惑はコンパイル時に断てる。</p>
+      <p><strong>経路に接続名も含めるのは、restricted へ飛行中の「接続上の位置」を表すため。</strong>フェーズ③では <code>Drone</code> が <code>locations</code> の添字 <code>route_index</code> だけで現在地を表す（3-1）。ゾーンだけの並びだと、接続上に1ターン滞在する状態（3-7）を経路上の位置として表現できない。</p>
     </div>
   </section>
 
   <!-- ================= 2-4 ================= -->
   <section class="page" id="g2-4" data-nav="2-4 経路の太さを測る">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-4</span> 経路の太さを測る <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-4</span> 経路の太さを測る <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: Route ＋ MapData ── output: Route.width</p>
 
     <p>経路上の <code>max_drones</code> と <code>max_link_capacity</code> の最小値＝ボトルネック容量を <code>width</code> として持たせる。「この経路は同時に何機流せるか」の1数値。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Route</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Route</b><code>d4_plan.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td><code>width</code>（ボトルネック容量）を属性に加える。割り当ての見積り式（2-6）と理論下界（2-7）の材料。</td></tr>
@@ -1170,20 +1174,20 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 2-5 ================= -->
   <section class="page" id="g2-5" data-nav="2-5 複数の経路を集める">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-5</span> 複数の経路を集める <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-5</span> 複数の経路を集める <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 隣接リスト ── output: list[Route]（重なりの少ない順）</p>
 
     <p>最短経路を1本見つけたら、その経路の混みそうな部分を差し引いてもう一度探す——を繰り返し、<strong>互いに渋滞しにくい経路の組</strong>を集める（設計書アイデア1）。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Planner</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Planner</b><code>p2_planner.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>フェーズ②の処理クラス本体。Graph を使って経路を反復収集し、Route の一覧を作る。時刻の概念は一切持たない。</td></tr>
+          <tr><th>役割の大枠</th><td>フェーズ②の処理クラス本体。Pathfinder を使って経路を反復収集し、Route の一覧を作る。時刻の概念は一切持たない。</td></tr>
           <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>MapData</code> を渡して1回生成する。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Graph</code>（探索の道具。Planner が生成・所有）／ <code>Route</code>（生成物）／ <code>Plan</code>（2-6 での最終出力）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Pathfinder</code>（探索の道具。Planner が生成・所有）／ <code>Route</code>（生成物）／ <code>Plan</code>（2-6 での最終出力）。</td></tr>
         </table>
       </div>
     </div>
@@ -1206,25 +1210,25 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 2-6 ================= -->
   <section class="page" id="g2-6" data-nav="2-6 機を割り当てる">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-6</span> 機を割り当てる <span class="impl todo">未実装</span></h2>
-    <p class="pg-note">input: list[Route] ＋ nb_drones ── output: dict[int, int]（機ID→経路番号）</p>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-6</span> 機を割り当てる <span class="impl done">実装済み</span></h2>
+    <p class="pg-note">input: list[Route] ＋ nb_drones ── output: dict[int, Route]（機ID→その機が通る Route）</p>
 
     <p>1機ずつ「この経路に足したら何ターン目に着くか」を <code>finish = cost + ceil(n / width) - 1</code> で全経路について見積り、最小の経路へ割り当てる（レジ待ちの発想）。要件の例で5機が 4機:1機 に分かれれば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Plan</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Plan</b><code>d4_plan.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>フェーズ②の出口となる不変データクラス。<code>routes</code>（Route の一覧）と <code>assignment</code>（機ID→経路番号）を持ち、2-7 で <code>lower_bound</code> が加わる。</td></tr>
+          <tr><th>役割の大枠</th><td>フェーズ②の出口となる不変データクラス。<code>routes</code>（Route の一覧）と <code>assignment</code>（機ID→その機が通る <code>Route</code>）を持ち、2-7 で <code>lower_bound</code> が加わる。</td></tr>
           <tr><th>インスタンス生成</th><td><code>Planner</code> が割り当て完了時に1回生成する。以後は読み取り専用で、<code>Simulator</code> が書き換えることはない。</td></tr>
           <tr><th>関係するクラス</th><td><code>Route</code>（保持）／ <code>Simulator</code>（フェーズ③の入力）／ <code>Drone</code>（3-1 でこの割り当てから生成される）。</td></tr>
         </table>
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>Planner</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Planner</b><code>p2_planner.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>見積り式の計算と貪欲な割り当てを行う。式のチューニング（同点時のタイブレークなど）はすべてこのクラスに閉じる。</td></tr>
@@ -1251,19 +1255,19 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 2-7 ================= -->
   <section class="page" id="g2-7" data-nav="2-7 理論下界を出す">
-    <p class="crumb">フェーズ② 探索 <a href="roadmap_fly-in.html#ch2">ロードマップ ②</a></p>
-    <h2><span class="gid">2-7</span> 理論下界を出す <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ② 探索 ロードマップ ②</p>
+    <h2><span class="gid">2-7</span> 理論下界を出す <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: Plan ── output: lower_bound: int</p>
 
-    <p>「どんなに上手くやってもこれ未満のターン数にはならない」という下界を計算し、<code>Plan</code> に持たせる。要件の例で 4 になれば完了。</p>
+    <p>「どんなに上手くやってもこれ未満のターン数にはならない」という下界を計算し、<code>Plan</code> に持たせる。要件の例（5機・経路2本）で <strong>5</strong> になれば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Plan</b><code>planner.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Plan</b><code>d4_plan.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td><code>lower_bound</code> を属性に加える。値は Route の cost と width、機数から計算できるので、Plan 生成時に <code>Planner</code> が焼き込む。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Renderer</code>（4-3 で「実測−下界」の表示に使う唯一の利用者）。</td></tr>
+          <tr><th>役割の大枠</th><td><code>lower_bound</code> を属性に加える。経路1本に k 機を流すと最後の1機が着くのは <code>cost + ceil(k / width) - 1</code> ターン目なので、割り当て済みの各経路でこれを出し、最大値を取る。Plan 生成時に <code>Planner</code> が焼き込む。<br>要件の例では R1（cost=3, width=1）と R2（cost=4, width=1）の2本で、4ターン以内に運べるのは R1 で2機・R2 で1機の計3機。5機は5ターン未満にならないので、下界は 4 ではなく <strong>5</strong>。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Visualizer</code>（4-3 で「実測−下界」の表示に使う唯一の利用者）。</td></tr>
         </table>
       </div>
     </div>
@@ -1282,23 +1286,24 @@ ValidationError               ──捕捉──▶   ParseError 系            
     <div class="callout key">
       <span class="lbl">設計思想</span>
       <p><strong>物差しもデータとして運ぶ。</strong>下界は探索の副産物だが、使うのは出力（4-3）。フェーズをまたいで使う値は、グローバル変数ではなく出口のデータクラス（Plan）に載せて運ぶ。</p>
+      <p><strong>下界は「待ちゼロの理想値」であって、実測の予測値ではない。</strong>restricted で接続を占有する分や、予約待ち・容量待ちは一切含めていない。だから実測が下界を上回るのは正常で、下回ったときだけ異常（下界の式か、Simulator のルール違反）。</p>
     </div>
   </section>
 
   <!-- ================= 3-1 ================= -->
   <section class="page" id="g3-1" data-nav="3-1 機の状態を作る">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-1</span> 機の状態を作る <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-1</span> 機の状態を作る <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: Plan ── output: list[Drone]（全機 start・経路と位置つき）</p>
 
     <p><code>Plan</code> の割り当てから、1機ごとの状態オブジェクト <code>Drone</code> を作る。全機が start にいて、自分の経路と経路上の位置を知っている状態になれば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Drone</b><code>drone.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Drone</b><code>d6_drone.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>1機の現在状態を持つ<strong>プログラム中で唯一の可変データクラス</strong>。ID・割り当てられた Route・経路上の現在位置・restricted 移動の残りターンを持つ。</td></tr>
+          <tr><th>役割の大枠</th><td>1機の現在状態を持つ<strong>プログラム中で唯一の可変データクラス</strong>。ID・割り当てられた Route・経路上の現在位置 <code>route_index</code>（<code>Route.locations</code> の添字）を持つ。<strong>偶数ならゾーン上、奇数なら接続上（＝restricted へ飛行中・残り1ターン）</strong>を表すので、「残りターン」を別のフィールドでは持たない。</td></tr>
           <tr><th>インスタンス生成</th><td><code>Simulator</code> がシミュレーション開始時に <code>Plan</code> から <code>nb_drones</code> 機ぶん生成する。</td></tr>
           <tr><th>関係するクラス</th><td><code>Simulator</code>（所有し、毎ターン更新する唯一のクラス）／ <code>Route</code>（読み取り専用で参照）。</td></tr>
         </table>
@@ -1318,21 +1323,22 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>「変わるもの」を1クラスに隔離する。</strong>MapData も Plan も frozen なので、ターンを進めて変化するのは Drone（と占有表）だけ。状態のバグを疑うとき、見る場所が最初から限定されている。</p>
+      <p><strong>「変わるもの」を1クラスに隔離する。</strong>MapData も Plan も frozen なので、ターンを進めて変化するのは Drone（と 3-3 以降の可変データクラス）だけ。状態のバグを疑うとき、見る場所が最初から限定されている。</p>
+      <p><strong>位置と飛行中フラグを1つの整数で表す。</strong><code>route_index</code> の偶奇が「ゾーン上／接続上」を決めるので、「接続上なのに残り2ターン」のような矛盾した状態がそもそも作れない。<code>on_zone</code> / <code>cur_location</code> / <code>next_zone</code> / <code>is_arrived</code> は全部この1つの値から導く。</p>
     </div>
   </section>
 
   <!-- ================= 3-2 ================= -->
   <section class="page" id="g3-2" data-nav="3-2 1機を最後まで動かす">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-2</span> 1機を最後まで動かす <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-2</span> 1機を最後まで動かす <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: Drone 1機 ── output: ターンごとの移動リスト</p>
 
     <p>容量を考えなくてよい「1機だけ」の世界で、ターンループの骨格（進める→記録する→終了判定）を作る。<code>easy/01</code> が経路長どおりのターン数で終われば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Simulator</b><code>p3_simulator.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>フェーズ③の処理クラス本体。ターンループを回し、Drone を経路に沿って進め、移動を記録する。このゴールでは容量判定なしの最小構成。</td></tr>
@@ -1361,19 +1367,19 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 3-3 ================= -->
   <section class="page" id="g3-3" data-nav="3-3 占有表を持つ">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-3</span> 占有表を持つ <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-3</span> 占有表を持つ <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 全機の現在地 ── output: ゾーン名→機数／接続→機数</p>
 
     <p>「いまどのゾーン・接続に何機いるか」を数える占有表を作る。合計が常に「未到着の機数」と一致することが完了条件＝この表の不変条件。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator（内部の占有表）</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Occupancy</b><code>d7_occupancy.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>ゾーン名→機数、正規化済み接続→機数の辞書を保持し、移動のたびに増減させる。独立クラス（例: <code>Occupancy</code>）に切り出すかは実装時に判断するが、責任は「数を正しく数える」ことだけ。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>Simulator</code> がシミュレーション開始時に全機の初期位置から作る。</td></tr>
+          <tr><th>役割の大枠</th><td>ゾーン名→機数、正規化済み接続→機数の辞書 <code>counts</code> を保持し、<code>add</code> / <code>remove</code> で増減させる可変データクラス。責任は「<strong>いま実際にどこに何機いるか</strong>を正しく数える」ことだけで、ターン内の通過数（3-6）や予約席（3-7）は持たない。<code>Simulator</code> の内部辞書ではなく独立クラスにしたのは、3-6・3-7 で性質の違う数を同じ辞書に混ぜないため。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Simulator</code> がシミュレーション開始時に、全ゾーン・全接続を key にして全機の初期位置から作る。</td></tr>
           <tr><th>関係するクラス</th><td><code>Drone</code>（現在地の情報源）／ <code>Zone</code>・<code>Connection</code>（3-5・3-6 で上限値と突き合わせる相手）。</td></tr>
         </table>
       </div>
@@ -1397,18 +1403,19 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 3-4 ================= -->
   <section class="page" id="g3-4" data-nav="3-4 解放を先に行う">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-4</span> 解放を先に行う <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-4</span> 解放を先に行う <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 占有表 ── output: 同ターンの連鎖移動</p>
 
     <p>1ターンの処理を「着地 → <strong>解放</strong> → 移動 → 記録 → 判定」の順に固定する。出発する機の席を先に空けることで、一列に並んだ機が同じターンに全員前進できる。</p>
+    <p><strong>実装で変えた点：</strong>「解放」は独立した段にせず、「移動」の中に入れた。出発しそうな機の <code>Occupancy.remove</code> をまとめて先に行うと、その席に別の機が入ったあとで元の機が待機に回ったとき容量を超えてしまうため。代わりに <strong>end に近い機から順に判定し、出発が決まった瞬間に <code>remove</code> する</strong>。これで前の機が空けた席へ後ろの機が同じターンに入れる（<code>_process_turn</code> の並べ替え）。実際のターン処理は「①着地 <code>_move_from_connection</code> → ②解放＋③移動 <code>_move_from_zone</code> → ④記録 → ⑤判定」の順。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Simulator</b><code>p3_simulator.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>ターン処理の<strong>順序</strong>そのものがこのゴールの成果物。順序はメソッドの呼び出し順としてコードに固定し、コメントで要件（「出て行くドローンは同じターン内に容量を解放する」）と対応付ける。</td></tr>
+          <tr><th>役割の大枠</th><td>ターン処理の<strong>順序</strong>そのものがこのゴールの成果物。着地のループとゾーン移動のループを分け、ゾーン移動は end に近い順に判定する。要件「出て行くドローンは同じターン内に容量を解放する」は、出発が決まった機の <code>Occupancy.remove</code> をその場で行うことで満たす。</td></tr>
           <tr><th>関係するクラス</th><td>占有表（3-3）を更新する順番の話なので、新しい関係は増えない。</td></tr>
         </table>
       </div>
@@ -1419,7 +1426,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
         <tbody>
-          <tr><td>順序を誤って実装した</td><td><strong>例外としては現れない。</strong>「ターン数がほぼ倍になる」という性能の形で現れるため、完了条件のテスト（一列に並んだ機が同ターンに全員前進する）で検出する</td></tr>
+          <tr><td>順序を誤って実装した</td><td><strong>例外としては現れない。</strong>「ターン数がほぼ倍になる」という性能の形で現れるため、3-5 のテスト（一列に並んだ機が同ターンに全員前進する）で検出する。4-3 の「実測 − 下界」が倍近くなるのも手がかりになる</td></tr>
         </tbody>
       </table>
     </div>
@@ -1432,19 +1439,19 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 3-5 ================= -->
   <section class="page" id="g3-5" data-nav="3-5 ゾーン容量を守る">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-5</span> ゾーン容量を守る <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-5</span> ゾーン容量を守る <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: max_drones ── output: 超過しない移動</p>
 
-    <p>移動先ゾーンの占有数が <code>max_drones</code> に達していたら、その機を待機させる。start／end は容量無制限。<code>easy/03</code> が通り、容量超過が一度も起きなければ完了。</p>
+    <p>移動先ゾーンの占有数が <code>max_drones</code> に達していたら、その機を待機させる。start／end は容量無制限。<code>easy/03</code> が通り、容量超過が一度も起きず、かつ<strong>一列に並んだ機が同じターンに全員前進する</strong>（3-4 の順序が効いている）ことを確認できれば完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator ＋ Zone</b><code>simulator.py / zone.py</code><span class="impl todo">Simulator 側未実装</span></div>
+      <div class="cls-head"><b>Simulator ＋ Zone</b><code>p3_simulator.py / d2_zone.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>判定は Simulator が行うが、<strong>上限値と「無制限かどうか」は Zone が答える</strong>。Zone に <code>capacity</code>（START/END なら無限を返す）を持たせ、Simulator 側に role の分岐を書かせない。</td></tr>
-          <tr><th>関係するクラス</th><td>占有表（現在数）／ <code>Zone</code>（上限）／ <code>Drone</code>（待機の指示先）。</td></tr>
+          <tr><th>役割の大枠</th><td>判定は Simulator が行うが、<strong>上限値と「無制限かどうか」は Zone が答える</strong>。実装では <code>capacity</code> を足すのではなく、<code>d2_zone.py</code> の <code>_set_unlimited_capacity</code>（<code>model_validator(mode="before")</code>）が START / END の <code>max_drones</code> に <code>sys.maxsize</code> を焼き込む。Zone を作る経路がどこでも無制限になり、Simulator 側に role の分岐は書かない。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Occupancy</code>（現在数）／ <code>Zone</code>（上限）／ <code>Drone</code>（待機の指示先）。3-7 以降は <code>Reservation</code> の予約数も合算して空きを判定する。</td></tr>
         </table>
       </div>
     </div>
@@ -1468,19 +1475,19 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 3-6 ================= -->
   <section class="page" id="g3-6" data-nav="3-6 接続容量を守る">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-6</span> 接続容量を守る <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-6</span> 接続容量を守る <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: max_link_capacity ── output: 超過しない移動</p>
 
     <p>同じ接続を同じターンに通れる機数を <code>max_link_capacity</code> までに制限する。<code>a-b</code> と <code>b-a</code> は同じ接続なので、向きが逆でも合算で数える。要件の例で同時2機までしか通らなければ完了。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator ＋ Connection</b><code>simulator.py / connection.py</code><span class="impl todo">Simulator 側未実装</span></div>
+      <div class="cls-head"><b>LinkPassage ＋ Simulator ＋ Connection</b><code>d8_link_passage.py / p3_simulator.py / d3_connection.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>ターン内の接続ごとの通過数を占有表（3-3）で数え、<code>Connection</code> の上限と突き合わせる。1-4 で「a-b と b-a を同一視する正規化」を Connection に持たせたことが、ここで効いてくる。</td></tr>
-          <tr><th>関係するクラス</th><td>占有表／ <code>Connection</code>（上限と正規化キー）／ <code>Drone</code>。</td></tr>
+          <tr><th>役割の大枠</th><td>ターン内の接続ごとの通過数を <code>LinkPassage</code>（正規化キー→そのターンに通過した機数）で数え、<code>Connection</code> の上限と突き合わせる。<strong>占有表（3-3）では数えられない</strong>：通常の移動はゾーンからゾーンへ1ターンで通り抜けるので、ターンの終わりに接続上に誰も残らず、占有表の接続キーは 0 のまま。通過は「状態」ではなく「イベント」なので、<code>LinkPassage</code> は毎ターンの先頭で <code>reset</code> する。1-4 で「a-b と b-a を同一視する正規化」を Connection に持たせたことが、ここで効いてくる。</td></tr>
+          <tr><th>関係するクラス</th><td><code>LinkPassage</code>（ターン内の通過数）／ <code>Connection</code>（上限と正規化キー）／ <code>Drone</code>。</td></tr>
         </table>
       </div>
     </div>
@@ -1499,24 +1506,26 @@ ValidationError               ──捕捉──▶   ParseError 系            
     <div class="callout key">
       <span class="lbl">設計思想</span>
       <p><strong>正規化は入口で一度だけ。</strong>「a-b と b-a は同じ」という知識を Connection の生成時（フェーズ①）に済ませてあるので、進行では辞書のキーとして引くだけになる。同じ知識を2箇所に書かない。</p>
+      <p><strong>持ち越す状態と、ターンごとに捨てるイベントを同じ入れ物に入れない。</strong><code>Occupancy</code> はターンをまたいで持ち越すが、<code>LinkPassage</code> は毎ターン 0 に戻す。リセットの有無が違うものを1つの辞書に入れると、どちらかの不変条件が必ず壊れる。</p>
     </div>
   </section>
 
   <!-- ================= 3-7 ================= -->
   <section class="page" id="g3-7" data-nav="3-7 restricted の2ターン移動">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-7</span> restricted の2ターン移動 <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-7</span> restricted の2ターン移動 <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 経路上の restricted ── output: 接続上に1ターン滞在 → 次ターン必着</p>
 
     <p>restricted への移動は2ターンかかり、途中で止まれない。そこで<strong>出発前に「2ターン後の到着先の席」を予約できた場合だけ出発を許す</strong>（設計書アイデア4）。<code>medium/03</code> が通り、接続上での待機が起きなければ完了。</p>
+    <p><strong>空き判定の数え方：</strong>出発の判定では「いま到着先ゾーンにいる機は次のターンも残る」と見なして数える（<code>Occupancy</code> ＋ <code>Reservation</code> ＜ <code>max_drones</code>）。その機が次のターンに出ていくかは、さらに先のゾーンの状況で決まり、接続は両向きに通れるため判定が互いに待ち合う場合があって、出発の時点では確定できないから。多めに数える安全側の判定なので、待ちが増えることはあっても容量を超えることはない。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Simulator ＋ Drone ＋ ZoneType</b><code>simulator.py / drone.py / zone.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Reservation ＋ Simulator ＋ Drone ＋ ZoneType</b><code>d9_reservation.py / p3_simulator.py / d6_drone.py / d2_zone.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>Simulator が予約の判定と管理を行い、<code>Drone</code> が「接続上にいる・残り1ターン」という状態を持つ。<code>ZoneType.RESTRICTED</code>（フェーズ①で確定済み）が判定の入口。</td></tr>
-          <tr><th>関係するクラス</th><td>占有表（予約席の管理）／ <code>Connection</code>（滞在場所）／ ターン処理の「着地」ステップ（3-4 の順序の先頭）。</td></tr>
+          <tr><th>役割の大枠</th><td>予約席の数は <code>Reservation</code>（ゾーン名→予約されている席数。<code>reserve</code> / <code>release</code>）が持ち、Simulator が出発時に予約・着地時に解放する。<code>Drone</code> は「接続上にいる・残り1ターン」を <code>route_index</code> の奇数で表す（3-1）。<code>ZoneType.RESTRICTED</code>（フェーズ①で確定済み）が判定の入口。空き判定は <strong><code>Occupancy</code> の現在数 ＋ <code>Reservation</code> の予約数 ＜ <code>max_drones</code></strong> で行う。予約を占有表に混ぜると、飛行中の機が「接続上に1機」と「予約席に1機」で二重に数えられ、3-3 の不変条件が壊れる。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Reservation</code>（予約席）／ <code>Occupancy</code>（現在数。空き判定で合算する相手）／ <code>Connection</code>（滞在場所）／ ターン処理の「着地」ステップ（3-4 の順序の先頭。ここで <code>release</code> と <code>Occupancy.add</code> を同時に行う）。</td></tr>
         </table>
       </div>
     </div>
@@ -1528,6 +1537,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
         <tbody>
           <tr><td>2ターン後の席が予約できない</td><td><strong>正常系。</strong>出発せず待機する。「飛び込んでから困る」状況を出発時点で排除するのがこの方式の狙い</td></tr>
           <tr><td>接続上で待機が発生した</td><td>予約方式のバグ（起きないはずの状態）。防衛チェックで即落とす（internal error）</td></tr>
+          <tr><td><code>Reservation</code> の合計が接続上の機数と合わない</td><td>予約の付け忘れ・解放し忘れ＝進行のバグ。3-3 と同じく毎ターン末尾の防衛チェックで即落とす（internal error）。不変条件：<strong>予約席の合計 == 接続上にいる機数</strong>（<code>route_index</code> が奇数の機の数）</td></tr>
         </tbody>
       </table>
     </div>
@@ -1540,28 +1550,29 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 3-8 ================= -->
   <section class="page" id="g3-8" data-nav="3-8 終了とデッドロック検出">
-    <p class="crumb">フェーズ③ 進行 <a href="roadmap_fly-in.html#ch3">ロードマップ ③</a></p>
-    <h2><span class="gid">3-8</span> 終了とデッドロック検出 <span class="impl todo">未実装</span></h2>
+    <p class="crumb">フェーズ③ 進行 ロードマップ ③</p>
+    <h2><span class="gid">3-8</span> 終了とデッドロック検出 <span class="impl done">実装済み</span></h2>
     <p class="pg-note">input: 全機の状態 ── output: SimulationResult</p>
 
-    <p>全機が end に到達したらループを終え、結果を <code>SimulationResult</code> として返す。逆に、誰も動けないターンが続いたら<strong>無限ループせず停止して報告する</strong>。全マップで必ず終了することが完了条件。</p>
+    <p>全機が end に到達したらループを終え、結果を <code>SimulationResult</code> として返す。逆に、1機も動けないターンが出たら<strong>無限ループせず停止して報告する</strong>。全マップで必ず終了することが完了条件。</p>
+    <p><strong>抜け方は2通りだけにする：</strong>ループを抜けるのは「全機が end に到達」か「そのターンの <code>Turn.moves</code> が0件」のどちらかで、<strong>安全上限ターン数は持たない</strong>。<code>route_index</code> は増えるだけで <code>len(route.locations) - 1</code> で頭打ちになるので、1機でも動いたターンは全機の <code>route_index</code> の合計が必ず増える。合計には上限があるから、動き続ける限りいつか全機が end に着く。逆に1機も動けないターンは盤面が変わらず、次のターンも同じ結果になる。この2つで終わり方は尽きている。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Turn / Move / SimulationResult</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Turn / Move / SimulationResult</b><code>d5_simulation_result.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
           <tr><th>役割の大枠</th><td>フェーズ③の出口となるデータクラス群。<code>Move</code>（1機の1移動）→ <code>Turn</code>（1ターンの移動の束）→ <code>SimulationResult</code>（全ターンの履歴＋<code>total_turns</code>）の入れ子。<strong>追記のみ</strong>で構築され、完成後は読み取り専用。</td></tr>
           <tr><th>インスタンス生成</th><td><code>Simulator</code> がターンごとに Turn を追記し、終了時に Result へ束ねて <code>fly_in()</code> に返す。標準出力にはまだ書かない。</td></tr>
-          <tr><th>関係するクラス</th><td><code>Renderer</code>（フェーズ④の入力。4-1〜4-3 すべての材料になる）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Renderer</code>（4-1 の材料）／ <code>Visualizer</code>（4-2・4-3 の材料）。どちらもフェーズ④の入力。</td></tr>
         </table>
       </div>
     </div>
     <div class="cls">
-      <div class="cls-head"><b>Simulator</b><code>simulator.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Simulator</b><code>p3_simulator.py</code><span class="impl done">実装済み</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>終了判定とデッドロック検出。「誰も動けないターンが2回続いたら」停止し、<code>DeadlockError</code> を送出する（将来は再計画へのフォールバックも検討）。保険として上限ターン数も持つ。</td></tr>
+          <tr><th>役割の大枠</th><td>終了判定とデッドロック検出。<code>Turn.moves</code> が0件のターンで <code>DeadlockError</code> を送出する（将来は再計画へのフォールバックも検討）。上限ターン数の保険は持たない。</td></tr>
         </table>
       </div>
     </div>
@@ -1571,8 +1582,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>例外</th><th>最終的な扱い</th></tr></thead>
         <tbody>
-          <tr><td>デッドロック（全機停止が連続）</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td><code>fly_in()</code> が <code>Error: deadlock at turn N</code> を表示して exit 1</td></tr>
-          <tr><td>安全上限ターン数を超過</td><td><code>DeadlockError</code> <span class="impl plan">計画</span></td><td>同上。無限ループの最終保険</td></tr>
+          <tr><td>デッドロック（1機も動けないターン）</td><td><code>DeadlockError</code> <span class="impl done">実装済み</span></td><td><code>fly_in()</code> が <code>Error: deadlock at turn N</code> を表示して exit 1</td></tr>
         </tbody>
       </table>
     </div>
@@ -1585,7 +1595,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 4-1 ================= -->
   <section class="page" id="g4-1" data-nav="4-1 規定形式で出力">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-1</span> 規定形式で出力 <span class="impl todo">未実装</span></h2>
     <p class="pg-note">input: SimulationResult ── output: D1-roof1 D2-corridorA の行（1ターン=1行）</p>
 
@@ -1593,12 +1603,12 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Renderer</b><code>p5_renderer.py</code><span class="impl todo">未実装</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>フェーズ④の処理クラス。「計算結果を人（と採点者）に見せる」仕事をすべて束ねる。このゴールでは規定書式のテキスト変換。同じ Result から、規定出力（4-1）・色付き可視化（4-2）・指標（4-3）の3つの表現を作る。</td></tr>
-          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>SimulationResult</code> と <code>MapData</code> を渡して1回生成する。</td></tr>
-          <tr><th>関係するクラス</th><td><code>SimulationResult</code>・<code>Turn</code>・<code>Move</code>（読むだけ）／ <code>MapData</code>（4-2 で座標と色に使う）。逆方向の関係はない——Renderer が Simulator を呼ぶことはない。</td></tr>
+          <tr><th>役割の大枠</th><td>フェーズ④の処理クラス。<code>SimulationResult</code> を課題規定の書式のテキストに変換して標準出力へ書く<strong>だけ</strong>を担う。色は付けない（色付きの表現は 4-2 の <code>Visualizer</code> が GUI で担う）。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が <code>SimulationResult</code> を渡して1回生成する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>SimulationResult</code>・<code>Turn</code>・<code>Move</code>（読むだけ）。逆方向の関係はない——Renderer が Simulator を呼ぶことはない。<code>Visualizer</code> とも互いに知らない。</td></tr>
         </table>
       </div>
     </div>
@@ -1621,55 +1631,116 @@ ValidationError               ──捕捉──▶   ParseError 系            
   </section>
 
   <!-- ================= 4-2 ================= -->
-  <section class="page" id="g4-2" data-nav="4-2 端末カラーで可視化">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
-    <h2><span class="gid">4-2</span> 端末カラーで可視化 <span class="impl todo">未実装</span></h2>
-    <p class="pg-note">input: SimulationResult ＋ MapData ── output: ターンごとの色付きゾーン表示（必須要件）</p>
+  <section class="page" id="g4-2" data-nav="4-2 GUI で可視化">
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
+    <h2><span class="gid">4-2</span> GUI で可視化 <span class="impl part">一部実装</span></h2>
+    <p class="pg-note">input: SimulationResult ＋ MapData ── output: pygame のウィンドウ（ゾーン・接続・ターンごとのドローン位置）</p>
 
-    <p>ANSI エスケープでターンごとの盤面を色付き表示する。マップの <code>color=</code> 指定が反映されれば完了。GUI は作らない。</p>
+    <p>pygame のウィンドウに、ゾーンを座標どおりに <code>color=</code> の色で描き、接続を線で結び、ターンごとにドローンの位置を動かして見せる。マップの <code>color=</code> 指定が GUI に反映されれば完了。端末の出力（4-1）には色を付けない。</p>
+    <p>課題（要件07）は「色付きの端末出力」と「GUI」のどちらか一方を必須にしている。本設計は GUI を選ぶ（2026-09-18 決定）。</p>
+    <p><strong>2026-09-22 時点の進み具合：</strong>盤面（接続の線・種別ごとの図形・ゾーン名）までは動く。ターンごとのドローンの再生（<code>_draw_drones</code>）と指標（4-3）は未実装。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Visualizer</b><code>p6_visualizer.py</code><span class="impl part">盤面まで実装</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>ANSI 色コードの知識（カラーパレットとの対応表）を持つ唯一のクラス。<code>MapData</code> の座標・<code>color=</code>・<code>ZoneType</code> を使って盤面を描く。</td></tr>
-          <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>（座標・色・種別）／ <code>SimulationResult</code>（各ターンの機の位置）。色名の妥当性はフェーズ①で検証済みなので、ここでは対応表を引くだけ。</td></tr>
+          <tr><th>役割の大枠</th><td>フェーズ④の処理クラス。ウィンドウ・イベントループ・毎コマの描画順（接続の線 → ゾーン画像 → ドローン → 指標）を持つ<strong>唯一の</strong>クラス。配置の計算は <code>Layouter</code> に、ゾーン画像の作成は <code>ZonePainter</code> に任せ、自分は <code>Layout</code> の位置に線や画像を置くだけ。<code>SimulationResult</code> の各ターンの <code>Move</code> を1ターンずつ再生してドローンを動かす（未実装）。restricted へ飛行中のドローン（<code>dest</code> が接続名）は接続の中間に描く。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>fly_in()</code> が、<code>Renderer</code> が規定ログを出し終えた後に1回生成する。ウィンドウが閉じられたら戻る。<code>run()</code> の中で <code>Layouter</code> と <code>ZonePainter</code> を自分で生成する（Planner が Pathfinder を内部で生成するのと同じ関係）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>・<code>Connection</code>（描く対象）／ <code>Layout</code>（位置と半径。読むだけ）／ <code>SimulationResult</code>（各ターンの移動）／ <code>Plan</code>（4-3 の <code>lower_bound</code>）。<code>Renderer</code> とは互いに知らない。</td></tr>
+          <tr><th>ウィンドウ</th><td>ディスプレイと同じ大きさの<strong>枠なしウィンドウ</strong>（<code>pygame.NOFRAME</code>）。×ボタンが無いので <strong>Esc キー</strong>で閉じる。<code>pygame.FULLSCREEN</code> は macOS で別のデスクトップに開かれて見えないことがあったため不採用（2026-09-22）。</td></tr>
+          <tr><th>使うライブラリ</th><td>pygame（<code>pyproject.toml</code> の依存に追加し、<code>make install</code> で入れる）。課題が禁止しているのはグラフ処理のライブラリ（networkx 等）だけで、描画ライブラリは対象外。pygame 2.6.1 は Python 3.14 で文字描画（<code>pygame.font</code>）が壊れるため、<code>requires-python = "&gt;=3.10,&lt;3.14"</code> で 3.13 以下に固定する（提出できるのは <code>.toml</code>・<code>Makefile</code>・<code>.py</code> だけなので <code>.python-version</code> は使わない）。</td></tr>
         </table>
       </div>
     </div>
+
+    <div class="cls">
+      <div class="cls-head"><b>Layouter</b><code>p7_layouter.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>マップ座標（整数。原点や範囲はマップ次第）を、ウィンドウの大きさに合わせて拡大・平行移動し、隣り合うゾーン同士が重ならない半径を決めて <code>Layout</code> にまとめる。公開メソッドは <code>layout()</code> の1つだけ。描画はしないし pygame も import しない。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Visualizer.run()</code> がウィンドウを開いて実際の大きさが分かった直後に1回生成し、<code>layout()</code> を1回呼ぶ。ウィンドウの大きさは開いた後に変わらないので、配置も1回で確定する。</td></tr>
+          <tr><th>関係するクラス</th><td><code>MapData</code>・<code>Zone</code>（座標。読むだけ）／ <code>Layout</code>（作る側）。</td></tr>
+          <tr><th>決め方</th><td>倍率＝横と縦それぞれの「余白 50px を引いたウィンドウ幅 ÷ マップ幅」の小さい方（縦横比を崩さない）。半径＝一番近いゾーン同士の距離 × 0.4（最小 8px・最大 40px）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="cls">
+      <div class="cls-head"><b>ZonePainter</b><code>p8_zone_painter.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>ゾーン1つ分の画像（<code>pygame.Surface</code>）を作る。<code>ZoneRole</code>／<code>ZoneType</code> で形を変え（START/END＝角の丸い四角、RESTRICTED＝二重丸、BLOCKED＝暗い丸に×印、それ以外＝丸）、縁取りを付け、ゾーン名を <code>_</code> で改行して中に収まる一番大きい文字で書く。公開メソッドは <code>paint()</code> の1つだけで、1度作った画像はゾーン名ごとに取っておいて使い回す。ウィンドウには描かない。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Visualizer.run()</code> が <code>pygame.init()</code> の後に1回生成する（フォントの読み込みに <code>pygame.init()</code> が要るので、<code>Visualizer.__init__</code> では作れない）。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Zone</code>・<code>ZoneRole</code>・<code>ZoneType</code>（読むだけ）。<code>MapData</code> や <code>Layout</code> は知らない——半径は引数で受け取る。</td></tr>
+          <tr><th>縁をなめらかにする方法</th><td>4倍の大きさの透明な画用紙に描いてから <code>pygame.transform.smoothscale</code> で 1/4 に縮小する（スーパーサンプリング）。丸・四角・×印のどの形にも効く。倍率は 4 を超えても見た目は変わらず処理だけ増えるので 4 にした。</td></tr>
+          <tr><th>色</th><td><code>color=</code> の名前が <code>pygame.colordict.THECOLORS</code> に有れば <code>pygame.Color(名前)</code>、無ければ灰色 (128,128,128)。文字色は背景の明るさ（0.299R＋0.587G＋0.114B が 150 を超えるか）で黒／白を切り替える。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="cls">
+      <div class="cls-head"><b>Layout</b><code>d10_layout.py</code><span class="impl done">実装済み</span></div>
+      <div class="cls-body">
+        <table class="kv">
+          <tr><th>役割の大枠</th><td>データクラス。ウィンドウの大きさ（<code>width</code>・<code>height</code>）・ゾーン名→ウィンドウ上の位置（<code>positions</code>）・ゾーンの半径（<code>radius</code>）の4つを持つ。<code>frozen=True</code> で、ウィンドウが閉じるまで変わらない。</td></tr>
+          <tr><th>インスタンス生成</th><td><code>Layouter.layout()</code> が1回だけ作る。</td></tr>
+          <tr><th>関係するクラス</th><td><code>Layouter</code>（作る側）／ <code>Visualizer</code>（読む側。線の端点・画像の中心・これから作るドローンの位置に使う）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>1クラスを 3クラス＋1データに分けた理由（2026-09-22）</h3>
+    <p>盤面の描画まで作った時点で、<code>Visualizer</code> 1クラスが「ウィンドウを動かす」「配置を計算する」「ゾーンの絵を作る」の3つの仕事を持ち、位置の辞書と半径をメソッド間で引数として回していた。これを分けた。</p>
+    <ul>
+      <li><strong>処理とデータを分ける（00 の思想 1）</strong>：位置と半径は「計算結果」というデータなので <code>Layout</code> に切り出す。<code>Layouter</code> が作り、<code>Visualizer</code> と（次に作る）ドローン描画が読むだけ、という向きが固定される</li>
+      <li><strong>配置は1回でよい</strong>：分ける前は毎コマ位置と半径を計算し直していた。ウィンドウの大きさは開いた後に変わらないので、<code>run()</code> の最初に1回 <code>Layouter</code> を呼べば済む</li>
+      <li><strong>pygame を知る範囲を狭める</strong>：<code>Layouter</code> は pygame を import しない純粋な計算なので、ウィンドウ無しで確かめられる。pygame に触るのは <code>Visualizer</code>（ウィンドウ・イベント）と <code>ZonePainter</code>（図形・文字）だけ</li>
+      <li><strong>症状と直す場所が1対1</strong>：「ゾーンが重なる／端に寄る → Layouter」「形・色・文字がおかしい → ZonePainter」「ウィンドウが出ない・閉じない → Visualizer」</li>
+      <li>名前は既存の規則どおり：処理クラスは <code>p7_</code>／<code>p8_</code> で <code>-er</code> 終わり、データクラスは <code>d10_</code></li>
+    </ul>
+
+    <h3>Renderer と別クラスにする理由</h3>
+    <ul>
+      <li>ウィンドウ・現在のターン番号・フレームのタイマーといった <strong>GUI だけが持つ状態</strong>がある。規定ログを書くだけの Renderer に同居させると、1クラスが2つの責務を持つ</li>
+      <li>GUI を開けない環境（ディスプレイが無い等）でも、規定ログ（4-1）は影響を受けずに出せる</li>
+      <li>「ログの書式崩れ → Renderer」「GUI の表示崩れ → Visualizer」と、症状と直す場所が1対1になる（4-6）</li>
+    </ul>
 
     <h3>このゴールで起こりうるエラー</h3>
     <div class="tw">
       <table class="grid">
         <thead><tr><th>起こりうること</th><th>扱い</th></tr></thead>
         <tbody>
-          <tr><td>端末が色に対応しない／<code>NO_COLOR</code>／リダイレクト先がファイル</td><td><strong>エラーにしない。</strong>色を落として同じ内容を出力する（グレースフルデグラデーション）</td></tr>
-          <tr><td>未知の <code>color=</code> 値に出会う</td><td>起きない（①で拒否済み）。起きたら internal error</td></tr>
+          <tr><td>GUI を開けない（ディスプレイが無い・SSH 越し等）</td><td><strong>失敗として扱う。</strong><code>Visualizer.run()</code> が <code>pygame.display.set_mode</code> の <code>pygame.error</code> を <code>VisualizerError</code> に投げ直し、<code>fly_in()</code> が捕捉して1行のメッセージ＋終了コード 1。規定ログ（4-1）は GUI より先に出し終わっているので残る</td></tr>
+          <tr><td>未知の <code>color=</code> 値に出会う（例: <code>color=rainbow</code>）</td><td>課題文は「1単語の文字列なら何でもよい・決まった色の一覧はない」としているので、Parser は拒否しない。<code>ZonePainter</code> が <code>pygame.colordict.THECOLORS</code> に無い名前と判定したときは <strong>灰色で代わりに描く</strong></td></tr>
+          <tr><td>文字が描けない（Python 3.14 の pygame 2.6.1 は <code>pygame.font</code> の読み込みで落ちる）</td><td>実行時ではなく環境の問題として扱う。<code>pyproject.toml</code> の <code>requires-python</code> で 3.14 を範囲外にし、<code>make install</code>（<code>uv sync</code>）に 3.13 の <code>.venv</code> を作らせる。コード側では対処しない</td></tr>
+          <tr><td>ウィンドウを閉じられた（Esc キー）</td><td>正常終了。途中のターンで閉じても同じ</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>環境の差はエラーではなく品質の段階。</strong>色が出ない端末は「壊れた入力」ではないので、例外ではなく機能を落として応える。エラーにするのは「続行できないもの」だけ、という基準の実例。</p>
+      <p><strong>必須の出力が欠けたら失敗と報告する。</strong>可視化は課題の必須要件（VII.1）で、本設計はそれを GUI で満たすと決めた。GUI が開けなければ必須の出力が1つ欠けるので、終了コード 1 で知らせる。一方、知らない色名は課題文が許している入力なので、止めずに灰色で描く。規定ログを GUI より先に出し切るのは、GUI が失敗しても提出物の本体（4-1）は必ず残すため。</p>
+      <p>当初は「規定ログは出力済みなので終了コード 0」とする案だったが、2026-09-18 に 1 へ変更した。理由：①必須の可視化が欠けた状態を成功と報告しない、②全例外を終了コード 1 に揃えられ <code>fly_in()</code> に特別扱いが要らない、③4-6 の一括計測は「GUI を開くかどうかの引数」で別に解決しており、0 にする必要がない。</p>
     </div>
   </section>
 
   <!-- ================= 4-3 ================= -->
   <section class="page" id="g4-3" data-nav="4-3 指標を表示">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-3</span> 指標を表示 <span class="impl todo">未実装</span></h2>
-    <p class="pg-note">input: SimulationResult ＋ lower_bound ── output: 合計ターン・下界との差・ターンあたり移動数</p>
+    <p class="pg-note">input: SimulationResult ＋ lower_bound ── output: GUI の画面内に 合計ターン・下界との差・ターンあたり移動数</p>
 
-    <p>実測の合計ターン数と、フェーズ②が置いていった理論下界（2-7）を並べて表示する。「実測 − 下界」がそのまま改善の余地になる。</p>
+    <p>実測の合計ターン数と、フェーズ②が置いていった理論下界（2-7）を並べて表示する。「実測 − 下界」がそのまま改善の余地になる。表示先は <strong>GUI の画面内</strong>。標準出力は規定ログ（4-1）だけにして、要件06の出力例との一致を崩さない。</p>
 
     <h3>担当クラス</h3>
     <div class="cls">
-      <div class="cls-head"><b>Renderer</b><code>renderer.py</code><span class="impl todo">未実装</span></div>
+      <div class="cls-head"><b>Visualizer</b><code>p6_visualizer.py</code><span class="impl todo">未実装</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>指標の計算といっても引き算と割り算だけなので、Renderer 内で完結させる。新しいクラスは増やさない。</td></tr>
+          <tr><th>役割の大枠</th><td>「実測 − 下界」の引き算と「移動数 ÷ ターン数」の割り算は Visualizer の中で行う。<strong>これは「表示するクラスは計算しない」（4-1）の意図的な例外</strong>：2つの完成品（<code>Plan.lower_bound</code> と <code>SimulationResult.total_turns</code>）を並べて見せるための算術であって、新しい事実を作る計算ではない。引き算のためにデータクラスを1つ増やすほうが「不要なクラスを作らない」に反する。</td></tr>
           <tr><th>関係するクラス</th><td><code>SimulationResult</code>（<code>total_turns</code>）／ <code>Plan</code>（<code>lower_bound</code>）。フェーズ②と③の成果物がここで初めて出会う。</td></tr>
         </table>
       </div>
@@ -1694,7 +1765,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 4-4 ================= -->
   <section class="page" id="g4-4" data-nav="4-4 例外を1箇所で処理">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-4</span> 例外を1箇所で処理 <span class="impl part">一部実装</span></h2>
     <p class="pg-note">input: 各層が投げる例外 ── output: メッセージ＋終了コード 1</p>
 
@@ -1705,7 +1776,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
       <div class="cls-head"><b>fly_in()</b><code>fly_in.py</code><span class="impl part">try/except の骨組みのみ</span></div>
       <div class="cls-body">
         <table class="kv">
-          <tr><th>役割の大枠</th><td>エントリポイント。<strong>全処理クラス（Parse / Planner / Simulator / Renderer）を生成する唯一の場所</strong>であり、全例外を捕捉する唯一の場所。処理の中身は一切持たず、「生成して、順に呼んで、失敗したら報告する」だけ。</td></tr>
+          <tr><th>役割の大枠</th><td>エントリポイント。<strong>全処理クラス（Parser / Planner / Simulator / Renderer / Visualizer）を生成する唯一の場所</strong>であり、全例外を捕捉する唯一の場所。処理の中身は一切持たず、「生成して、順に呼んで、失敗したら報告する」だけ。</td></tr>
           <tr><th>インスタンス生成</th><td>関数なので生成されない。<code>__main__</code> から引数チェックを通って1回呼ばれる。</td></tr>
           <tr><th>関係するクラス</th><td>すべての処理クラス（生成元として）／ すべての例外クラス（捕捉先として）。相関図（00 ページ）の中心。</td></tr>
         </table>
@@ -1716,18 +1787,25 @@ ValidationError               ──捕捉──▶   ParseError 系            
     <figure>
       <pre><code>def fly_in(map_path: str) -> int:
     try:
-        map_data = Parse(map_path).map_data     # ①
-        plan     = Planner(map_data).plan()     # ②
-        result   = Simulator(map_data, plan).run()   # ③
-        Renderer(result, map_data).render()     # ④
+        map_data = Parser(map_path).parse_map_data()   # ①
+        plan     = Planner(map_data).plan()            # ②
+        result   = Simulator(map_data, plan).simulate() # ③
+        Renderer(result).render()                      # ④ 規定ログ
+        Visualizer(map_data, plan, result).run()       # ④ GUI
+    except FileNotFoundError as e:   # ファイルが開けない
+        print(f"Error: {e}");  return 1
+    except UnicodeDecodeError as e:  # UTF-8 として読めない
+        print(f"Error: {e}");  return 1
     except ParseError as e:          # 入力の不良
         print(f"Error: {e}");  return 1
-    except UnreachableError as e:    # 解なし          [計画]
+    except UnreachableError as e:    # 解なし
         print(f"Error: {e}");  return 1
     except DeadlockError as e:       # こう着          [計画]
         print(f"Error: {e}");  return 1
     except BrokenPipeError:          # パイプ切れ: 沈黙
         return 1
+    except VisualizerError as e:     # GUI を開けない  [計画]
+        print(f"Error: {e}");  return 1
     except KeyboardInterrupt:        # Ctrl-C: 沈黙    [計画]
         return 130
     except Exception as e:           # 想定外＝バグ
@@ -1744,7 +1822,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 4-5 ================= -->
   <section class="page" id="g4-5" data-nav="4-5 lint を通す">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-5</span> lint を通す <span class="impl none">クラス追加なし</span></h2>
     <p class="pg-note">input: 全ソース ── output: make lint エラー0（flake8 ＋ mypy）</p>
 
@@ -1775,7 +1853,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
   <!-- ================= 4-6 ================= -->
   <section class="page" id="g4-6" data-nav="4-6 性能を測る">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-6</span> 性能を測る <span class="impl none">クラス追加なし</span></h2>
     <p class="pg-note">input: 配布マップ9本 ── output: ターン数の一覧表（easy&lt;10 / medium 10–30 / hard&lt;60）</p>
 
@@ -1783,7 +1861,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
     <h3>クラス設計との関係</h3>
     <ul class="plain">
-      <li>計測スクリプトは <code>fly_in()</code> を関数として呼ぶだけで書ける——<strong>戻り値が終了コード、出力が Renderer 経由</strong>という分離をしてきたおかげで、subprocess に頼らずループで回せる</li>
+      <li>計測スクリプトは <code>fly_in()</code> を関数として呼ぶだけで書ける——<strong>戻り値が終了コード、出力が Renderer 経由</strong>という分離をしてきたおかげで、subprocess に頼らずループで回せる。ただし計測中にマップの数だけウィンドウが開かないよう、<code>fly_in()</code> に GUI を開くかどうかの引数を持たせる [計画]</li>
       <li>目標を超えたマップは 4-3 の指標（実測−下界）を見て、2-6 の見積り式を調整する。<strong>直す場所は Planner だけ</strong>で、Simulator には触らない</li>
     </ul>
 
@@ -1800,13 +1878,13 @@ ValidationError               ──捕捉──▶   ParseError 系            
 
     <div class="callout key">
       <span class="lbl">設計思想</span>
-      <p><strong>性能の改善は1クラスに閉じる。</strong>「ターン数が悪い→ Planner の式」「ルール違反→ Simulator」「表示崩れ→ Renderer」。症状と直す場所が1対1に対応するのが、フェーズ分割の最大の配当。</p>
+      <p><strong>性能の改善は1クラスに閉じる。</strong>「ターン数が悪い→ Planner の式」「ルール違反→ Simulator」「ログの書式崩れ→ Renderer」「GUI の表示崩れ→ Visualizer」。症状と直す場所が1対1に対応するのが、フェーズ分割の最大の配当。</p>
     </div>
   </section>
 
   <!-- ================= 4-7 ================= -->
   <section class="page" id="g4-7" data-nav="4-7 提出物を揃える">
-    <p class="crumb">フェーズ④ 最終 <a href="roadmap_fly-in.html#ch4">ロードマップ ④</a></p>
+    <p class="crumb">フェーズ④ 最終 ロードマップ ④</p>
     <h2><span class="gid">4-7</span> 提出物を揃える <span class="impl none">クラス追加なし</span></h2>
     <p class="pg-note">input: リポジトリ ── output: README.md（英語）・Makefile・.gitignore</p>
 
@@ -1816,7 +1894,7 @@ ValidationError               ──捕捉──▶   ParseError 系            
     <ul class="plain">
       <li>README のアーキテクチャ説明は、本設計書の <a href="#overview">00 ページ</a>（相関図とクラス一覧）を英訳・要約すれば書ける</li>
       <li>性能表は 4-6 の実測をそのまま貼る</li>
-      <li>ファイル構成（<code>parser.py</code> / <code>zone.py</code> / … / <code>renderer.py</code>）が1ファイル=1責務になっているので、ディレクトリ一覧自体が設計の説明になる</li>
+      <li>ファイル構成が1ファイル=1責務で、しかも接頭辞で種別が分かる（<code>d_*.py</code> ＝データクラス9本、<code>p_*.py</code> ＝処理クラス、無印 ＝ <code>fly_in.py</code> / <code>errors.py</code> / <code>colors.py</code>）ので、<code>ls</code> の一覧自体が設計の説明になる。提出規定「全ファイルをルートに置く」があるためディレクトリでは分けない</li>
     </ul>
 
     <h3>このゴールで起こりうるエラー</h3>
@@ -1841,8 +1919,8 @@ ValidationError               ──捕捉──▶   ParseError 系            
   </div>
 
   <footer class="foot">
-    <p>関連: <a href="roadmap_fly-in.html">roadmap_fly-in.html</a>（小ゴールの定義）／ <a href="design_Fly-in.html">design_Fly-in.html</a>（設計のやさしい解説）／ <a href="requirements_fly-in.html">requirements_fly-in.html</a>（要件の抽出）／ ../memo.md（モジュール相関メモ）。</p>
-    <p>実装状況バッジは 2026-09-02 時点のソースコードに基づく。クラス名・ファイル名のうち「未実装」「計画」のものは実装時に変わる可能性がある。</p>
+    <p>関連: <a href="要件リファレンス.html">要件リファレンス.html</a>（要件の抽出）／ ../memo.md（モジュール相関メモ）。</p>
+    <p>実装状況バッジは 2026-09-16 時点のソースコードに基づく。クラス名・ファイル名のうち「未実装」「計画」のものは実装時に変わる可能性がある。</p>
   </footer>
 
   </main>

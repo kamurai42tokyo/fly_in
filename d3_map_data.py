@@ -10,8 +10,8 @@
 """
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from d2_zone import Zone, ZoneRole
-from d3_connection import Connection
+from d1_zone import Zone, ZoneRole
+from d2_connection import Connection
 
 
 class MapData(BaseModel):
@@ -24,7 +24,8 @@ class MapData(BaseModel):
     # 生成した値を後天的に変更しないために付けるもの
     model_config = ConfigDict(frozen=True)
 
-    nb_drones: int = Field(ge=1)        # ドローン数
+    # ドローン数 （桁違いの値は計算が終わらないので上限を設ける）
+    nb_drones: int = Field(ge=1, le=100_000)
     zones: list[Zone]                   # ゾーン情報
     connections: list[Connection]       # 接続情報
 

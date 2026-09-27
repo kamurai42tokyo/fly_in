@@ -11,7 +11,7 @@
 pygame.init() の後に生成すること。
 """
 
-from p10_text_painter import TextPainter
+from p11_text_painter import TextPainter
 import pygame
 
 

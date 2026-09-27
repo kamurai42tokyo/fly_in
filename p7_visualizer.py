@@ -6,7 +6,7 @@
                    「接続の線 → ゾーン画像 → ドローン → 指標」の順に描く。
                    配置の計算は Layouter に、ゾーン画像の作成は ZonePainter に任せる。
                    SimulationResult の各ターンの移動 (Move) を 1 ターンずつ再生してドローンを動かし、
-                   総ターン数・1 ターンあたりの移動数・理論下界 lower_bound との差を画面内に表示する。
+                   総ターン数と二次指標（ターンあたり移動機数・機あたり平均ターン・総経路コスト）を画面内に表示する。
 
 入力は SimulationResult と Plan と MapData、出力は pygame のウィンドウ。
 データクラスの作成や更新はしない（Layout は Layouter が作る）。
@@ -15,10 +15,10 @@ GUI を開けないときは VisualizerError を発生させる。
 """
 
 from d_types import MapData, Plan, SimulationResult, Turn, Layout
-from p7_layouter import Layouter
-from p8_zone_painter import ZonePainter
-from p9_drone_painter import DronePainter
-from p10_text_painter import TextPainter
+from p8_layouter import Layouter
+from p9_zone_painter import ZonePainter
+from p10_drone_painter import DronePainter
+from p11_text_painter import TextPainter
 from errors import VisualizerError
 import pygame
 import math
@@ -38,7 +38,7 @@ class Visualizer:
 
         Args:
             map_data (MapData): マップファイルの全行の情報を見渡せるクラス
-            plan (Plan): 経路の割り当てと理論下界 lower_bound
+            plan (Plan): 機 ID とその機が通る経路の割り当て
             simulation_result (SimulationResult): 全ターンの移動の履歴
         """
         self._map_data: MapData = map_data
@@ -380,8 +380,10 @@ class Visualizer:
             groups.setdefault(locations[drone_id], []).append(drone_id)
         return groups
 
-    def _drone_position(self, location: str, members: list[int],
-                        drone_id: int, drone_radius: int) -> tuple[float, float]:
+    def _drone_position(
+        self, location: str, members: list[int],
+        drone_id: int, drone_radius: int
+    ) -> tuple[float, float]:
         """同じ場所にいる機同士が重ならないよう、場所の中心を基準に格子状に並べた座標を返す
 
         Args:
@@ -451,19 +453,41 @@ class Visualizer:
         x2, y2 = self._layout.positions[zone2]
         return ((x1 + x2) / 2, (y1 + y2) / 2)
 
-    def _draw_metrics(self, screen: pygame.Surface) -> None:
-        """総ターン数・理論下界 lower_bound との差・1 ターンあたりの移動数を文字で描く
+    def _turns_per_drone(self) -> float:
+        """機あたりの平均ターン数（各機が end へ着いたターンの平均）を返す
 
-        画面の左上に 1 行ずつ貼る。「実測 − 下界」が負なら下界の計算式のバグなので赤字にする。
+        ドローンが最後に動いたターンが、その機の到着ターンになる。
+
+        Returns:
+            float: 全機の到着ターンの平均。1 機も動いていなければ 0.0
+        """
+        # 機 ID → その機が最後に動いたターン（1 始まり）
+        arrival_turns: dict[int, int] = {}
+        for turn_no, turn in enumerate(self._simulation_result.turns, start=1):
+            for move in turn.moves:
+                arrival_turns[move.drone_id] = turn_no
+        if not arrival_turns:
+            return 0.0
+        return sum(arrival_turns.values()) / len(arrival_turns)
+
+    def _total_cost(self) -> int:
+        """総経路コスト（全機ぶんの経路コストの合計）を返す
+
+        Returns:
+            int: 各機が通る経路の cost をすべて足したもの
+        """
+        return sum(route.cost for route in self._plan.assignment.values())
+
+    def _draw_metrics(self, screen: pygame.Surface) -> None:
+        """総ターン数と、要件08の二次指標を文字で描く
+
+        画面の左上に 1 行ずつ貼る。描く値は「ターンあたり移動機数」
+        「機あたり平均ターン」「総経路コスト」の 3 つ。
 
         Args:
             screen (pygame.Surface): 描画先となるウィンドウの画用紙
         """
         total_turns: int = self._simulation_result.total_turns
-        lower_bound: int = self._plan.lower_bound
-
-        # 実測 − 下界（改善の余地。負なら下界の計算式がおかしい）
-        gap: int = total_turns - lower_bound
 
         # 1 ターンあたりの移動数（全ターンの Move の個数の合計 ÷ 総ターン数）
         total_moves: int = sum(
@@ -471,16 +495,16 @@ class Visualizer:
         moves_per_turn: float = \
             total_moves / total_turns if total_turns > 0 else 0.0
 
-        # 表示する行と、その行の文字色（通常は白、gap が負のときだけ赤）
+        # 表示する行と、その行の文字色
         white: pygame.Color = pygame.Color(255, 255, 255)
-        red: pygame.Color = pygame.Color(255, 80, 80)
         lines: list[tuple[str, pygame.Color]] = [
             (f"Turn {self._turn_index} / {total_turns}", white),
-            (f"Lower bound {lower_bound}", white),
-            (f"Gap {gap:+d}", red if gap < 0 else white),
             (f"Moves / turn {moves_per_turn:.2f}", white),
+            (f"Turns / drone {self._turns_per_drone():.2f}", white),
+            (f"Total cost {self._total_cost()}", white),
             (f"Speed x{self._speed_scale():.2f}"
-             f"  ({self._speed_index + 1} / {len(self._speed_levels)})", white),
+             f"  ({self._speed_index + 1}"
+             f" / {len(self._speed_levels)})", white),
         ]
 
         # 左上の余白から、行の高さ + 4px ずつ下へ貼っていく

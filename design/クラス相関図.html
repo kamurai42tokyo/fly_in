@@ -172,6 +172,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 <div class="tabs" role="tablist">
   <button data-tab="parser" class="on st-done" title="実装済み">Parser</button>
   <button data-tab="pathfinder" class="st-done" title="実装済み">Pathfinder</button>
+  <button data-tab="router" class="st-done" title="実装済み">Router</button>
   <button data-tab="planner" class="st-done" title="実装済み">Planner</button>
   <button data-tab="simulator" class="st-done" title="実装済み">Simulator</button>
   <button data-tab="renderer" class="st-todo" title="未実装">Renderer</button>
@@ -196,7 +197,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx" x="20" y="110" width="230" height="58"/>
       <text class="t" x="34" y="130">ZoneRole / ZoneType</text>
-      <text class="m dim" x="34" y="146">d2_zone.py（Enum）</text>
+      <text class="m dim" x="34" y="146">d1_zone.py（Enum）</text>
       <text class="m dim" x="34" y="160">文字列→Enum の対応表で参照</text>
 
       <rect class="bx proc" x="370" y="40" width="260" height="270"/>
@@ -214,16 +215,16 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx" x="750" y="40" width="230" height="58"/>
       <text class="t" x="764" y="59">MapData</text>
-      <text class="m dim" x="764" y="75">d1_map_data.py。読了後に1回</text>
+      <text class="m dim" x="764" y="75">d3_map_data.py。読了後に1回</text>
       <text class="m dim" x="764" y="89">Zone / Connection の一覧を束ねる</text>
 
       <rect class="bx" x="750" y="116" width="230" height="46"/>
       <text class="t" x="764" y="135">Zone</text>
-      <text class="m dim" x="764" y="152">d2_zone.py。ゾーン行ごとに1個</text>
+      <text class="m dim" x="764" y="152">d1_zone.py。ゾーン行ごとに1個</text>
 
       <rect class="bx" x="750" y="180" width="230" height="46"/>
       <text class="t" x="764" y="199">Connection</text>
-      <text class="m dim" x="764" y="216">d3_connection.py。接続行ごとに1個</text>
+      <text class="m dim" x="764" y="216">d2_connection.py。接続行ごとに1個</text>
 
       <rect class="bx err" x="370" y="360" width="260" height="46"/>
       <text class="t" x="386" y="379">ParseError</text>
@@ -264,9 +265,9 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
 <!-- ================= Pathfinder ================= -->
 <section class="tab" id="pathfinder">
-  <h2>Pathfinder <code>p4_pathfinder.py</code> <span class="impl done">実装済み</span></h2>
+  <h2>Pathfinder <code>p3_pathfinder.py</code> <span class="impl done">実装済み</span></h2>
   <p class="pg-note">フェーズ②の道具。MapData を「探索用の見え方」（隣接リスト・end までのコスト）に変換して Planner に答える。設計書 <a href="クラス設計書.html#g2-1">2-1</a>〜<a href="クラス設計書.html#g2-3">2-3</a></p>
-  <div class="caller">Planner.plan() ── <b>Pathfinder</b>(map_data)　※経路を1本確定するたびに作り直す（fly_in() からは呼ばれない）</div>
+  <div class="caller">Planner.plan() ── <b>Pathfinder</b>(map_data).<b>is_reachable</b>()　※plan() の先頭で1回だけ作る（fly_in() からは呼ばれない）</div>
 
   <figure>
     <svg viewBox="0 0 1000 380" role="img" aria-label="Pathfinder の相関図。MapData と ZoneType/ZoneRole を参照し、右に内部辞書（adjacency と _cost_to_end）を作る。データクラスは作らない。到達不能なら下の UnreachableError を送出する。">
@@ -286,22 +287,22 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx proc" x="370" y="40" width="260" height="220"/>
       <text class="t lg" x="386" y="66">Pathfinder</text>
-      <text class="m dim" x="386" y="84">p4_pathfinder.py</text>
+      <text class="m dim" x="386" y="84">p3_pathfinder.py</text>
       <text class="m" x="386" y="112">__init__(map_data)      L12</text>
       <text class="m" x="386" y="132">_build_adjacency()      L33</text>
       <text class="m" x="386" y="152">is_reachable()          L75</text>
       <text class="m" x="386" y="172">_set_cost_to_end()      L96</text>
       <text class="m dim" x="386" y="204">内部状態（辞書）を持つが</text>
       <text class="m dim" x="386" y="220">データクラスは作らない</text>
-      <text class="m dim" x="386" y="246">経路1本ごとに作り直される使い捨て</text>
+      <text class="m dim" x="386" y="246">plan() の先頭で1回だけ作る</text>
 
       <rect class="bx ext" x="750" y="40" width="230" height="110"/>
       <text class="t" x="764" y="59">内部状態（データクラスではない）</text>
       <text class="m dim" x="764" y="77">adjacency               L28</text>
-      <text class="m dim" x="764" y="92">_cost_to_end            L31</text>
+      <text class="m dim" x="764" y="92">_cost_to_end  L31（未使用になる）</text>
       <text class="m dim" x="764" y="107">_start_name / _end_name L24-25</text>
-      <text class="m dim" x="764" y="126">→ Planner が読む（Planner タブ）</text>
-      <text class="m dim" x="764" y="141">is_reachable() も Planner が呼ぶ</text>
+      <text class="m dim" x="764" y="126">→ 2-5 の作り替えで外から読まれない</text>
+      <text class="m dim" x="764" y="141">Planner が呼ぶのは is_reachable()</text>
 
       <rect class="bx err" x="370" y="310" width="260" height="46"/>
       <text class="t" x="386" y="329">UnreachableError</text>
@@ -318,7 +319,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
       <path class="ar e" d="M500 260 L500 310" marker-end="url(#me)"/>
       <text class="lb e" x="508" y="290">送出</text>
     </svg>
-    <figcaption>Pathfinder が持つのは「使い捨ての見え方」。経路を1本確定するたびに容量を差し引いた MapData から作り直すので、外へ渡す完成品（データクラス）にはしない（設計書 2-1 の設計思想）。</figcaption>
+    <figcaption>Pathfinder が持つのは「その場かぎりの見え方」で、外へ渡す完成品（データクラス）にはしない（設計書 2-1 の設計思想）。2-5 を作り替えた結果、Planner が Pathfinder に頼むのは <code>is_reachable()</code> だけになり、<code>_cost_to_end</code> は誰にも読まれなくなった（end までのコストは <code>Router</code> が自前で持つ）。</figcaption>
   </figure>
 
   <h3>データクラスとの関係</h3>
@@ -328,127 +329,196 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
       <tbody>
         <tr><td><code>MapData</code></td><td class="op r">参照</td><td><code>_build_adjacency</code> <span class="ln">L33</span>／<code>_set_cost_to_end</code> <span class="ln">L96</span></td><td><code>zones</code> を走査して blocked 以外を key にし、<code>connections</code> で隣接を埋める。<code>find_zone()</code> でゾーンタイプを引く。書き換えない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-1">2-1</a></td></tr>
         <tr><td><code>ZoneType</code> / <code>ZoneRole</code></td><td class="op r">参照</td><td><code>_build_adjacency</code> <span class="ln">L47-54</span>／<code>_set_cost_to_end</code> <span class="ln">L116, L124</span></td><td>BLOCKED を除外、START/END の名前を控える。RESTRICTED の進入コスト2、PRIORITY の優先度を探索に反映</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-1">2-1</a> <a href="クラス設計書.html#g2-3">2-3</a></td></tr>
-        <tr><td>（内部状態）</td><td class="op c">作成</td><td><code>__init__</code> <span class="ln">L28, L31</span></td><td><code>adjacency</code>（ゾーン名→隣のゾーン名の一覧）と <code>_cost_to_end</code>（ゾーン名→end までの最短コストと優先度）。Planner の <code>_find_shortest_cost</code> が読む</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-1">2-1</a> <a href="クラス設計書.html#g2-3">2-3</a></td></tr>
-        <tr><td><code>UnreachableError</code></td><td class="op e">送出</td><td><code>_build_adjacency</code> <span class="ln">L58, L61</span></td><td>start_hub または end_hub が blocked。<code>is_reachable()</code> が False のときの送出は Planner 側（L267）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-2">2-2</a></td></tr>
+        <tr><td>（内部状態）</td><td class="op c">作成</td><td><code>__init__</code> <span class="ln">L28, L31</span></td><td><code>adjacency</code>（ゾーン名→隣のゾーン名の一覧）と <code>_cost_to_end</code>（ゾーン名→end までの最短コストと優先度）。<strong>2-5 の作り替えで <code>_cost_to_end</code> は未使用になった</strong>（end までのコストは <code>Router._build_cost_to_end</code> が持つ）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-1">2-1</a> <a href="クラス設計書.html#g2-3">2-3</a></td></tr>
+        <tr><td><code>UnreachableError</code></td><td class="op e">送出</td><td><code>_build_adjacency</code> <span class="ln">L58, L61</span></td><td>start_hub または end_hub が blocked。<code>is_reachable()</code> が False のときの送出は Planner 側（<code>plan()</code> の先頭）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-2">2-2</a></td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<!-- ================= Planner ================= -->
-<section class="tab" id="planner">
-  <h2>Planner <code>p2_planner.py</code> <span class="impl done">実装済み</span></h2>
-  <p class="pg-note">フェーズ②の本体。Pathfinder を使って経路を反復収集し、機を割り当てて Plan を出す。設計書 <a href="クラス設計書.html#g2-3">2-3</a>〜<a href="クラス設計書.html#g2-7">2-7</a></p>
-  <div class="caller">fly_in() ── <b>Planner</b>(map_data).<b>plan</b>() → Plan</div>
+<!-- ================= Router ================= -->
+<section class="tab" id="router">
+  <h2>Router <code>p4_router.py</code> <span class="impl done">実装済み</span></h2>
+  <p class="pg-note">フェーズ②の道具。ターンつきの予約表を持ち、ドローン 1 機ずつに最も早く end へ着ける経路を割り当てて Planner に返す。設計書 <a href="クラス設計書.html#g2-3">2-3</a>〜<a href="クラス設計書.html#g2-5">2-5</a></p>
+  <div class="caller">Planner.plan() ── <b>Router</b>(map_data).<b>route</b>() → list[Route]　※fly_in() からは呼ばれない</div>
 
   <figure>
-    <svg viewBox="0 0 1000 510" role="img" aria-label="Planner の相関図。Pathfinder を生成して参照し、MapData・ZoneType・Zone/Connection を参照して、右に Plan・Route・容量を差し引いた MapData の複製を作成する。経路が無ければ下の UnreachableError を送出する。矢印は交差しない。">
+    <svg viewBox="0 0 1000 420" role="img" aria-label="Router の相関図。MapData・Zone / Connection・ZoneType を参照し、State と Slot を作りながら予約表を埋め、右に Route を作る。例外は送出しない。">
       <text class="grp" x="20" y="24">参照するもの</text>
       <text class="grp" x="370" y="24">処理クラス</text>
       <text class="grp" x="750" y="24">作成するもの</text>
 
-      <rect class="bx proc2" x="20" y="40" width="230" height="72"/>
-      <text class="t" x="34" y="59">Pathfinder（処理クラス）</text>
-      <text class="m dim" x="34" y="75">生成 L262 / is_reachable L263</text>
-      <text class="m dim" x="34" y="89">adjacency / _cost_to_end を読む</text>
-      <text class="m dim" x="34" y="103">_start_name / _end_name  L42-84</text>
+      <rect class="bx" x="20" y="40" width="230" height="58"/>
+      <text class="t" x="34" y="59">MapData</text>
+      <text class="m dim" x="34" y="75">zones / connections</text>
+      <text class="m dim" x="34" y="89">find_zone / find_connection</text>
 
-      <rect class="bx" x="20" y="130" width="230" height="58"/>
-      <text class="t" x="34" y="149">MapData</text>
-      <text class="m dim" x="34" y="165">find_zone / find_connection</text>
-      <text class="m dim" x="34" y="179">nb_drones                   L187</text>
+      <rect class="bx" x="20" y="120" width="230" height="58"/>
+      <text class="t" x="34" y="139">Zone / Connection</text>
+      <text class="m dim" x="34" y="155">max_drones → ゾーンの空き判定</text>
+      <text class="m dim" x="34" y="169">max_link_capacity → 接続の空き</text>
 
-      <rect class="bx" x="20" y="206" width="230" height="46"/>
-      <text class="t" x="34" y="225">ZoneType / ZoneRole</text>
-      <text class="m dim" x="34" y="242">RESTRICTED=2 L68 / HUB 判定 L120</text>
+      <rect class="bx" x="20" y="200" width="230" height="58"/>
+      <text class="t" x="34" y="219">ZoneType / ZoneRole</text>
+      <text class="m dim" x="34" y="235">BLOCKED 除外 / RESTRICTED=2</text>
+      <text class="m dim" x="34" y="249">START・END → 出発点と到着点</text>
 
-      <rect class="bx" x="20" y="270" width="230" height="58"/>
-      <text class="t" x="34" y="289">Zone / Connection</text>
-      <text class="m dim" x="34" y="305">容量の上限を読む  L44, L51</text>
-      <text class="m dim" x="34" y="319">model_copy で複製  L125, L149</text>
+      <rect class="bx proc" x="370" y="40" width="260" height="330"/>
+      <text class="t lg" x="386" y="66">Router</text>
+      <text class="m dim" x="386" y="84">p4_router.py</text>
+      <text class="m" x="386" y="112">__init__(map_data)</text>
+      <text class="m" x="386" y="132">_build_adjacency()</text>
+      <text class="m" x="386" y="152">_build_cost_to_end()</text>
+      <text class="m" x="386" y="172">_zone_has_room() / _link_has_room()</text>
+      <text class="m" x="386" y="192">_can_move()</text>
+      <text class="m" x="386" y="212">_find_earliest_path()</text>
+      <text class="m" x="386" y="232">_add() / _reserve()</text>
+      <text class="m" x="386" y="252">_entry_cost() / _build_route()</text>
+      <text class="m" x="386" y="272">route()</text>
+      <text class="m dim" x="386" y="302">MapData は読むだけで書き換えない</text>
+      <text class="m dim" x="386" y="318">予約表は素の辞書。このクラスの中</text>
+      <text class="m dim" x="386" y="334">だけに持ち、外へは Route だけ出す</text>
+      <text class="m dim" x="386" y="358">例外は送出しない</text>
 
-      <rect class="bx proc" x="370" y="40" width="260" height="360"/>
-      <text class="t lg" x="386" y="66">Planner</text>
-      <text class="m dim" x="386" y="84">p2_planner.py</text>
-      <text class="m" x="386" y="112">plan()                  L250</text>
-      <text class="m" x="386" y="132">_find_shortest_cost()   L73</text>
-      <text class="m" x="386" y="152">_calc_width()           L26</text>
-      <text class="m" x="386" y="172">_entry_cost()           L58</text>
-      <text class="m" x="386" y="192">_update_zones()         L108</text>
-      <text class="m" x="386" y="212">_update_connections()   L133</text>
-      <text class="m" x="386" y="232">_update_map_data()      L156</text>
-      <text class="m" x="386" y="252">_assign_drones()        L167</text>
-      <text class="m" x="386" y="272">_calc_lower_bound()     L214</text>
-      <text class="m dim" x="386" y="304">ループ：Pathfinder を作る →</text>
-      <text class="m dim" x="386" y="320">最短経路を1本 → 容量を差し引いた</text>
-      <text class="m dim" x="386" y="336">MapData に差し替え → 繰り返す</text>
-      <text class="m dim" x="386" y="366">時刻の概念は持たない</text>
-      <text class="m dim" x="386" y="386">plan(): 1本も無ければ raise  L267</text>
+      <rect class="bx" x="750" y="40" width="230" height="72"/>
+      <text class="t" x="764" y="59">State</text>
+      <text class="m dim" x="764" y="75">d5_search_state.py。探索のたびに</text>
+      <text class="m dim" x="764" y="89">zone_name / turn。frozen なので</text>
+      <text class="m dim" x="764" y="103">set と dict のキーに使える</text>
 
-      <rect class="bx" x="750" y="40" width="230" height="58"/>
-      <text class="t" x="764" y="59">Plan</text>
-      <text class="m dim" x="764" y="75">d4_plan.py。最後に1回。routes /</text>
-      <text class="m dim" x="764" y="89">assignment / lower_bound</text>
+      <rect class="bx" x="750" y="134" width="230" height="72"/>
+      <text class="t" x="764" y="153">Slot</text>
+      <text class="m dim" x="764" y="169">d6_slot.py。予約の読み書きごとに</text>
+      <text class="m dim" x="764" y="183">location_name / turn。予約表</text>
+      <text class="m dim" x="764" y="197">dict[Slot, int] のキーになる</text>
 
-      <rect class="bx" x="750" y="116" width="230" height="58"/>
-      <text class="t" x="764" y="135">Route</text>
-      <text class="m dim" x="764" y="151">d4_plan.py。経路1本ごとに1個</text>
-      <text class="m dim" x="764" y="165">locations / cost / width</text>
+      <rect class="bx" x="750" y="228" width="230" height="72"/>
+      <text class="t" x="764" y="247">Route</text>
+      <text class="m dim" x="764" y="263">d4_plan.py。ドローン 1 機につき1個</text>
+      <text class="m dim" x="764" y="277">locations / cost / width</text>
+      <text class="m dim" x="764" y="291">width は常に 1（1 機専用のため）</text>
 
-      <rect class="bx ext" x="750" y="192" width="230" height="72"/>
-      <text class="t" x="764" y="211">MapData（容量を差し引いた複製）</text>
-      <text class="m dim" x="764" y="227">model_copy L162。frozen なので</text>
-      <text class="m dim" x="764" y="241">元は変えず、自分の _map_data を</text>
-      <text class="m dim" x="764" y="255">差し替える。外には渡さない</text>
-
-      <rect class="bx err" x="370" y="450" width="260" height="46"/>
-      <text class="t" x="386" y="469">UnreachableError</text>
-      <text class="m dim" x="386" y="486">経路が1本も無い  L267</text>
-
-      <path class="ar c" d="M370 112 C310 112 310 58 250 58" marker-end="url(#mc)"/>
-      <text class="lb c" x="262" y="52">生成</text>
-      <path class="ar r" d="M250 94 C310 94 310 132 370 132" marker-end="url(#mr)"/>
-      <text class="lb r" x="262" y="110">参照</text>
-      <path class="ar r" d="M250 159 C310 159 310 152 370 152" marker-end="url(#mr)"/>
-      <text class="lb r" x="262" y="152">参照</text>
-      <path class="ar r" d="M250 229 C310 229 310 172 370 172" marker-end="url(#mr)"/>
+      <path class="ar r" d="M250 69 C310 69 310 112 370 112" marker-end="url(#mr)"/>
+      <text class="lb r" x="262" y="62">参照</text>
+      <path class="ar r" d="M250 149 C310 149 310 172 370 172" marker-end="url(#mr)"/>
+      <text class="lb r" x="262" y="142">参照</text>
+      <path class="ar r" d="M250 229 C310 229 310 192 370 192" marker-end="url(#mr)"/>
       <text class="lb r" x="262" y="222">参照</text>
-      <path class="ar r" d="M250 299 C310 299 310 202 370 202" marker-end="url(#mr)"/>
-      <text class="lb r" x="262" y="292">参照・複製</text>
-
-      <path class="ar c" d="M630 112 C690 112 690 69 750 69" marker-end="url(#mc)"/>
-      <text class="lb c" x="744" y="65" text-anchor="end">作成</text>
-      <path class="ar c" d="M630 132 C690 132 690 145 750 145" marker-end="url(#mc)"/>
-      <text class="lb c" x="744" y="141" text-anchor="end">作成</text>
-      <path class="ar c" d="M630 232 C690 232 690 228 750 228" marker-end="url(#mc)"/>
-      <text class="lb c" x="744" y="224" text-anchor="end">作成</text>
-      <path class="ar e" d="M500 400 L500 450" marker-end="url(#me)"/>
-      <text class="lb e" x="508" y="430">送出</text>
+      <path class="ar c" d="M630 212 C690 212 690 76 750 76" marker-end="url(#mc)"/>
+      <text class="lb c" x="744" y="72" text-anchor="end">作成</text>
+      <path class="ar c" d="M630 232 C690 232 690 170 750 170" marker-end="url(#mc)"/>
+      <text class="lb c" x="744" y="166" text-anchor="end">作成</text>
+      <path class="ar c" d="M630 252 C690 252 690 264 750 264" marker-end="url(#mc)"/>
+      <text class="lb c" x="744" y="260" text-anchor="end">作成</text>
     </svg>
-    <figcaption>Planner は「参照した MapData を書き換える」のではなく「容量を差し引いた複製を作って自分の中で差し替える」。fly_in() が Simulator に渡すのは元の MapData のまま。</figcaption>
+    <figcaption>混み具合は MapData の複製ではなく、<strong>ターンつきの予約表</strong>として Router の中だけに持つ。<code>Slot</code> が「場所」と「ターン」の組なので、同じゾーンでもターンが違えば別の枠になり、<code>max_drones</code> を「毎ターン空き直す席」として扱える（設計書 <a href="クラス設計書.html#g2-5">2-5</a> の設計思想）。</figcaption>
   </figure>
 
   <h3>データクラスとの関係</h3>
   <div class="tw">
     <table class="grid">
-      <thead><tr><th>データクラス</th><th>操作</th><th>メソッド／行</th><th>何をするか</th><th>状態</th><th>設計書</th></tr></thead>
+      <thead><tr><th>データクラス</th><th>操作</th><th>メソッド</th><th>何をするか</th><th>状態</th><th>設計書</th></tr></thead>
       <tbody>
-        <tr><td><code>Pathfinder</code>（処理クラス）</td><td class="op c">生成・参照</td><td><code>plan</code> <span class="ln">L262-263</span>／<code>_find_shortest_cost</code> <span class="ln">L82-104</span>／<code>_calc_width</code> <span class="ln">L42</span></td><td>経路を1本確定するたびに、差し引き後の <code>_map_data</code> から作り直す。<code>is_reachable()</code>・<code>adjacency</code>・<code>_cost_to_end</code>・<code>_start_name</code> / <code>_end_name</code> を読む</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-1">2-1</a> <a href="クラス設計書.html#g2-5">2-5</a></td></tr>
-        <tr><td><code>MapData</code></td><td class="op r">参照</td><td><code>_calc_width</code> <span class="ln">L41, L48</span>／<code>_find_shortest_cost</code> <span class="ln">L95</span>／<code>_assign_drones</code> <span class="ln">L187</span></td><td><code>find_zone</code> / <code>find_connection</code> で容量と接続名を引く。<code>nb_drones</code> で割り当ての回数を決める</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-4">2-4</a> <a href="クラス設計書.html#g2-6">2-6</a></td></tr>
-        <tr><td><code>MapData</code>（複製）</td><td class="op c">作成</td><td><code>_update_map_data</code> <span class="ln">L156（生成 L162）</span></td><td><code>model_copy</code> で zones / connections を差し替えた新しい MapData を作り、<code>self._map_data</code> に代入。元の MapData は frozen なので一切変わらない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-5">2-5</a></td></tr>
-        <tr><td><code>Zone</code> / <code>Connection</code></td><td class="op r">参照・複製</td><td><code>_calc_width</code> <span class="ln">L44, L51</span>／<code>_update_zones</code> <span class="ln">L125</span>／<code>_update_connections</code> <span class="ln">L149</span></td><td><code>max_drones</code> / <code>max_link_capacity</code> の最小値を width にする。確定した経路の幅ぶんを差し引いた複製を <code>model_copy</code> で作る（使い切ったゾーンは BLOCKED、接続は削除）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-4">2-4</a> <a href="クラス設計書.html#g2-5">2-5</a></td></tr>
-        <tr><td><code>ZoneType</code> / <code>ZoneRole</code></td><td class="op r">参照</td><td><code>_entry_cost</code> <span class="ln">L68</span>／<code>_update_zones</code> <span class="ln">L120</span></td><td>RESTRICTED の進入コスト2。HUB だけ容量を差し引く（start / end は無制限）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-3">2-3</a></td></tr>
-        <tr><td><code>Route</code></td><td class="op c">作成</td><td><code>_find_shortest_cost</code> <span class="ln">L73（生成 L102）</span></td><td>ゾーン→接続→ゾーン…の <code>locations</code>、<code>cost</code>（start の <code>_cost_to_end</code>）、<code>width</code>。frozen</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-3">2-3</a> <a href="クラス設計書.html#g2-4">2-4</a></td></tr>
-        <tr><td><code>Plan</code></td><td class="op c">作成</td><td><code>plan</code> <span class="ln">L250（生成 L277）</span>／<code>_assign_drones</code> <span class="ln">L167</span>／<code>_calc_lower_bound</code> <span class="ln">L214</span></td><td><code>routes</code>・<code>assignment</code>（機ID→Route）・<code>lower_bound</code> を焼き込んで1回だけ作る。frozen</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-6">2-6</a> <a href="クラス設計書.html#g2-7">2-7</a></td></tr>
-        <tr><td><code>UnreachableError</code></td><td class="op e">送出</td><td><code>plan</code> <span class="ln">L267</span></td><td>1本目の探索で <code>is_reachable()</code> が False。2本目以降が見つからないのは正常系（ループを抜けるだけ）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-2">2-2</a> <a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>MapData</code></td><td class="op r">参照</td><td><code>_build_adjacency</code>／<code>_can_move</code>／<code>_build_route</code></td><td><code>zones</code> / <code>connections</code> から隣接情報を作り、<code>find_zone()</code> / <code>find_connection()</code> で容量・種別・接続名を引く。書き換えない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>Zone</code> / <code>Connection</code></td><td class="op r">参照</td><td><code>_zone_has_room</code>／<code>_link_has_room</code></td><td>そのターンの予約数を <code>max_drones</code> / <code>max_link_capacity</code> と比べて空きを判定する。<strong>容量を差し引いた複製は作らない</strong></td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-4">2-4</a> <a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>ZoneType</code> / <code>ZoneRole</code></td><td class="op r">参照</td><td><code>_build_adjacency</code>／<code>_can_move</code>／<code>_entry_cost</code>／<code>_find_role_name</code></td><td>BLOCKED は隣接情報に入れない。RESTRICTED は接続上に 1 ターン留まるので接続と到着先を 2 ターンぶん確かめ、進入コストを 2 とする。START / END から出発点と到着点を決める</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-3">2-3</a></td></tr>
+        <tr><td><code>State</code></td><td class="op c">作成</td><td><code>_find_earliest_path</code></td><td>探索の状態「どのゾーンに、何ターン目にいるか」。<strong>同じゾーンでもターンが違えば別の状態</strong>。<code>settled</code>（集合）と <code>prev</code>（辞書）のキーに使う</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>Slot</code></td><td class="op c">作成</td><td><code>_add</code>／<code>_zone_has_room</code>／<code>_link_has_room</code></td><td>予約表 <code>dict[Slot, int]</code> のキー。ゾーン用と接続用の 2 つの表に、ターンつきで枠を埋めていく</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>Route</code></td><td class="op c">作成</td><td><code>_build_route</code></td><td>1 機分の経路ごとに1個。待っている重複を畳んで <code>locations</code>（ゾーン→接続→ゾーン…）にし、<code>cost</code> は通るゾーンの進入コストの合計、<code>width</code> は 1。frozen</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-3">2-3</a> <a href="クラス設計書.html#g2-4">2-4</a></td></tr>
       </tbody>
     </table>
   </div>
+  <div class="callout"><span class="lbl">作らないもの</span><code>MapData</code> の複製を作らない。もとの Planner は経路を1本確定するたびに <code>model_copy</code> で容量を差し引いた MapData を作っていたが、Router は「いつ・どこが・何機に使われるか」を予約表の数値として持つので、データクラスを作り直す必要がない。例外も送出しない（到達できるかどうかの判定は <code>Pathfinder</code> と <code>Planner</code> の担当）。</div>
+</section>
+
+<!-- ================= Planner ================= -->
+<section class="tab" id="planner">
+  <h2>Planner <code>p2_planner.py</code> <span class="impl done">実装済み</span></h2>
+  <p class="pg-note">フェーズ②の本体。Pathfinder に到達判定を、Router に経路づくりを任せ、自分は結果を Plan に束ねるだけ。設計書 <a href="クラス設計書.html#g2-5">2-5</a>〜<a href="クラス設計書.html#g2-6">2-6</a></p>
+  <div class="caller">fly_in() ── <b>Planner</b>(map_data).<b>plan</b>() → Plan</div>
+
+  <figure>
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Planner の相関図。Pathfinder と Router を生成して呼び、MapData の nb_drones を参照して Plan を作る。Route は Router から受け取るだけで自分では作らない。到達できなければ下の UnreachableError を送出する。">
+      <text class="grp" x="20" y="24">参照するもの</text>
+      <text class="grp" x="370" y="24">処理クラス</text>
+      <text class="grp" x="750" y="24">作成するもの</text>
+
+      <rect class="bx proc2" x="20" y="40" width="230" height="58"/>
+      <text class="t" x="34" y="59">Pathfinder（処理クラス）</text>
+      <text class="m dim" x="34" y="75">生成して is_reachable() を呼ぶ</text>
+      <text class="m dim" x="34" y="89">内部の辞書はもう読まない</text>
+
+      <rect class="bx proc2" x="20" y="120" width="230" height="58"/>
+      <text class="t" x="34" y="139">Router（処理クラス）</text>
+      <text class="m dim" x="34" y="155">生成して route() を呼ぶ</text>
+      <text class="m dim" x="34" y="169">返る list[Route] をそのまま使う</text>
+
+      <rect class="bx" x="20" y="200" width="230" height="44"/>
+      <text class="t" x="34" y="219">MapData</text>
+      <text class="m dim" x="34" y="235">nb_drones（対応表の件数）</text>
+
+      <rect class="bx proc" x="370" y="40" width="260" height="240"/>
+      <text class="t lg" x="386" y="66">Planner</text>
+      <text class="m dim" x="386" y="84">p2_planner.py</text>
+      <text class="m" x="386" y="112">__init__(map_data)</text>
+      <text class="m" x="386" y="132">plan()</text>
+      <text class="m dim" x="386" y="164">メソッドは plan() 1 本だけ</text>
+      <text class="m dim" x="386" y="188">経路を探す処理は持たない</text>
+      <text class="m dim" x="386" y="204">（Router へ移した）</text>
+      <text class="m dim" x="386" y="228">MapData の複製も作らない</text>
+      <text class="m dim" x="386" y="252">plan(): 到達できなければ raise</text>
+
+      <rect class="bx" x="750" y="40" width="230" height="58"/>
+      <text class="t" x="764" y="59">Plan</text>
+      <text class="m dim" x="764" y="75">d4_plan.py。最後に1回。</text>
+      <text class="m dim" x="764" y="89">routes / assignment</text>
+
+      <rect class="bx ext" x="750" y="120" width="230" height="58"/>
+      <text class="t" x="764" y="139">Route（自分では作らない）</text>
+      <text class="m dim" x="764" y="155">Router が作ったものを受け取り</text>
+      <text class="m dim" x="764" y="169">機 ID の辞書に入れ替えるだけ</text>
+
+      <rect class="bx err" x="370" y="330" width="260" height="46"/>
+      <text class="t" x="386" y="349">UnreachableError</text>
+      <text class="m dim" x="386" y="366">start から end へ到達できない</text>
+
+      <path class="ar c" d="M370 112 C310 112 310 58 250 58" marker-end="url(#mc)"/>
+      <text class="lb c" x="262" y="52">生成</text>
+      <path class="ar c" d="M370 132 C310 132 310 138 250 138" marker-end="url(#mc)"/>
+      <text class="lb c" x="262" y="118">生成</text>
+      <path class="ar r" d="M250 216 C310 216 310 152 370 152" marker-end="url(#mr)"/>
+      <text class="lb r" x="262" y="209">参照</text>
+
+      <path class="ar c" d="M630 112 C690 112 690 69 750 69" marker-end="url(#mc)"/>
+      <text class="lb c" x="744" y="65" text-anchor="end">作成</text>
+      <path class="ar r" d="M630 132 C690 132 690 149 750 149" marker-end="url(#mr)"/>
+      <text class="lb r" x="744" y="145" text-anchor="end">参照（受け取るだけ）</text>
+      <path class="ar e" d="M500 280 L500 330" marker-end="url(#me)"/>
+      <text class="lb e" x="508" y="310">送出</text>
+    </svg>
+    <figcaption>作り替え後の Planner は <code>MapData</code> の複製を一切作らない。混み具合の記録が要るのは <code>Router</code> の中だけで、そこでも MapData ではなく予約表という別の表として持つ。<code>fly_in()</code> が Simulator に渡すのは、はじめから一度も変わっていない MapData。</figcaption>
+  </figure>
+
+  <h3>データクラスとの関係</h3>
+  <div class="tw">
+    <table class="grid">
+      <thead><tr><th>データクラス</th><th>操作</th><th>メソッド</th><th>何をするか</th><th>状態</th><th>設計書</th></tr></thead>
+      <tbody>
+        <tr><td><code>Pathfinder</code>（処理クラス）</td><td class="op c">生成・参照</td><td><code>plan</code></td><td><code>plan()</code> の先頭で元の <code>MapData</code> から1回だけ生成し、<code>is_reachable()</code> を呼ぶ。<strong>経路1本ごとの作り直しは廃止</strong>し、<code>adjacency</code> や <code>_cost_to_end</code> も読まなくなった</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-2">2-2</a></td></tr>
+        <tr><td><code>Router</code>（処理クラス）</td><td class="op c">生成・参照</td><td><code>plan</code></td><td>元の <code>MapData</code> を渡して1回生成し、<code>route()</code> の返す <code>list[Route]</code> をそのまま <code>routes</code> にする。経路の中身には手を入れない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-5">2-5</a></td></tr>
+        <tr><td><code>MapData</code></td><td class="op r">参照</td><td><code>plan</code></td><td><code>nb_drones</code> で対応表の件数を決める。<strong>複製は作らない</strong>（<code>_update_map_data</code> は廃止）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-6">2-6</a></td></tr>
+        <tr><td><code>Route</code></td><td class="op r">参照</td><td><code>plan</code></td><td>機 ID を添字にして辞書へ移すだけ。<strong>生成はしない</strong>（<code>Router</code> の担当）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-6">2-6</a></td></tr>
+        <tr><td><code>Plan</code></td><td class="op c">作成</td><td><code>plan</code></td><td><code>routes</code> と <code>assignment</code>（機ID→Route）を焼き込んで1回だけ作る。frozen</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-6">2-6</a></td></tr>
+        <tr><td><code>UnreachableError</code></td><td class="op e">送出</td><td><code>plan</code></td><td><code>plan()</code> の先頭で <code>is_reachable()</code> が False</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g2-2">2-2</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><span class="lbl">無くなったメソッド</span><code>_find_shortest_cost()</code>・<code>_calc_width()</code>・<code>_update_zones()</code>・<code>_update_connections()</code>・<code>_update_map_data()</code>・<code>_assign_drones()</code>・<code>_calc_lower_bound()</code> を削除し、<code>_entry_cost()</code> は <code>Router</code> へ移した。残るのは <code>__init__()</code> と <code>plan()</code> の 2 つだけで、288 行から 56 行になった。</div>
 </section>
 
 <!-- ================= Simulator ================= -->
 <section class="tab" id="simulator">
-  <h2>Simulator <code>p3_simulator.py</code> <span class="impl done">実装済み</span></h2>
+  <h2>Simulator <code>p5_simulator.py</code> <span class="impl done">実装済み</span></h2>
   <p class="pg-note">フェーズ③の本体。可変データクラス4つ（Drone / Occupancy / LinkPassage / Reservation）を毎ターン更新し、履歴（Move / Turn / SimulationResult）を追記する。設計書 <a href="クラス設計書.html#g3-1">3-1</a>〜<a href="クラス設計書.html#g3-8">3-8</a></p>
   <div class="caller">fly_in() ── <b>Simulator</b>(map_data, plan).<b>simulate</b>() → SimulationResult</div>
 
@@ -475,7 +545,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx proc" x="370" y="40" width="260" height="500"/>
       <text class="t lg" x="386" y="66">Simulator</text>
-      <text class="m dim" x="386" y="84">p3_simulator.py</text>
+      <text class="m dim" x="386" y="84">p5_simulator.py</text>
       <text class="grp" x="386" y="108">可変データ：作成 → 毎ターン更新</text>
       <text class="m" x="386" y="128">_build_drones()          L57</text>
       <text class="m" x="398" y="144">↳ route_index +1 / +2    L140, L148</text>
@@ -500,33 +570,33 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx" x="750" y="40" width="230" height="52"/>
       <text class="t" x="764" y="59">Drone</text>
-      <text class="m dim" x="764" y="76">d6_drone.py。機数ぶん  L68</text>
+      <text class="m dim" x="764" y="76">d7_drone.py。機数ぶん  L68</text>
       <text class="m dim" x="764" y="88" font-size="10">毎ターン route_index を進める</text>
 
       <rect class="bx" x="750" y="106" width="230" height="52"/>
       <text class="t" x="764" y="125">Occupancy</text>
-      <text class="m dim" x="764" y="142">d7_occupancy.py。開始時に1回 L87</text>
+      <text class="m dim" x="764" y="142">d8_occupancy.py。開始時に1回 L87</text>
       <text class="m dim" x="764" y="154" font-size="10">毎ターン remove / add</text>
 
       <rect class="bx" x="750" y="172" width="230" height="52"/>
       <text class="t" x="764" y="191">LinkPassage</text>
-      <text class="m dim" x="764" y="208">d8_link_passage.py。開始時に1回 L102</text>
+      <text class="m dim" x="764" y="208">d9_link_passage.py。開始時に1回 L102</text>
       <text class="m dim" x="764" y="220" font-size="10">毎ターン reset → add</text>
 
       <rect class="bx" x="750" y="238" width="230" height="52"/>
       <text class="t" x="764" y="257">Reservation</text>
-      <text class="m dim" x="764" y="274">d9_reservation.py。開始時に1回 L96</text>
+      <text class="m dim" x="764" y="274">d10_reservation.py。開始時に1回 L96</text>
       <text class="m dim" x="764" y="286" font-size="10">reserve（出発）/ release（着地）</text>
 
       <text class="grp" x="20" y="586">出力（履歴。追記のみ）と例外 →</text>
       <rect class="bx" x="300" y="600" width="200" height="58"/>
       <text class="t" x="314" y="619">Move → Turn</text>
-      <text class="m dim" x="314" y="635">d5_simulation_result.py</text>
+      <text class="m dim" x="314" y="635">d11_simulation_result.py</text>
       <text class="m dim" x="314" y="649">Move L186, L221 / Turn L235</text>
 
       <rect class="bx" x="520" y="600" width="200" height="58"/>
       <text class="t" x="534" y="619">SimulationResult</text>
-      <text class="m dim" x="534" y="635">d5_simulation_result.py</text>
+      <text class="m dim" x="534" y="635">d11_simulation_result.py</text>
       <text class="m dim" x="534" y="649">終了時に1回  L252</text>
 
       <rect class="bx err" x="740" y="600" width="240" height="58"/>
@@ -601,7 +671,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
         <tr><td><code>Plan</code></td><td class="op r">参照</td><td><code>_build_drones</code> <span class="ln">L67</span></td><td><code>assignment</code> から機IDと Route の組を取り出して Drone を作る。書き換えない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-1">3-1</a></td></tr>
         <tr><td><code>MapData</code></td><td class="op r">参照</td><td><code>_build_occupancy</code> <span class="ln">L82, L84</span>／<code>_move_from_zone</code> <span class="ln">L134-135</span></td><td>全ゾーン・全接続の名前で3つの表の key を作る。<code>find_zone</code> / <code>find_connection</code> で次のゾーンと通る接続を引く</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-3">3-3</a></td></tr>
         <tr><td><code>Zone</code> / <code>ZoneType</code></td><td class="op r">参照</td><td><code>_move_from_zone</code> <span class="ln">L138</span></td><td>次のゾーンが RESTRICTED なら +1（接続上へ）、それ以外は +2（次のゾーンへ）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-2">3-2</a></td></tr>
-        <tr><td><code>Zone</code>（<code>max_drones</code>）</td><td class="op r">参照</td><td><code>_move_from_zone</code> <span class="ln">L137</span></td><td>3-5：空き判定の上限。start / end の無制限は <code>d2_zone.py</code> の <code>_set_unlimited_capacity</code>（<code>model_validator(mode="before")</code>）が <code>max_drones</code> に <code>sys.maxsize</code> を焼き込む形にしたので、Simulator に role の分岐は書かない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-5">3-5</a></td></tr>
+        <tr><td><code>Zone</code>（<code>max_drones</code>）</td><td class="op r">参照</td><td><code>_move_from_zone</code> <span class="ln">L137</span></td><td>3-5：空き判定の上限。start / end の無制限は <code>d1_zone.py</code> の <code>_set_unlimited_capacity</code>（<code>model_validator(mode="before")</code>）が <code>max_drones</code> に <code>sys.maxsize</code> を焼き込む形にしたので、Simulator に role の分岐は書かない</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-5">3-5</a></td></tr>
         <tr><td><code>Connection</code>（<code>max_link_capacity</code>）</td><td class="op r">参照</td><td><code>_move_from_zone</code> <span class="ln">L139, L147</span></td><td>3-6：<code>LinkPassage.count(connection.name)</code> と上限を突き合わせる</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-6">3-6</a></td></tr>
         <tr><td><code>Drone</code></td><td class="op c">作成</td><td><code>_build_drones</code> <span class="ln">L57（生成 L68）</span></td><td>機数ぶん。<code>route_index=0</code>（start）で並べる</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-1">3-1</a></td></tr>
         <tr><td><code>Drone</code></td><td class="op u">更新</td><td><code>_move_from_connection</code> <span class="ln">L113</span>／<code>_move_from_zone</code> <span class="ln">L140, L148</span></td><td><code>route_index</code> を進める。プログラム中で Drone を書き換えるのはここだけ</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g3-2">3-2</a></td></tr>
@@ -621,7 +691,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
 <!-- ================= Renderer ================= -->
 <section class="tab" id="renderer">
-  <h2>Renderer <code>p5_renderer.py</code> <span class="impl todo">未実装</span></h2>
+  <h2>Renderer <code>p6_renderer.py</code> <span class="impl todo">未実装</span></h2>
   <p class="pg-note">フェーズ④。SimulationResult を読んで、課題規定の形式のログを<strong>色なしで</strong>標準出力に書く。データクラスの作成・更新は一切しない。色付きの表現は Visualizer（GUI）が担う。設計書 <a href="クラス設計書.html#g4-1">4-1</a>。<strong>このタブは全部「こうなる予定」</strong>で、メソッド名は案。</p>
   <div class="caller">fly_in() ── <b>Renderer</b>(result).<b>render</b>()　※ fly_in.py 側の呼び出しもまだ無い</div>
 
@@ -638,7 +708,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx proc plan" x="370" y="40" width="260" height="140"/>
       <text class="t lg" x="386" y="66">Renderer</text>
-      <text class="m dim" x="386" y="84">p5_renderer.py（作成中）</text>
+      <text class="m dim" x="386" y="84">p6_renderer.py（作成中）</text>
       <text class="m pl" x="386" y="112">__init__(result)</text>
       <text class="m pl" x="386" y="132">render()   4-1 規定形式・色なし</text>
       <text class="m dim" x="386" y="160">Simulator も Visualizer も呼ばない</text>
@@ -672,12 +742,12 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
       </tbody>
     </table>
   </div>
-  <div class="callout"><span class="lbl">持たないもの</span>MapData（座標・色）と Plan（lower_bound）は Renderer には渡さない。盤面の描画（4-2）と指標（4-3）は Visualizer の仕事になったため（2026-09-18 に GUI 採用を決定）。</div>
+  <div class="callout"><span class="lbl">持たないもの</span>MapData（座標・色）と Plan（経路と割り当て）は Renderer には渡さない。盤面の描画（4-2）と指標（4-3）は Visualizer の仕事になったため（2026-09-18 に GUI 採用を決定）。</div>
 </section>
 
 <!-- ================= Visualizer ================= -->
 <section class="tab" id="visualizer">
-  <h2>Visualizer <code>p6_visualizer.py</code> <span class="impl part">一部実装</span></h2>
+  <h2>Visualizer <code>p7_visualizer.py</code> <span class="impl part">一部実装</span></h2>
   <p class="pg-note">フェーズ④。3つの完成品（MapData / Plan / SimulationResult）を読んで pygame のウィンドウに描く。配置の計算は <b>Layouter</b>（p7）に、ゾーン画像の作成は <b>ZonePainter</b>（p8）に任せ、Visualizer 自身はデータクラスを作らない。2026-09-22 時点で盤面（線・ゾーン画像）まで実装済み、ドローンの再生と指標は未実装。設計書 <a href="クラス設計書.html#g4-2">4-2</a>・<a href="クラス設計書.html#g4-3">4-3</a>。</p>
   <div class="caller">fly_in() ── Renderer の後に <b>Visualizer</b>(map_data, plan, result).<b>run</b>()　／　run() の中で <b>Layouter</b>(map_data, width, height).<b>layout</b>() → Layout、<b>ZonePainter</b>().<b>paint</b>(zone, radius) → 画像</div>
 
@@ -714,11 +784,11 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 
       <rect class="bx plan" x="20" y="420" width="230" height="46"/>
       <text class="t" x="34" y="439">Plan</text>
-      <text class="m dim" x="34" y="456">lower_bound（4-3 の物差し）</text>
+      <text class="m dim" x="34" y="456">assignment（初期位置・総経路コスト）</text>
 
       <rect class="bx proc" x="370" y="40" width="260" height="440"/>
       <text class="t lg" x="386" y="66">Visualizer</text>
-      <text class="m dim" x="386" y="84">p6_visualizer.py</text>
+      <text class="m dim" x="386" y="84">p7_visualizer.py</text>
       <text class="m" x="386" y="112">__init__(map_data, plan, result) L25</text>
       <text class="m" x="386" y="132">run()               L37  窓・Esc</text>
       <text class="m" x="386" y="152">_draw_map()         L97  線→画像</text>
@@ -737,7 +807,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
       <text class="t" x="764" y="59">pygame のウィンドウ</text>
       <text class="m dim" x="764" y="76">ディスプレイ大・枠なし（NOFRAME）</text>
       <text class="m dim" x="764" y="90">色付きの盤面＋ドローンの動き</text>
-      <text class="m dim" x="764" y="104">合計ターン・下界との差・移動数</text>
+      <text class="m dim" x="764" y="104">合計ターン＋二次指標 3 つ</text>
       <text class="m dim" x="764" y="118">Esc キーで閉じる</text>
 
       <rect class="bx err" x="370" y="510" width="260" height="46"/>
@@ -774,15 +844,15 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
         <tr><td><code>Layout</code></td><td class="op r">参照</td><td><code>_draw_connections</code> <span class="ln">L109</span>／<code>_draw_zones</code> <span class="ln">L119</span></td><td><code>positions</code> を線の両端と画像の中心に、<code>radius</code> を <code>paint</code> の引数に使う</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g4-2">4-2</a></td></tr>
         <tr><td><code>MapData</code> / <code>Connection</code></td><td class="op r">参照</td><td><code>_draw_connections</code> <span class="ln">L109</span></td><td>全接続を <code>zone1</code>・<code>zone2</code> の位置を結ぶ線で描く（薄い灰色・太さ 2）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g4-2">4-2</a></td></tr>
         <tr><td><code>MapData</code> / <code>Zone</code></td><td class="op r">参照</td><td><code>_draw_zones</code> <span class="ln">L119</span></td><td>全ゾーンの画像を、その位置を中心にして貼る。線の後に貼るので線の端が画像の下に隠れる</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g4-2">4-2</a></td></tr>
-        <tr class="plan"><td><code>SimulationResult</code></td><td class="op r">参照</td><td><code>_draw_drones()</code>／<code>_draw_metrics()</code></td><td><code>turns</code> の <code>Move</code> を1ターンずつ再生してドローンを動かす。<code>dest</code> が接続名（restricted へ飛行中）なら接続の中間に描く。<code>total_turns</code> と1ターンあたりの移動数を出す</td><td><span class="impl todo">未実装</span></td><td><a href="クラス設計書.html#g4-2">4-2</a> <a href="クラス設計書.html#g4-3">4-3</a></td></tr>
-        <tr class="plan"><td><code>Plan</code></td><td class="op r">参照</td><td><code>_draw_metrics()</code></td><td><code>lower_bound</code> を読んで「実測 − 下界」を画面に表示。この引き算は「表示するクラスは計算しない」の<strong>明記された例外</strong>（設計書 4-3）</td><td><span class="impl todo">未実装</span></td><td><a href="クラス設計書.html#g4-3">4-3</a></td></tr>
+        <tr class="plan"><td><code>SimulationResult</code></td><td class="op r">参照</td><td><code>_draw_drones()</code>／<code>_draw_metrics()</code></td><td><code>turns</code> の <code>Move</code> を1ターンずつ再生してドローンを動かす。<code>dest</code> が接続名（restricted へ飛行中）なら接続の中間に描く。<code>total_turns</code>・ターンあたり移動機数・機あたり平均ターンを出す</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g4-2">4-2</a> <a href="クラス設計書.html#g4-3">4-3</a></td></tr>
+        <tr><td><code>Plan</code></td><td class="op r">参照</td><td><code>_draw_metrics()</code>／<code>_total_cost()</code>／<code>_initial_locations()</code></td><td><code>assignment</code> から各機の初期位置を取り、全 <code>Route.cost</code> を足して「総経路コスト」を表示する。この算術は「表示するクラスは計算しない」の<strong>明記された例外</strong>（設計書 4-3）</td><td><span class="impl done">実装済み</span></td><td><a href="クラス設計書.html#g4-3">4-3</a></td></tr>
         <tr><td><code>VisualizerError</code></td><td class="op e">送出</td><td><code>run</code> <span class="ln">L52-53</span></td><td>ディスプレイが無いなどで <code>pygame.display.set_mode</code> が <code>pygame.error</code> を出したとき、<code>VisualizerError</code> に投げ直す。<code>fly_in()</code> は今は最後の <code>except Exception</code> で受けて終了コード 1（専用の <code>except</code> は未追加）</td><td><span class="impl part">送出は実装済み</span></td><td><a href="クラス設計書.html#g4-4">4-4</a></td></tr>
       </tbody>
     </table>
   </div>
   <div class="callout"><span class="lbl">作らないもの</span>Visualizer が新しいデータクラスを作ることはない。配置（<code>Layout</code>）は Layouter が作り、Visualizer は受け取って読むだけ。指標（4-3）を <code>Metrics</code> クラスに切り出す案は、引き算のためにクラスを増やすほうが「不要なクラスを作らない」に反するので採らない（設計書 4-3 に判断を記録済み）。</div>
 
-  <h3>Layouter <code>p7_layouter.py</code> <span class="impl done">実装済み</span></h3>
+  <h3>Layouter <code>p8_layouter.py</code> <span class="impl done">実装済み</span></h3>
   <div class="caller">Visualizer.run() ── <b>Layouter</b>(map_data, width, height).<b>layout</b>() → Layout（1回だけ）</div>
   <div class="tw">
     <table class="grid">
@@ -795,7 +865,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
   </div>
   <div class="callout"><span class="lbl">持たないもの</span>pygame を import しない。ウィンドウの大きさは数値で受け取るだけなので、ウィンドウを開かずに配置だけ確かめられる。</div>
 
-  <h3>ZonePainter <code>p8_zone_painter.py</code> <span class="impl done">実装済み</span></h3>
+  <h3>ZonePainter <code>p9_zone_painter.py</code> <span class="impl done">実装済み</span></h3>
   <div class="caller">Visualizer.run() ── <b>ZonePainter</b>()　／　Visualizer._draw_zones() ── painter.<b>paint</b>(zone, radius) → pygame.Surface</div>
   <div class="tw">
     <table class="grid">
@@ -809,7 +879,7 @@ footer.ft{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font
 </section>
 
 <footer class="ft">
-  Visualizer タブ（Layouter・ZonePainter を含む）は 2026-09-22 時点の <code>p6_visualizer.py</code> / <code>p7_layouter.py</code> / <code>p8_zone_painter.py</code>、Simulator タブは 2026-09-18 時点、それ以外のタブは 2026-09-16 時点のソースコード（<code>p1_parser.py</code> / <code>p4_pathfinder.py</code> / <code>p2_planner.py</code> / <code>p3_simulator.py</code>）を読んで判定。行番号（L○○）はその時点のもの。ファイル名は現在の <code>p1</code>〜<code>p8</code> / <code>d1</code>〜<code>d10</code> の付いた名前に統一。2026-09-22 に Visualizer から <code>p7_layouter.py</code> / <code>p8_zone_painter.py</code> / <code>d10_layout.py</code> を分割。Renderer・Visualizer タブは 2026-09-18 の GUI 採用の決定を反映。「予定」のメソッド名はすべて案で、実装時に変わりうる。関連: <a href="クラス設計書.html">クラス設計書.html</a>（小ゴール別の設計）
+  Visualizer タブ（Layouter・ZonePainter を含む）は 2026-09-22 時点の <code>p7_visualizer.py</code> / <code>p8_layouter.py</code> / <code>p9_zone_painter.py</code>、Simulator タブは 2026-09-18 時点、それ以外のタブは 2026-09-16 時点のソースコード（<code>p1_parser.py</code> / <code>p3_pathfinder.py</code> / <code>p2_planner.py</code> / <code>p5_simulator.py</code>）を読んで判定。行番号（L○○）はその時点のもの。ファイル名は 2026-09-27 に振り直した <code>p1</code>〜<code>p11</code> / <code>d1</code>〜<code>d12</code> に統一（番号はフェーズ順＝読む順）。2026-09-22 に Visualizer から <code>p8_layouter.py</code> / <code>p9_zone_painter.py</code> / <code>d12_layout.py</code> を分割。Renderer・Visualizer タブは 2026-09-18 の GUI 採用の決定を反映。「予定」のメソッド名はすべて案で、実装時に変わりうる。2026-09-26 に 2-5 を「ターンつきの予約表で機ごとに経路を決める」方式へ作り替え、<strong>Router タブを追加</strong>、Pathfinder・Planner・Visualizer タブを書き換えた。あわせてデータクラス State・Slot を追加し、Plan.lower_bound を削除した（この 3 タブの行番号は 2026-09-26 のソースに合わせて付け直していないため省いている）。関連: <a href="クラス設計書.html">クラス設計書.html</a>（小ゴール別の設計）
 </footer>
 
 </div>

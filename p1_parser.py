@@ -94,61 +94,99 @@ class Parser:
                              f"'{nb_drones}' must be at least 1")
         return nb_drones
 
+    def _parse_tags(self, line_no: int, tags: str) -> dict[str, str]:
+        """「[key=value key=value ...]」の形のタグブロックを辞書にして返す
+
+        ゾーンにも接続にも共通で使う。ここで構文だけを確かめ、
+        key の名前と value の中身が妥当かは呼び出し側が判断する。
+
+        Args:
+            line_no (int): 行番号
+            tags (str): 角括弧で囲まれたタグブロックの文字列
+
+        Raises:
+            ParseError: 角括弧で囲まれていない
+            ParseError: 角括弧が入れ子になっている、または数が合っていない
+            ParseError: 角括弧の中身が空である
+            ParseError: 「key=value」の形になっていない （"=" がちょうど1個でない）
+            ParseError: key または value が空である
+            ParseError: 同じ key が2回以上現れる
+
+        Returns:
+            dict[str, str]: タグ名 → その値
+        """
+        # 角括弧は前後の1文字だけを外す。
+        # strip("[]") では "[[color=blue]]" のように何個あっても剥がしてしまう
+        if not tags.startswith("[") or not tags.endswith("]"):
+            raise ParseError(f"{line_no}: "
+                             f"Invalid tag format: '{tags}' "
+                             f"must be wrapped in '[' and ']'")
+        body: str = tags[1:-1]
+
+        # 外したあとに角括弧が残っていれば、入れ子か数が合っていない
+        if "[" in body or "]" in body:
+            raise ParseError(f"{line_no}: "
+                             f"Invalid tag format: '{tags}' "
+                             f"has unbalanced or nested brackets")
+        if not body.strip():
+            raise ParseError(f"{line_no}: "
+                             f"Invalid tag format: '{tags}' is empty")
+
+        parsed: dict[str, str] = {}
+        for tag in body.split():
+            # 「key=value」の形になっているかをチェック（"=" がちょうど1個）
+            parts: list[str] = tag.split("=")
+            if not len(parts) == 2 or not parts[0] or not parts[1]:
+                raise ParseError(f"{line_no}: "
+                                 f"Invalid tag format: '{tag}' "
+                                 f"must be written as 'key=value'")
+
+            # 同一の key が既出でないかをチェック
+            if parts[0] in parsed:
+                raise ParseError(f"{line_no}: "
+                                 f"Duplicate tag key: '{parts[0]}'")
+            parsed[parts[0]] = parts[1]
+        return parsed
+
     def _parse_zone_tags(self, line_no: int, tags: str) \
             -> tuple[ZoneType, int, str | None]:
         """ゾーン情報のタグ文字列を解析してtype/max_drones/colorを返す
 
+        Args:
+            line_no (int): 行番号
+            tags (str): 角括弧で囲まれたタグブロックの文字列
+
         Raises:
-            ParseError: ゾーンのタグが適切でない。 （”[]”で囲まれていない。）
-            ParseError: ゾーンのタグが適切でない。 （”＝”が文字列に含まれていない。）
-            ParseError: ゾーンのタグが適切でない （key または value が空文字である）
-            ParseError: ゾーンのタグが重複している。
-            ParseError: ゾーンのタグが適切でない （key が zone/max_drones/color の
-                いずれでもない、または zone/max_drones の値が不正である）
+            ParseError: タグの構文が正しくない （_parse_tags から送出される）
+            ParseError: zone の値が normal/priority/restricted/blocked のいずれでもない
+            ParseError: max_drones の値が正の整数でない
+            ParseError: key が zone/max_drones/color のいずれでもない
 
         Returns:
             tuple[ZoneType, int, str | None]: ゾーンタイプ、最大ドローン数、色の3要素
         """
-        type: ZoneType = ZoneType.NORMAL
+        zone_type: ZoneType = ZoneType.NORMAL
         max_drones: int = 1
         color: str | None = None
 
-        # タグエリアの記述が正しいかをチェック
-        if not all([tags.startswith("["), tags.endswith("]")]):
-            raise ParseError(f"{line_no}: "
-                             f"Invalid zone tag format: {tags}")
-
-        # タグを１つずつに区切って内容をチェック
-        tags_list: list[str] = tags.strip("[]").split(" ")
-        seen_key: set[str] = set()
-        for tag in tags_list:
-            # それぞれのタグの記述が 「key=value」 の形になっているかをチェック
-            if "=" not in tag:
-                raise ParseError(f"{line_no}: "
-                                 "Invalid zone tag format")
-            tag_key: str = tag.split("=")[0]
-            tag_value: str = tag.split("=")[1]
-            if not tag_key or not tag_value:
-                raise ParseError(f"{line_no}: "
-                                 f"Invalid zone tag format: {tags}")
-
-            # 同一のタグが既出でないかをチェック
-            if tag_key in seen_key:
-                raise ParseError(f"{line_no}: "
-                                 f"Duplicate tag key: {tag_key}")
-
-            # タグの内容に応じてタグ情報を上書き
-            if tag_key == "zone" and tag_value in ZONE_TYPE:
-                type = ZONE_TYPE[tag_value]
-            elif tag_key == "max_drones" and tag_value.isdigit():
+        for tag_key, tag_value in self._parse_tags(line_no, tags).items():
+            if tag_key == "zone":
+                if tag_value not in ZONE_TYPE:
+                    raise ParseError(f"{line_no}: "
+                                     f"Invalid zone type: '{tag_value}'")
+                zone_type = ZONE_TYPE[tag_value]
+            elif tag_key == "max_drones":
+                if not tag_value.isdigit():
+                    raise ParseError(f"{line_no}: "
+                                     f"Invalid max_drones: '{tag_value}' "
+                                     f"must be a positive integer")
                 max_drones = int(tag_value)
             elif tag_key == "color":
                 color = tag_value
             else:
                 raise ParseError(f"{line_no}: "
-                                 f"Invalid zone tag format: {tags}")
-            seen_key.add(tag_key)
-        return type, max_drones, color
+                                 f"Unknown zone tag key: '{tag_key}'")
+        return zone_type, max_drones, color
 
     def _parse_zone(self, line_no: int, key: str, value: str) -> Zone:
         """ゾーン情報を抽出して返す
@@ -243,22 +281,18 @@ class Parser:
                              f"Invalid connection format: {value}")
 
         # タグが存在するかをチェック
+        # 最初の空白で 1 回だけ割る。タグの中の空白まで割らないため
         tag: str = ""
         if " " in value:
-            tag = value.split(" ")[1]
-            value = value.split(" ")[0]
-            # タグエリアの記述が正しいかをチェック
-            if not all([tag.startswith("["), tag.endswith("]")]):
-                raise ParseError(f"{line_no}: "
-                                 f"Invalid connection format: {value}")
+            value, tag = value.split(" ", 1)
 
         # 接続情報が正しいか（既に存在するゾーンか/同一ゾーン同士を接続してないか）をチェック
         if value.split("-")[0] < value.split("-")[1]:
             zone1: str = value.split("-")[0]
             zone2: str = value.split("-")[1]
         else:
-            zone1: str = value.split("-")[1]
-            zone2: str = value.split("-")[0]
+            zone1 = value.split("-")[1]
+            zone2 = value.split("-")[0]
         if zone1 == zone2:
             raise ParseError(f"{line_no}: "
                              f"Invalid connection: zone "
@@ -271,24 +305,26 @@ class Parser:
                              f"Duplicate connection")
 
         # タグ情報の抽出
-        max_link_capacity: str = 1
+        max_link_capacity: int = 1
         if tag:
-            if "=" not in tag:
-                raise ParseError(f"{line_no}: "
-                                 f"Invalid connection tag format: '{value}'")
-            max_link_capacity = tag.strip("[]").split("=")[1]
-            if not max_link_capacity.isdigit():
-                raise ParseError(f"{line_no}: "
-                                 f"Invalid connection definition in "
-                                 f"'{value}': max_link_capacity must "
-                                 f"be a positive integer")
+            for tag_key, tag_value in self._parse_tags(line_no, tag).items():
+                if not tag_key == "max_link_capacity":
+                    raise ParseError(f"{line_no}: "
+                                     f"Unknown connection tag key: "
+                                     f"'{tag_key}'")
+                if not tag_value.isdigit():
+                    raise ParseError(f"{line_no}: "
+                                     f"Invalid connection definition in "
+                                     f"'{value}': max_link_capacity must "
+                                     f"be a positive integer")
+                max_link_capacity = int(tag_value)
 
         # 抽出した情報でインスタンス作成
         try:
             connection = Connection(
                 zone1=zone1,
                 zone2=zone2,
-                max_link_capacity=int(max_link_capacity)
+                max_link_capacity=max_link_capacity
             )
         except ValidationError as e:
             raise ParseError(f"{line_no}: "
@@ -345,3 +381,8 @@ class Parser:
                     elif key == "connection":
                         self._connections.append(
                             self._parse_connection(line_no, value))
+                    else:
+                        # nb_drones / ゾーン / connection のいずれでもない行。
+                        # 黙って捨てると書いた指定が無視されるので、ここで止める
+                        raise ParseError(f"{line_no}: "
+                                         f"Unknown key: '{key}'")

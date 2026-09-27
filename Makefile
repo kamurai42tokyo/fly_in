@@ -12,6 +12,9 @@ MAIN	:= fly_in.py
 # 使うマップ。?= は未定義時のみ代入 → make run MAP=... で上書き可
 MAP		?= maps/easy/01_linear_path.txt
 
+# fly_in.py に渡す追加のオプション。例: make run OPTIONS=--capacity-info
+OPTIONS		?=
+
 # flake8用のフラグ（$(VENV) の中まで走査しないように除外する。
 # --exclude ではなく --extend-exclude を使い、既定の除外（.git など）を残す）
 FLAKE8_FLAG	:= --extend-exclude=$(VENV)
@@ -38,9 +41,10 @@ usage:
 	@echo ""
 	@echo "make install				　依存関係をインストールを実施"
 	@echo "make run [マップファイル]	シミュレーションを実行"
+	@echo "make run OPTIONS=--capacity-info	容量の使用状況も表示して実行"
 	@echo "make debug				　pdb でデバッグを実行"
 	@echo "make lint				　flake8 + mypy を実行"
-	@echo "make lint-strict"		　flake8 + mypy --strict を実行
+	@echo "make lint-strict			　flake8 + mypy --strict を実行"
 	@echo "make clean				　__pycache__, .mypy_cache 等の削除"
 
 # 依存関係のインストールを実施
@@ -49,11 +53,11 @@ install:
 
 # シミュレーションを実行
 run:
-	$(RUN) python3 $(MAIN) $(MAP)
+	$(RUN) python3 $(MAIN) $(OPTIONS) $(MAP)
 
 # pdb でデバッグを実行
 debug:
-	$(RUN) python3 -m pdb $(MAIN) $(MAP)
+	$(RUN) python3 -m pdb $(MAIN) $(OPTIONS) $(MAP)
 
 # flake8 + mypy を実行
 lint:
@@ -67,4 +71,4 @@ lint-strict:
 
 # __pycache__, .mypy_cache 等の削除
 clean:
-	rm -rf __pycahe__ .mypy_cache
+	rm -rf __pycache__ .mypy_cache

@@ -24,7 +24,7 @@ class Drone(BaseModel):
 
     @property
     def on_zone(self) -> bool:
-        """ゾーン上にいれば True、接続上にいれば False"""        
+        """ゾーン上にいれば True、接続上にいれば False"""
         return self.route_index % 2 == 0
 
     @property

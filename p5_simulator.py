@@ -139,29 +139,46 @@ class Simulator:
         Args:
             drone (Drone): ゾーン上にいる、未到着のドローン
         """
-        src: str = drone.cur_location                           # 移動前の位置（ゾーン上）
+        # 移動前の位置（ゾーン上）
+        src: str = drone.cur_location
+
         occupancy: int = self._occupancy.count(drone.next_zone)
         reservation: int = self._reservation.count(drone.next_zone)
         next_zone: Zone = self._map_data.find_zone(drone.next_zone)
-        connection: Connection = self._map_data.find_connection(src, drone.next_zone)
+        connection: Connection = \
+            self._map_data.find_connection(src, drone.next_zone)
         link_passage: int = self._link_passage.count(connection.name)
-        if occupancy + reservation < next_zone.max_drones:      # ドローンが移動可能な場合
-            if next_zone.zone_type == ZoneType.RESTRICTED:      # 次がRESTRICTEDの場合
-                if link_passage < connection.max_link_capacity: # 接続を通る機数が許容量を超えない場合
-                    drone.route_index += 1                      # 移動
-                    dest: str = drone.cur_location              # 移動後の位置（接続上）
-                    self._occupancy.remove(src)                 # 移動前における占有枠を１つ解放
-                    self._occupancy.add(dest)                   # 移動後における占有枠を１つ埋める
-                    self._link_passage.add(connection.name)          # 移動後における機数を１つ埋める
-                    self._reservation.reserve(drone.next_zone)  # 次ゾーンの予約枠を１つ埋める
-            else:                                               # 次がRESTRICTED以外の場合
-                if link_passage < connection.max_link_capacity: # 接続を通る機数が許容量を超えない場合
-                    drone.route_index += 2                      # 移動
-                    dest = drone.cur_location                   # 移動後の位置（ゾーン上）
-                    self._occupancy.remove(src)                 # 移動前における占有枠を１つ解放
-                    self._link_passage.add(connection.name)     # 移動後における機数を１つ埋める
-                    if not drone.is_arrived:                    # end に到着していなければ、
-                        self._occupancy.add(dest)               # 移動後における占有枠を１つ埋める
+
+        # 次のゾーンに空きがなければ、このターンは動かない
+        if occupancy + reservation >= next_zone.max_drones:
+            return
+
+        # 接続を通る機数が許容量を超えるなら、このターンは動かない
+        if link_passage >= connection.max_link_capacity:
+            return
+
+        if next_zone.zone_type == ZoneType.RESTRICTED:
+            # 次が RESTRICTED の場合、まず接続の上へ移る
+            drone.route_index += 1
+
+            # 移動後の位置（接続上）
+            dest: str = drone.cur_location
+
+            self._occupancy.remove(src)                 # 移動前の占有枠を解放
+            self._occupancy.add(dest)                   # 移動後の占有枠を埋める
+            self._link_passage.add(connection.name)     # 通過した機数を１つ足す
+            self._reservation.reserve(drone.next_zone)  # 次ゾーンの席を予約する
+        else:
+            # 次が RESTRICTED 以外の場合、ゾーンからゾーンへ一気に移る
+            drone.route_index += 2
+
+            # 移動後の位置（ゾーン上）
+            dest = drone.cur_location
+
+            self._occupancy.remove(src)                 # 移動前の占有枠を解放
+            self._link_passage.add(connection.name)     # 通過した機数を１つ足す
+            if not drone.is_arrived:                    # end に着いていなければ
+                self._occupancy.add(dest)               # 移動後の占有枠を埋める
 
     def _process_turn(self) -> Turn:
         """1ターン分だけ進め、そのターンに起きた移動をまとめて返す
@@ -181,7 +198,7 @@ class Simulator:
 
         # 接続上のドローンを着地させるループ
         for drone in self._drones:
-            # ドローンの現在地がゾーン上のは処理をスキップ
+            # ドローンの現在地がゾーン上の場合は処理をスキップ
             if drone.on_zone:
                 continue
 
@@ -194,14 +211,14 @@ class Simulator:
                 continue
 
             # １機の移動情報を作成
-            move: Move = Move(                  
+            move: Move = Move(
                 drone_id=drone.drone_id,
                 src=src,
                 dest=dest
             )
 
             # 1機の移動情報を記録する
-            moves.append(move) 
+            moves.append(move)
 
             # 移動処理済みのドローンとして記録する
             moved.append(drone)
@@ -216,27 +233,27 @@ class Simulator:
                 continue
 
             # 移動前の現在地
-            src: str = drone.cur_location
+            src = drone.cur_location
 
             # ドローンの移動処理を行う（ゾーン上か接続上かで処理を分けている）
             self._move_from_zone(drone)
 
             # 移動後の現在地
-            dest: str = drone.cur_location
+            dest = drone.cur_location
 
             # 移動が発生しなかった場合、Move インスタンスを作成せずにスキップ
             if src == dest:
                 continue
 
             # １機の移動情報を作成
-            move: Move = Move(                  
+            move = Move(
                 drone_id=drone.drone_id,
                 src=src,
                 dest=dest
             )
 
             # 1機の移動情報を記録する
-            moves.append(move)                  
+            moves.append(move)
 
         # 不変条件の確認: 「占有表の合計 == 未到着の機数」 が成り立たなければ、AssertionError
         assert self._occupancy.total == \
@@ -262,13 +279,5 @@ class Simulator:
             if not this_turn.moves:
                 raise DeadlockError(
                     f"no drone can move at turn {len(turns) + 1}")
-            # ---------------------------------------------------------------
-            zone_drones: dict[str, list[int]] = \
-                    {zone.name: [] for zone in self._map_data.zones}
-            for move in this_turn.moves:
-                if move.dest in zone_drones:
-                    zone_drones[move.dest].append(move.drone_id)
-            print(zone_drones)
-            # ---------------------------------------------------------------
             turns.append(this_turn)
         return SimulationResult(turns=turns)

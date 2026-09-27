@@ -2,7 +2,8 @@
 """ゾーン 1 つ分の画像を作るモジュール。
 
 このファイルが担う処理:
-    - ZonePainter : Zone の種別と color= に合った図形を縁取り付きで描き、ゾーン名を中に書いた画像 (pygame.Surface) を作って返す。
+    - ZonePainter : Zone の種別と color= に合った図形を縁取り付きで描き、
+                    ゾーン名を中に書いた画像 (pygame.Surface) を作って返す。
                     縁をなめらかにするため大きく描いてから縮小し、1 度作った画像はゾーン名ごとに取っておいて使い回す。
                     PRIORITY のゾーンには、加算合成で貼るための「光の画像」も別に作って返す (paint_halo)。
 
@@ -193,8 +194,10 @@ class ZonePainter:
         large_radius: int = radius * self._supersample
         large_spread: int = spread * self._supersample
 
-        # 黒地の描写領域（加算合成で貼るとき、黒は背景に何も足さない = 透明の代わり）
-        large_surface: pygame.Surface = pygame.Surface((large_side, large_side))
+        # 黒地の描写領域
+        # （加算合成で貼るとき、黒は背景に何も足さない = 透明の代わり）
+        large_surface: pygame.Surface = \
+            pygame.Surface((large_side, large_side))
         center: tuple[int, int] = (large_side // 2, large_side // 2)
 
         # 外側の大きい丸から内側へ順に、1px ずつ明るくした塗りつぶしの丸を重ねる。

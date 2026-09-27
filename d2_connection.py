@@ -27,7 +27,7 @@ class Connection(BaseModel):
 
     @property
     def name(self) -> str:
-        """zone1 と zone2 を結ぶ Connection（文字列） を返す"""        
+        """zone1 と zone2 を結ぶ Connection（文字列） を返す"""
         return f"{self.zone1}-{self.zone2}"
 
     @field_validator("zone1", "zone2")

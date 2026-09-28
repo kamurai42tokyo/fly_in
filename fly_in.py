@@ -20,6 +20,8 @@ def fly_in(map_path: str, capacity_info: bool) -> int:
 
     Args:
         map_path (str): マップファイルのパス
+        capacity_info (bool): 各ターンの容量の使用状況も出力するか
+            （--capacity-info オプションが付いていれば True）
 
     Returns:
         int: このプログラム全体が正常終了する場合は０。異常終了する場合は１。

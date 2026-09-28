@@ -26,6 +26,8 @@ class Renderer:
         Args:
             map_data (MapData): マップファイルの全行の情報を見渡せるクラス
             simulation_result (SimulationResult): 全ターンの移動の履歴
+            capacity_info (bool): 各ターンの容量の使用状況も出力するか
+                （--capacity-info オプションが付いていれば True）
         """
         self._map_data: MapData = map_data
 
@@ -42,6 +44,17 @@ class Renderer:
         self._passage: dict[str, int] = self._build_passage()
 
     def _find_connection_name(self, move: Move) -> str:
+        """1 回の移動が通った接続の名前 （Connection.name） を返す
+
+        restricted ゾーンの前後では移動元か移動先が接続名になるので、
+        ゾーン名の一覧に無い側をそのまま接続名として扱う。
+
+        Args:
+            move (Move): ドローン 1 機の 1 ターン分の移動
+
+        Returns:
+            str: その移動が通った接続の名前 （Connection.name）
+        """
         # 移動元もしくは移動先がゾーン名一覧に無ければ、それを接続名そのものとして返す
         zone_names: set[str] = {zone.name for zone in self._map_data.zones}
         if move.src not in zone_names:
@@ -53,7 +66,11 @@ class Renderer:
         return self._map_data.find_connection(move.src, move.dest).name
 
     def _build_capacity(self) -> dict[str, int]:
-        """ --capacity-info オプション時に出力する各容量を保持する辞書型の作成 """
+        """場所ごとの占有数の表を、start_hub に全機を置いた状態で作る
+
+        Returns:
+            dict[str, int]: 場所の名前 （ゾーン名、または接続名） → そこにいる機数
+        """
         capacity: dict[str, int] = {}
 
         for zone in self._map_data.zones:
@@ -98,8 +115,15 @@ class Renderer:
             self._passage[self._find_connection_name(move)] += 1
 
     def _print_capacity(self, turn: Turn) -> None:
-        """ --capacity-info オプション時の追加出力 """
+        """--capacity-info オプション時に、容量の使用状況を 1 行ずつ書く
 
+        ゾーンは「占有数 / max_drones」、接続は「このターンの通過数 /
+        max_link_capacity」の形で出す。容量が無制限の start_hub と end_hub は、
+        上限を "-" と書く。
+
+        Args:
+            turn (Turn): このターンに起きた移動の一覧
+        """
         # --capacity-info オプション時に出力する各容量を保持する辞書型の更新
         self._update_capacity(turn)
 

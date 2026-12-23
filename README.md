@@ -28,7 +28,7 @@ stage can be read, tested and replaced on its own.
 | 2. Planning | `Pathfinder` | Builds the adjacency list with `blocked` zones left out, then answers whether the end zone is reachable at all. | `MapData` → reachable or not |
 | | `Router` | Searches, one drone at a time, for the route on which **that** drone arrives earliest, using reservation tables indexed by turn so a place taken on turn 3 is still free on turn 4. | `MapData` → one route per drone |
 | | `Planner` | Runs the reachability check, asks `Router` for the routes, and pairs each drone ID with its route. | `MapData` → `Plan` |
-| 3. Simulation | `Simulator` | Advances the fleet one turn at a time, re-checking zone capacity, connection capacity and the two-turn cost of `restricted` zones, and records every move that happens. | `MapData`, `Plan` → `SimulationResult` |
+| 3. Simulation | `Simulator` | Advances the fleet one turn at a time, moving each drone on the turn its route was planned for, re-checking zone capacity, connection capacity and the two-turn cost of `restricted` zones, and records every move that happens. | `MapData`, `Plan` → `SimulationResult` |
 | 4. Presentation | `Renderer` | Writes the required log, one line per turn, to standard output. | `SimulationResult` → stdout |
 | | `Visualizer` | Replays the simulation in a pygame window, with playback controls and the performance metrics. | `SimulationResult` → window |
 
@@ -149,6 +149,14 @@ searches using only what is still free. Because the tables are read by turn, not
 stops a drone from using on turn 4 a place that is full on turn 3. That is what lets
 a whole fleet pass through a narrow corridor, one drone per turn.
 
+A move into a `restricted` zone reserves exactly what it uses and no more: the
+connection on the one turn the drone spends in flight, and the zone's seat from the
+landing turn onwards. Reserving the connection on the landing turn as well, or the
+seat during the flight, would keep the next drone from taking off until the one ahead
+had left the zone, so a capacity-1 `restricted` zone would pass one drone every two
+turns instead of one per turn. On `maps/medium/02_circular_loop.txt` that is the
+difference between 15 turns and the optimum of 10.
+
 While searching, `Router` estimates the earliest turn on which the drone could reach
 the end zone, and examines the smaller estimates first. The estimate adds the turns
 still remaining, measured from the shape of the map alone with capacity ignored. A
@@ -166,14 +174,15 @@ The figure is not a guess.
 
 #### Why one drone at a time
 
-Deciding one drone at a time is greedy. Drone 0 takes the fastest route and never
+Deciding one drone at a time is greedy. Drone 1 takes the fastest route and never
 surrenders it, even where surrendering it would help the later drones more. A
 max-flow formulation would make an earlier assignment undoable and would remove that
 limitation.
 
 The greedy version was chosen deliberately: it is a small change from a plain
-shortest-path search, it takes little explaining, and it already meets every
-reference target, including beating the Challenger record. The weakness is real and
+shortest-path search, it takes little explaining, and it already reaches the
+optimum turn count on every map the subject lists, including the Challenger map
+(43 turns, below the 45-turn record). The weakness is real and
 the shape of the fix is understood; it simply was not needed to clear the bar.
 
 ### Planning — `Planner`
@@ -187,18 +196,27 @@ so drone `n` gets route `n`.
 
 ### Simulation — `Simulator`
 
-The simulator does not trust the plan. It re-checks every rule as it advances, so a
-routing bug surfaces as a refused move rather than as an illegal log. Every drone
+The simulator follows the plan's timing but does not trust it blindly. Every drone
 holds its route and an index into it; because a route alternates zone, connection,
 zone, …, one index describes both "standing in a zone" and "in flight towards a
-`restricted` zone".
+`restricted` zone". Each route also carries, for every location on it, the turn on
+which the drone is planned to be there. A drone never leaves a zone before its
+planned turn, so a wait that `Router` chose is reproduced as a wait.
 
-`Simulator` keeps three tables to enforce the rules. `Occupancy` counts how many
-drones are at each location, `Reservation` how many are in flight towards each zone,
-and `LinkPassage` how many crossed each connection during the current turn. A drone
-standing in a zone moves only if the next zone's occupancy plus reservations is
-below its `max_drones` and the connection has not already carried
-`max_link_capacity` drones this turn.
+On top of that timing, `Simulator` re-checks every rule as it advances, so a routing
+bug surfaces as a refused move rather than as an illegal log. It keeps three tables
+for this. `Occupancy` counts how many drones are at each location, `Reservation` how
+many are in flight towards each zone, and `LinkPassage` how many took off along or
+moved through each connection during the current turn. A drone standing in a zone
+moves only if the next zone's occupancy plus reservations is below its `max_drones`
+and the connection has not already carried `max_link_capacity` drones this turn.
+
+A drone heading for a `restricted` zone lands one turn after it takes off, so for
+that zone the check leaves out the drones the plan has leaving it on the next turn:
+their seat is free by the time the new drone lands. Landing does not count as using
+the connection, because the drone spent its turn on the connection the turn before.
+Without these two points a full `restricted` zone would turn away a drone whose seat
+is about to be vacated.
 
 A turn is processed in two passes, and the order matters:
 
@@ -322,7 +340,7 @@ class.
 | `p2_planner.py` | `Planner` | `MapData` to `Plan`. |
 | `p3_pathfinder.py` | `Pathfinder` | Blocked-free adjacency and the reachability gate. |
 | `p4_router.py` | `Router` | One route per drone, from the turn-indexed reservation tables. |
-| `p5_simulator.py` | `Simulator` | `Plan` to `SimulationResult`, re-checking every rule. |
+| `p5_simulator.py` | `Simulator` | `Plan` to `SimulationResult`, following the planned turns and re-checking every rule. |
 | `p6_renderer.py` | `Renderer` | The required standard-output log, and `--capacity-info`. |
 | `p7_visualizer.py` | `Visualizer` | Window, input and frame composition. |
 | `p8_layouter.py` | `Layouter` | Map coordinates to window coordinates. |
@@ -330,7 +348,7 @@ class.
 | `d1_zone.py` | `Zone`, `ZoneRole`, `ZoneType` | One zone: name, coordinates, type, capacity, colour. |
 | `d2_connection.py` | `Connection` | One link between two zones, and its capacity. |
 | `d3_map_data.py` | `MapData` | Drone count, zones and connections, with lookup by name. |
-| `d4_plan.py` | `Route`, `Plan` | The routes in use and the drone-to-route assignment. |
+| `d4_plan.py` | `Route`, `Plan` | The routes in use, the planned turn for each location on a route, and the drone-to-route assignment. |
 | `d5_search_state.py`, `d6_slot.py` | `State`, `Slot` | A place in the search, and one cell of a reservation table. Both pair a place with a turn. |
 | `d7_drone.py` | `Drone` | One drone's route and its position along it. |
 | `d8_occupancy.py`, `d9_link_passage.py`, `d10_reservation.py` | `Occupancy`, `LinkPassage`, `Reservation` | The three tables `Simulator` keeps. |

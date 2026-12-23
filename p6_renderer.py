@@ -111,7 +111,10 @@ class Renderer:
             self._capacity[move.src] -= 1
             self._capacity[move.dest] += 1
 
-            # 通過数は占有数とは別の辞書で数える
+            # 通過数は占有数とは別の辞書で数える。
+            # 接続からの着地は、前のターンに接続上で数え済みなので数えない
+            if move.src in self._passage:
+                continue
             self._passage[self._find_connection_name(move)] += 1
 
     def _print_capacity(self, turn: Turn) -> None:

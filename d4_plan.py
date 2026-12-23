@@ -23,6 +23,8 @@ class Route(BaseModel):
     # この経路を構成する要素の名前を、 「ゾーン → 接続 → ゾーン → ... → ゾーン」 の順に並べたもの
     locations: list[str]
 
+    # locations の各場所に、何ターン目にいるか （locations と同じ長さ）
+    turns: list[int]
     cost: int           # この経路を移動するための総コスト
     width: int          # この経路の容量
 

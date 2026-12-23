@@ -54,6 +54,9 @@ class Simulator:
         # １ターンの間に各接続を通過するドローンの数を数える表
         self._link_passage: LinkPassage = self._build_link_passage()
 
+        # いま処理しているターン （1 始まり）
+        self._turn: int = 0
+
     def _build_drones(self) -> list[Drone]:
         """Plan の assignment (機ID -> 経路) から、全ドローンの初期状態を作る
 
@@ -124,10 +127,27 @@ class Simulator:
         drone.route_index += 1                              # 移動
         dest: str = drone.cur_location                      # 移動後の位置（ゾーン上）
         self._occupancy.remove(src)                         # 移動前における占有枠を解放
-        self._link_passage.add(src)                         # 移動前における機数を１つ埋める
         self._reservation.release(dest)                     # 移動後における予約枠を１つ解放
         if not drone.is_arrived:                            # end に到着していなければ、
             self._occupancy.add(dest)                       # 移動後における占有枠を１つ埋める
+
+    def _count_leaving_next_turn(self, zone_name: str) -> int:
+        """zone_name にいる機のうち、計画上次のターンに出ていく機数を返す
+
+        Args:
+            zone_name (str): 調べたいゾーンの名前
+
+        Returns:
+            int: 次のターンに zone_name から出ていく機数
+        """
+        count: int = 0
+        for other in self._drones:
+            if other.is_arrived or not other.on_zone \
+                    or not other.cur_location == zone_name:
+                continue
+            if other.route.turns[other.route_index + 1] == self._turn + 1:
+                count += 1
+        return count
 
     def _move_from_zone(self, drone: Drone) -> None:
         """ゾーン上にいるドローンを、容量に空きがあれば経路上の次の場所へ進める
@@ -142,12 +162,20 @@ class Simulator:
         # 移動前の位置（ゾーン上）
         src: str = drone.cur_location
 
+        # 計画で決めた出発ターンより前なら、このターンは待つ
+        if self._turn < drone.route.turns[drone.route_index + 1]:
+            return
+
         occupancy: int = self._occupancy.count(drone.next_zone)
         reservation: int = self._reservation.count(drone.next_zone)
         next_zone: Zone = self._map_data.find_zone(drone.next_zone)
         connection: Connection = \
             self._map_data.find_connection(src, drone.next_zone)
         link_passage: int = self._link_passage.count(connection.name)
+
+        # restricted へは着地が次のターンなので、次のターンに出ていく機は数えない
+        if next_zone.zone_type == ZoneType.RESTRICTED:
+            occupancy -= self._count_leaving_next_turn(drone.next_zone)
 
         # 次のゾーンに空きがなければ、このターンは動かない
         if occupancy + reservation >= next_zone.max_drones:
@@ -192,6 +220,8 @@ class Simulator:
         """
         moves: list[Move] = []                  # 作成した移動情報をまとめたリスト
         moved: list[Drone] = []                 # 移動処理済のドローンをまとめたリスト
+
+        self._turn += 1
 
         # 各接続上におけるドローンの通過数を０に戻す
         self._link_passage.reset()

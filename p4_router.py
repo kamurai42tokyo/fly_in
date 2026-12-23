@@ -159,8 +159,6 @@ class Router:
         connection: Connection = self._map_data.find_connection(src, dest)
         if self._map_data.find_zone(dest).zone_type == ZoneType.RESTRICTED:
             return self._link_has_room(connection, depart) \
-                and self._link_has_room(connection, depart + 1) \
-                and self._zone_has_room(dest, depart) \
                 and self._zone_has_room(dest, depart + 1)
         return self._link_has_room(connection, depart) \
             and self._zone_has_room(dest, depart)
@@ -304,10 +302,6 @@ class Router:
             if dest_type == ZoneType.RESTRICTED:
                 # 出発ターンと着地ターンの 2 ターン、接続を占める
                 self._add(self._link_counts, connection.name, arrival - 1)
-                self._add(self._link_counts, connection.name, arrival)
-
-                # 飛行中は着地先の席を予約しておく
-                self._add(self._zone_counts, dest, arrival - 1)
             else:
                 self._add(self._link_counts, connection.name, arrival)
 
@@ -338,23 +332,32 @@ class Router:
         """
         # 同じゾーンが続く （待っている） ところをまとめる
         zone_names: list[str] = []
+        arrivals: list[int] = []
         for state in path:
             if not zone_names or not zone_names[-1] == state.zone_name:
                 zone_names.append(state.zone_name)
+                arrivals.append(state.turn)
 
         locations: list[str] = [zone_names[0]]
+        turns: list[int] = [arrivals[0]]
         cost: int = 0
         for i in range(1, len(zone_names)):
             connection: Connection = self._map_data.find_connection(
                 zone_names[i - 1], zone_names[i])
             locations.append(connection.name)
             locations.append(zone_names[i])
+            # restricted は着地の 1 ターン前から接続上にいる
+            if self._entry_cost(zone_names[i]) == 2:
+                turns.append(arrivals[i] - 1)
+            else:
+                turns.append(arrivals[i])
+            turns.append(arrivals[i])
 
             # start 以外のゾーンへ入るたびに、そのゾーンの分のコストがかかる
             cost += self._entry_cost(zone_names[i])
 
         # この経路はこの 1 機だけのものなので width は 1
-        return Route(locations=locations, cost=cost, width=1)
+        return Route(locations=locations, turns=turns, cost=cost, width=1)
 
     def route(self) -> list[Route]:
         """ドローン 1 機ずつに経路を割り当て、機番号の順に並べて返す

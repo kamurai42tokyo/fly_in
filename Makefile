@@ -40,8 +40,8 @@ usage:
 	@echo "使い方："
 	@echo ""
 	@echo "make install				　依存関係をインストールを実施"
-	@echo "make run [マップファイル]	シミュレーションを実行"
-	@echo "make run OPTIONS=--capacity-info	容量の使用状況も表示して実行"
+	@echo "make run MAP=[マップファイル]		　シミュレーションを実行"
+	@echo "make run OPTIONS=--capacity-info	　容量の使用状況も表示して実行"
 	@echo "make debug				　pdb でデバッグを実行"
 	@echo "make lint				　flake8 + mypy を実行"
 	@echo "make lint-strict			　flake8 + mypy --strict を実行"
@@ -71,4 +71,4 @@ lint-strict:
 
 # __pycache__, .mypy_cache 等の削除
 clean:
-	rm -rf __pycache__ .mypy_cache
+	rm -rf __pycache__ .mypy_cache uv.lock

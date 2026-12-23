@@ -166,7 +166,7 @@ class Router:
             and self._zone_has_room(dest, depart)
 
     def _find_earliest_path(self) -> list[State]:
-        """いま空いている枠だけを使って、最も早く end へ着ける経路を 1 本探す
+        """ドローン1基が、いま空いている枠だけを使って、最も早く end へ着ける経路を 1 本探す
 
         状態は 「(ゾーン名, そのゾーンにいるターン)」。隣へ移る枝のほかに、
         その場で 1 ターン待つ枝も持つので、混んでいる場所は待って通れる。
@@ -175,30 +175,47 @@ class Router:
             list[State]: start から end までの (ゾーン名, ターン) の並び。
                 見つからなければ空リスト
         """
-        source: State = State(zone_name=self._start_name, turn=0)
+        # すべてのドローンはターン０時点でスタート地点にいる
+        source: State = State(
+            zone_name=self._start_name,
+            turn=0
+        )
 
         # (見込み到着ターン, 着くターン, ゾーン名)
         # 見込み到着ターン ＝ 着くターン ＋ そこから end までの最短コスト。
         # 最短コストは混雑を無視した値なので実際の残りターン数を超えることがなく、
-        # これで並べても最も早く着く経路を取り逃がさない（A* の許容的な見積り）
+        # これで並べても最も早く着く経路を取り逃がさない
         heap: list[tuple[int, int, str]] = [
             (self._cost_to_end[self._start_name], 0, self._start_name)]
+        # ｛State(移動先, 何ターン目): State(移動元, 何ターン目)｝
         prev: dict[State, State] = {}
         settled: set[State] = set()
         goal: State | None = None
+
+        # 「今のターン + endまでの最短コスト」が一番小さい経路を取り出す
         while heap:
             _, turn, zone_name = heapq.heappop(heap)
+
+            # 今確認中のゾーンにおけるState（何ターン目にそこにいたか）
             cur: State = State(zone_name=zone_name, turn=turn)
+
+            # 確認済みのStateの処理は飛ばす
             if cur in settled:
                 continue
+
+            # 確認済みのStateとして記録する
             settled.add(cur)
+
+            # ゾーンがゴールのとき
             if zone_name == self._end_name:
                 goal = cur
                 break
+
+            # 理論上の最大ターン数を超える
             if turn >= self._max_turn:
                 continue
 
-            # その場で 1 ターン待つ
+            # 【候補】その場で 1 ターン待つ
             if self._zone_has_room(zone_name, turn + 1):
                 waiting: State = State(
                     zone_name=zone_name, turn=turn + 1)
@@ -209,11 +226,12 @@ class Router:
                         (turn + 1 + self._cost_to_end[zone_name],
                          turn + 1, zone_name))
 
-            # 隣のゾーンへ移る
+            # 【候補】隣のゾーンへ移る
             for next_name in self._adjacency[zone_name]:
+                # end へ辿り着けないゾーンには入らない
                 if next_name not in self._cost_to_end:
-                    # end へ辿り着けない行き止まりには入らない
                     continue
+                # 次ターンの予約枠が埋まっている接続・ゾーンには入らない
                 if not self._can_move(zone_name, next_name, turn + 1):
                     continue
 
@@ -226,6 +244,8 @@ class Router:
                     arrival = turn + 1
                 moving: State = State(
                     zone_name=next_name, turn=arrival)
+
+                # そのゾーンへの移動情報が既に記録済みの場合は計上しない
                 if moving in settled:
                     continue
                 prev.setdefault(moving, cur)
@@ -234,6 +254,7 @@ class Router:
                     (arrival + self._cost_to_end[next_name],
                      arrival, next_name))
 
+        # ゴールまで辿り着かなかった場合
         if goal is None:
             return []
 
@@ -242,6 +263,8 @@ class Router:
         while not path[-1] == source:
             path.append(prev[path[-1]])
         path.reverse()
+
+        # それより若番のドローンで予約枠が埋まっているゾーンを避けたときの最短経路を返す
         return path
 
     def _add(self, counts: dict[Slot, int], name: str, turn: int) -> None:

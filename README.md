@@ -86,7 +86,7 @@ With `--capacity-info`, every turn of the log is followed by the occupancy of ea
 zone and the number of drones that crossed each connection during that turn.
 
 ```
- T1: D0-bottleneck   D1-bottleneck
+ T1: D1-bottleneck   D2-bottleneck
 Zone start                              : 2/- drones
 Zone bottleneck                         : 2/2 drones
 ...
@@ -294,16 +294,16 @@ connection: start-junction [max_link_capacity=2]
 Running `make run MAP=maps/easy/02_simple_fork.txt` produces:
 
 ```
- T1: D0-junction     D1-junction
- T2: D0-path_a       D1-path_b       D2-junction     D3-junction
- T3: D0-goal         D1-goal         D2-path_a       D3-path_b
- T4: D2-goal         D3-goal
+ T1: D1-junction     D2-junction
+ T2: D1-path_a       D2-path_b       D3-junction     D4-junction
+ T3: D1-goal         D2-goal         D3-path_a       D4-path_b
+ T4: D3-goal         D4-goal
 ```
 
 One line per turn, listing the movements that happened during that turn as
 `D<ID>-<zone>`. Drones that did not move are omitted, and drones that reached the
 end zone are no longer tracked. A drone flying towards a restricted zone appears as
-`D<ID>-<connection>` for the turn it spends in transit (`D2-slow_path1-start` in
+`D<ID>-<connection>` for the turn it spends in transit (`D3-slow_path1-start` in
 `maps/medium/03_priority_puzzle.txt` is one).
 
 The leading `T1: ` is a turn label added for readability. The movements themselves

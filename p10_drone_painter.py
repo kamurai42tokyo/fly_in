@@ -44,7 +44,7 @@ class DronePainter:
         """ドローン画像を返す。未作成なら作ってから返す
 
         Args:
-            drone_id (int): ドローンの番号（0 から）
+            drone_id (int): ドローンの番号（1から）
             radius (int): ドローンの半径
 
         Returns:
@@ -75,7 +75,7 @@ class DronePainter:
 
         # 番号を、縁取りと重ならずに丸の中に収まる一番大きい文字で描く
         limit: float = radius * 1.4
-        text: str = str(drone_id)
+        text: str = str(drone_id + 1)
         for size in self._font_sizes:
             text_image: pygame.Surface = \
                 self._text_painter.paint(text, size, text_color)

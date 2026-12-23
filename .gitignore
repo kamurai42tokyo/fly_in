@@ -8,8 +8,3 @@ __pycache__/
 
 # 仮想環境の置き場
 .venv/
-
-# エディタや道具の設定
-.vscode/
-.claude/
-.playwright-mcp/

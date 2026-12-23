@@ -153,7 +153,7 @@ class Renderer:
         for i, turn in enumerate(self._turns):
             print(f"{f'{LIGHT}T{i + 1}':>7}: {RESET}", end="")
             for move in turn.moves:
-                print(f"{f'D{move.drone_id}-{move.dest}':15}", end=" ")
+                print(f"{f'D{move.drone_id + 1}-{move.dest}':15}", end=" ")
             print()
 
             # --capacity-info オプション時の追加出力

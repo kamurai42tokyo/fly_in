@@ -348,7 +348,7 @@ class.
 | `d1_zone.py` | `Zone`, `ZoneRole`, `ZoneType` | One zone: name, coordinates, type, capacity, colour. |
 | `d2_connection.py` | `Connection` | One link between two zones, and its capacity. |
 | `d3_map_data.py` | `MapData` | Drone count, zones and connections, with lookup by name. |
-| `d4_plan.py` | `Route`, `Plan` | The routes in use, the planned turn for each location on a route, and the drone-to-route assignment. |
+| `d4_plan.py` | `Route`, `Plan` | A route with the planned turn for each location on it, and the drone-to-route assignment. |
 | `d5_search_state.py`, `d6_slot.py` | `State`, `Slot` | A place in the search, and one cell of a reservation table. Both pair a place with a turn. |
 | `d7_drone.py` | `Drone` | One drone's route and its position along it. |
 | `d8_occupancy.py`, `d9_link_passage.py`, `d10_reservation.py` | `Occupancy`, `LinkPassage`, `Reservation` | The three tables `Simulator` keeps. |

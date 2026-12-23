@@ -51,6 +51,5 @@ class Planner:
             for drone_no in range(self._map_data.nb_drones)
         }
         return Plan(
-            routes=routes,
             assignment=assignment
         )

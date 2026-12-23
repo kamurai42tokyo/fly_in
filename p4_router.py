@@ -356,8 +356,7 @@ class Router:
             # start 以外のゾーンへ入るたびに、そのゾーンの分のコストがかかる
             cost += self._entry_cost(zone_names[i])
 
-        # この経路はこの 1 機だけのものなので width は 1
-        return Route(locations=locations, turns=turns, cost=cost, width=1)
+        return Route(locations=locations, turns=turns, cost=cost)
 
     def route(self) -> list[Route]:
         """ドローン 1 機ずつに経路を割り当て、機番号の順に並べて返す
